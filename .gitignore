@@ -1,0 +1,9 @@
+# Build artifacts and caches
+roozehyar/build/
+**/.dart_tool/
+**/node_modules/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
