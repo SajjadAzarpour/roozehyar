@@ -15,7 +15,8 @@ import '../../state/app_state.dart';
 import '../widgets/common.dart';
 
 class RecipeEditorScreen extends StatefulWidget {
-  const RecipeEditorScreen({super.key});
+  const RecipeEditorScreen({super.key, this.initialRecipe});
+  final UserRecipe? initialRecipe;
   @override
   State<RecipeEditorScreen> createState() => _RecipeEditorScreenState();
 }
@@ -25,14 +26,32 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
   final _weight = TextEditingController(text: '1200');
   final _servings = TextEditingController(text: '4');
   final _ingredients = <({Food food, double grams})>[];
+  bool _hydrated = false;
 
   AppState get s => AppScope.of(context);
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_hydrated || widget.initialRecipe == null) return;
+    final recipe = widget.initialRecipe!;
+    _name.text = recipe.nameFa;
+    _weight.text = '${recipe.finalCookedWeight}';
+    _servings.text = '${recipe.servings}';
+    for (final ingredient in recipe.ingredients) {
+      final food = s.foodById(ingredient.foodId);
+      if (food != null) {
+        _ingredients.add((food: food, grams: ingredient.grams));
+      }
+    }
+    _hydrated = true;
+  }
+
   RecipeTotals get _totals => computeRecipe(
-        ingredients: _ingredients,
-        finalCookedWeight: double.tryParse(_weight.text) ?? 1200,
-        servings: int.tryParse(_servings.text) ?? 4,
-      );
+    ingredients: _ingredients,
+    finalCookedWeight: double.tryParse(_weight.text) ?? 1200,
+    servings: int.tryParse(_servings.text) ?? 4,
+  );
 
   @override
   void dispose() {
@@ -60,61 +79,98 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
 
   Future<void> _save() async {
     final name = _name.text.trim();
-    if (name.isEmpty || _ingredients.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('نام و حداقل یک ماده لازم است.')));
+    final finalCookedWeight = double.tryParse(Fa.normalize(_weight.text));
+    final servings = int.tryParse(Fa.normalize(_servings.text));
+    if (name.isEmpty ||
+        _ingredients.isEmpty ||
+        finalCookedWeight == null ||
+        finalCookedWeight <= 0 ||
+        servings == null ||
+        servings <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'نام، ماده اولیه، وزن پخته و تعداد پرس را معتبر وارد کنید.',
+          ),
+        ),
+      );
       return;
     }
-    await s.saveRecipe(UserRecipe(
-      uid: s.newUid('rec'),
-      nameFa: name,
-      ingredients:
-          [for (final i in _ingredients) (foodId: i.food.id, grams: i.grams)],
-      finalCookedWeight: double.tryParse(_weight.text) ?? 1200,
-      servings: int.tryParse(_servings.text) ?? 4,
-    ));
+    await s.saveRecipe(
+      UserRecipe(
+        uid: widget.initialRecipe?.uid ?? s.newUid('rec'),
+        nameFa: name,
+        ingredients: [
+          for (final i in _ingredients) (foodId: i.food.id, grams: i.grams),
+        ],
+        finalCookedWeight: finalCookedWeight,
+        servings: servings,
+      ),
+    );
     if (!mounted) return;
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('دستور غذا ذخیره شد.')));
+      SnackBar(
+        content: Text(
+          widget.initialRecipe == null
+              ? 'دستور غذا ذخیره شد.'
+              : 'دستور غذا ویرایش شد.',
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = _totals;
     return Scaffold(
-      appBar: AppBar(title: const Text('دستور غذای من')),
+      appBar: const PersianAppBar(
+        title: 'دستور غذای من',
+        subtitle: 'غذای ترکیبی خانگی با محاسبه پرس',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Center(child: AppImage('custom_recipe_persian_pot', height: 120)),
+          const Center(
+            child: AppImage('custom_recipe_persian_pot', height: 120),
+          ),
           TextField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: 'نام دستور')),
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'نام دستور'),
+          ),
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                  child: TextField(
-                      controller: _weight,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration:
-                          const InputDecoration(labelText: 'وزن نهایی پخته (گرم)'))),
+                child: TextField(
+                  controller: _weight,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'وزن نهایی پخته (گرم)',
+                  ),
+                ),
+              ),
               const SizedBox(width: 10),
               Expanded(
-                  child: TextField(
-                      controller: _servings,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'تعداد پرس'))),
+                child: TextField(
+                  controller: _servings,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'تعداد پرس'),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
           const DecorDivider(label: 'مواد اولیه'),
           if (_ingredients.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(10),
-              child: Text('هنوز ماده‌ای اضافه نشده.',
-                  style: TextStyle(color: Colors.black45)),
+              child: Text(
+                'هنوز ماده‌ای اضافه نشده.',
+                style: TextStyle(color: AppTheme.tertiaryText(context)),
+              ),
             ),
           for (final i in _ingredients)
             SoftCard(
@@ -122,21 +178,27 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
               child: Row(
                 children: [
                   Expanded(
-                      child: Text(
-                          '${i.food.nameFa} — ${Fmt.n(i.grams.round())} گرم',
-                          style: const TextStyle(fontSize: 14))),
+                    child: Text(
+                      '${i.food.nameFa} — ${Fmt.n(i.grams.round())} گرم',
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
                   IconButton(
-                      icon: const Icon(Icons.remove_circle_outline,
-                          size: 20, color: AppTheme.saffron),
-                      onPressed: () =>
-                          setState(() => _ingredients.remove(i))),
+                    icon: const Icon(
+                      Icons.remove_circle_outline,
+                      size: 20,
+                      color: AppTheme.saffron,
+                    ),
+                    onPressed: () => setState(() => _ingredients.remove(i)),
+                  ),
                 ],
               ),
             ),
           OutlinedButton.icon(
-              onPressed: _addIngredient,
-              icon: const Icon(Icons.add),
-              label: const Text('افزودن ماده')),
+            onPressed: _addIngredient,
+            icon: const Icon(Icons.add),
+            label: const Text('افزودن ماده'),
+          ),
           const SizedBox(height: 14),
           if (_ingredients.isNotEmpty)
             SoftCard(
@@ -145,26 +207,32 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
                 children: [
                   Row(
                     children: [
-                      const Text('هر پرس:',
-                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      const Text(
+                        'هر پرس:',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       const SizedBox(width: 6),
                       Text(
-                          '${Fmt.n(t.perServing.kcal.round())} کیلوکالری · '
-                          'پروتئین ${Fmt.n(t.perServing.protein.round())} · '
-                          'چربی ${Fmt.n(t.perServing.fat.round())} · '
-                          'کربو ${Fmt.n(t.perServing.netCarbs.round())} گرم',
-                          style: const TextStyle(fontSize: 13)),
+                        '${Fmt.n(t.perServing.kcal.round())} کیلوکالری · '
+                        'پروتئین ${Fmt.n(t.perServing.protein.round())} · '
+                        'چربی ${Fmt.n(t.perServing.fat.round())} · '
+                        'کربو ${Fmt.n(t.perServing.netCarbs.round())} گرم',
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Row(
                     children: [
                       Text(
-                          'کالری هر پرس تقریباً '
-                          '${t.perServing.kcal.round()}'
-                          ' (تخمینی؛ به روغن و دستور بستگی دارد)',
-                          style: const TextStyle(
-                              fontSize: 12, color: Colors.black54)),
+                        'کالری هر پرس تقریباً '
+                        '${t.perServing.kcal.round()}'
+                        ' (تخمینی؛ به روغن و دستور بستگی دارد)',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.secondaryText(context),
+                        ),
+                      ),
                       const Spacer(),
                       ConfidenceChip(level: t.confidence),
                     ],
@@ -173,7 +241,12 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
               ),
             ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _save, child: const Text('ذخیره دستور')),
+          FilledButton(
+            onPressed: _save,
+            child: Text(
+              widget.initialRecipe == null ? 'ذخیره دستور' : 'ذخیره ویرایش',
+            ),
+          ),
           const SizedBox(height: 30),
         ],
       ),
@@ -204,8 +277,9 @@ class _FoodPickerState extends State<_FoodPicker> {
               autofocus: true,
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
-                  hintText: 'جست‌وجوی ماده اولیه',
-                  prefixIcon: Icon(Icons.search)),
+                hintText: 'جست‌وجوی ماده اولیه',
+                prefixIcon: Icon(Icons.search),
+              ),
             ),
             Flexible(
               child: ListView(
@@ -215,7 +289,9 @@ class _FoodPickerState extends State<_FoodPicker> {
                     ListTile(
                       dense: true,
                       title: Text(f.nameFa),
-                      subtitle: Text('${Fmt.n(f.per100.kcal.round())} کیلوکالری در ۱۰۰ گرم'),
+                      subtitle: Text(
+                        '${Fmt.n(f.per100.kcal.round())} کیلوکالری در ۱۰۰ گرم',
+                      ),
                       onTap: () => Navigator.pop(context, f),
                     ),
                 ],
@@ -245,37 +321,49 @@ class _GramsSheet extends StatefulWidget {
 }
 
 class _GramsSheetState extends State<_GramsSheet> {
-  late final TextEditingController _c =
-      TextEditingController(text: widget.food.defaultGrams.round().toString());
+  late final TextEditingController _c = TextEditingController(
+    text: widget.food.defaultGrams.round().toString(),
+  );
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-          20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+        20,
+        20,
+        20,
+        20 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('${widget.food.nameFa} — چند گرم؟',
-              style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(
+            '${widget.food.nameFa} — چند گرم؟',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 10),
           TextField(
-              controller: _c,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true)),
+            controller: _c,
+            autofocus: true,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                  child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('انصراف'))),
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('انصراف'),
+                ),
+              ),
               const SizedBox(width: 10),
               Expanded(
-                  child: FilledButton(
-                      onPressed: () =>
-                          Navigator.pop(context, double.tryParse(_c.text)),
-                      child: const Text('افزودن'))),
+                child: FilledButton(
+                  onPressed: () =>
+                      Navigator.pop(context, double.tryParse(_c.text)),
+                  child: const Text('افزودن'),
+                ),
+              ),
             ],
           ),
         ],

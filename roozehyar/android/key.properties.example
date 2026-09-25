@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties and replace every placeholder.
+# Keep key.properties and the keystore private; both are git-ignored.
+storeFile=release-keystore.jks
+storePassword=REPLACE_WITH_STORE_PASSWORD
+keyAlias=roozehyar
+keyPassword=REPLACE_WITH_KEY_PASSWORD

@@ -20,6 +20,22 @@ class AppTheme {
   static ThemeData light() => _base(Brightness.light);
   static ThemeData dark() => _base(Brightness.dark);
 
+  /// Text and outline colors for secondary UI content.
+  ///
+  /// Screens should use these instead of fixed black opacities so the same
+  /// content remains readable in both light and dark themes.
+  static Color secondaryText(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurfaceVariant;
+
+  static Color tertiaryText(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.82);
+
+  static Color subtleSurface(BuildContext context) =>
+      Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04);
+
+  static Color subtleBorder(BuildContext context) =>
+      Theme.of(context).colorScheme.outline.withValues(alpha: 0.55);
+
   static ThemeData _base(Brightness b) {
     final isDark = b == Brightness.dark;
     final scheme = ColorScheme.fromSeed(
@@ -55,43 +71,65 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: isDark ? gold.withValues(alpha: 0.15) : goldLight, width: 1),
+          side: BorderSide(
+            color: isDark ? gold.withValues(alpha: 0.15) : goldLight,
+            width: 1,
+          ),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: isDark ? goldLight : emerald,
           foregroundColor: isDark ? ink : Colors.white,
-          textStyle: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w700, fontSize: 16),
+          textStyle: const TextStyle(
+            fontFamily: 'Vazirmatn',
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: isDark ? goldLight : emerald,
           side: BorderSide(color: isDark ? goldLight : emerald),
-          textStyle: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w500),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: const TextStyle(
+            fontFamily: 'Vazirmatn',
+            fontWeight: FontWeight.w500,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: isDark ? goldLight : teal,
-          textStyle: const TextStyle(fontFamily: 'Vazirmatn', fontWeight: FontWeight.w500),
+          textStyle: const TextStyle(
+            fontFamily: 'Vazirmatn',
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: isDark ? const Color(0xFF1B2A26) : Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: goldLight),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: isDark ? gold.withValues(alpha: 0.3) : goldLight),
+          borderSide: BorderSide(
+            color: isDark ? gold.withValues(alpha: 0.3) : goldLight,
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -100,17 +138,31 @@ class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: isDark ? const Color(0xFF16221F) : Colors.white,
-        indicatorColor: (isDark ? goldLight : emerald).withValues(alpha: 0.15),
-        labelTextStyle: WidgetStatePropertyAll(TextStyle(
-          fontFamily: 'Vazirmatn',
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-          color: isDark ? const Color(0xFFCFC7B2) : ink,
-        )),
-        iconTheme: WidgetStatePropertyAll(IconThemeData(
-          color: isDark ? const Color(0xFFCFC7B2) : ink,
-          size: 24,
-        )),
+        indicatorColor: cobalt.withValues(alpha: isDark ? 0.22 : 0.12),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontFamily: 'Vazirmatn',
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: states.contains(WidgetState.selected)
+                ? cobalt
+                : (isDark
+                      ? const Color(0xFFCFC7B2)
+                      : ink.withValues(alpha: 0.7)),
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? cobalt
+                : (isDark
+                      ? const Color(0xFFCFC7B2)
+                      : ink.withValues(alpha: 0.6)),
+            size: 24,
+          ),
+        ),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: isDark ? goldLight : emerald,
@@ -129,7 +181,10 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: goldLight.withValues(alpha: 0.35)),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? const Color(0xFF2A3A34) : emerald,
-        contentTextStyle: const TextStyle(fontFamily: 'Vazirmatn', color: Colors.white),
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Vazirmatn',
+          color: Colors.white,
+        ),
         behavior: SnackBarBehavior.floating,
       ),
       listTileTheme: ListTileThemeData(
@@ -142,7 +197,9 @@ class AppTheme {
         subtitleTextStyle: TextStyle(
           fontFamily: 'Vazirmatn',
           fontSize: 13,
-          color: (isDark ? const Color(0xFFBDB5A0) : ink).withValues(alpha: 0.75),
+          color: (isDark ? const Color(0xFFBDB5A0) : ink).withValues(
+            alpha: 0.75,
+          ),
         ),
       ),
     );

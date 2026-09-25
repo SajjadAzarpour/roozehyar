@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
+import '../../core/persian/fa.dart';
 import '../../core/ui/theme.dart';
 import '../../data/models.dart';
 import '../../domain/fasting/fasting.dart';
@@ -49,15 +50,18 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     if (_page < 4) {
       Motion.selection();
       _pageCtrl.nextPage(
-          duration: const Duration(milliseconds: 420),
-          curve: Curves.easeOutCubic);
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
     }
   }
 
   void _back() {
     Motion.selection();
     _pageCtrl.previousPage(
-        duration: const Duration(milliseconds: 360), curve: Curves.easeOut);
+      duration: const Duration(milliseconds: 360),
+      curve: Curves.easeOut,
+    );
   }
 
   Future<void> _finish() async {
@@ -66,6 +70,22 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final h = double.tryParse(_height.text) ?? 170;
     final w = double.tryParse(_weight.text) ?? 75;
     final tw = double.tryParse(_targetW.text);
+    if (age < 10 ||
+        age > 120 ||
+        h < 80 ||
+        h > 250 ||
+        w < 25 ||
+        w > 400 ||
+        (tw != null && (tw < 25 || tw > 400))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'سن، قد و وزن را با مقدار واقعی و در محدوده مجاز وارد کنید.',
+          ),
+        ),
+      );
+      return;
+    }
     final flags = {..._flags};
     if (w / ((h / 100) * (h / 100)) < 18.5) flags.add(HealthFlag.underweight);
     if (age < 18) flags.add(HealthFlag.under18);
@@ -75,11 +95,16 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       mode = AppMode.caloriesOnly;
     }
     final body = BodyProfile(
-        age: age, sex: _sex, heightCm: h, weightKg: w,
-        targetWeightKg: mode == AppMode.caloriesOnly || mode == AppMode.fastingOnly
-            ? null
-            : tw,
-        activity: _activity);
+      age: age,
+      sex: _sex,
+      heightCm: h,
+      weightKg: w,
+      targetWeightKg:
+          mode == AppMode.caloriesOnly || mode == AppMode.fastingOnly
+          ? null
+          : tw,
+      activity: _activity,
+    );
     final plan = computePlan(profile: body, mode: mode, targetWeightKg: tw);
     final profile = UserProfileData(
       body: body,
@@ -116,7 +141,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: IconButton(
-                    onPressed: _back, icon: const Icon(Icons.arrow_forward)),
+                  onPressed: _back,
+                  icon: const Icon(Icons.arrow_forward),
+                ),
               ),
             Expanded(
               child: PageView(
@@ -158,8 +185,11 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(Assets.img('persian_garden_archway_background'),
-            fit: BoxFit.cover, opacity: const AlwaysStoppedAnimation(0.18)),
+        Image.asset(
+          Assets.img('persian_garden_archway_background'),
+          fit: BoxFit.cover,
+          opacity: const AlwaysStoppedAnimation(0.18),
+        ),
         Positioned.fill(
           child: ClipPath(
             clipper: ArchClipper(),
@@ -182,17 +212,24 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   ),
                   const SizedBox(height: 8),
                   const AppImage('leaf_brand_emblem', height: 44),
-                  Text('خوش آمدید',
-                      style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.emerald)),
+                  Text(
+                    'خوش آمدید',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.emerald,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'ثبت غذای ایرانی در چند ثانیه، برنامه فست منعطف، '
                     'محاسبات کاملاً آفلاین و پیشنهادهایی هماهنگ با سفره ایرانی.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, height: 1.8, color: AppTheme.ink),
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.8,
+                      color: AppTheme.ink,
+                    ),
                   ),
                   const DecorDivider(label: '۱۰۰٪ آفلاین · بدون اکانت'),
                   const AppImage('tile_ornament_corner', height: 60),
@@ -208,12 +245,24 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   // ── Page 2: goal ─────────────────────────────────────────────────────
   Widget _goal() {
     return _pageScaffold('هدفت چیه؟', [
-      _goalCard('کاهش وزن', 'caloriesOnly', 'goal_weight_scale',
-          'کالری‌شماری با هدف وزنی ملایم'),
-      _goalCard('حفظ وزن', 'fastingOnly', 'goal_balance_stones',
-          'فقط فستینگ یا حفظ عادات'),
-      _goalCard('بهبود عادت غذایی', 'lowCarb', 'goal_sprout_bowl',
-          'کم‌کربوهیدرات و غذاهای سالم‌تر'),
+      _goalCard(
+        'کاهش وزن',
+        'caloriesOnly',
+        'goal_weight_scale',
+        'کالری‌شماری با هدف وزنی ملایم',
+      ),
+      _goalCard(
+        'حفظ وزن',
+        'fastingOnly',
+        'goal_balance_stones',
+        'فقط فستینگ یا حفظ عادات',
+      ),
+      _goalCard(
+        'بهبود عادت غذایی',
+        'lowCarb',
+        'goal_sprout_bowl',
+        'کم‌کربوهیدرات و غذاهای سالم‌تر',
+      ),
       const SizedBox(height: 8),
       _modeChip('کیتو', AppMode.keto, 'keto'),
       _modeChip('هدف سفارشی', AppMode.custom, 'custom'),
@@ -221,16 +270,19 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   }
 
   Widget _goalCard(String title, String modeKey, String image, String sub) {
-    final selected = _mode.labelFa == title ||
+    final selected =
+        _mode.labelFa == title ||
         (_mode == AppMode.caloriesOnly && title == 'کاهش وزن') ||
         (_mode == AppMode.fastingOnly && title == 'حفظ وزن') ||
         (_mode == AppMode.lowCarb && title == 'بهبود عادت غذایی');
     return SoftCard(
-      onTap: () => setState(() => _mode = switch (modeKey) {
-            'caloriesOnly' => AppMode.caloriesOnly,
-            'fastingOnly' => AppMode.fastingOnly,
-            _ => AppMode.lowCarb,
-          }),
+      onTap: () => setState(
+        () => _mode = switch (modeKey) {
+          'caloriesOnly' => AppMode.caloriesOnly,
+          'fastingOnly' => AppMode.fastingOnly,
+          _ => AppMode.lowCarb,
+        },
+      ),
       child: Row(
         children: [
           AppImage(image, height: 56),
@@ -239,13 +291,27 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                Text(sub, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  sub,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppTheme.secondaryText(context),
+                  ),
+                ),
               ],
             ),
           ),
-          Icon(selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? AppTheme.emerald : null),
+          Icon(
+            selected ? Icons.radio_button_checked : Icons.radio_button_off,
+            color: selected ? AppTheme.emerald : null,
+          ),
         ],
       ),
     );
@@ -275,14 +341,27 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     ];
     return _pageScaffold('بررسی شرایط سلامتی', [
       const SoftCard(
-        child: Text(SafetyCopy.notice,
-            style: TextStyle(fontSize: 13, height: 1.7)),
+        child: Text(
+          SafetyCopy.notice,
+          style: TextStyle(fontSize: 13, height: 1.7),
+        ),
       ),
       const SizedBox(height: 8),
-      const AppImage('health_shield_heart', height: 120),
+      const AppImage(
+        'onboarding_safety_shield',
+        height: 160,
+        cacheWidth: 480,
+        fallback: Icon(
+          Icons.health_and_safety_outlined,
+          size: 64,
+          color: AppTheme.emerald,
+        ),
+      ),
       const SizedBox(height: 8),
-      const Text('کدام‌یک شامل حالت می‌شود؟',
-          style: TextStyle(fontWeight: FontWeight.w600)),
+      const Text(
+        'کدام‌یک شامل حالت می‌شود؟',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
       const SizedBox(height: 8),
       for (final o in options)
         CheckboxListTile(
@@ -310,8 +389,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppTheme.saffron.withValues(alpha: 0.4)),
           ),
-          child: Text(ScreeningAnswers(flags: _flags).explanationFa,
-              style: const TextStyle(fontSize: 13, height: 1.7)),
+          child: Text(
+            ScreeningAnswers(flags: _flags).explanationFa,
+            style: const TextStyle(fontSize: 13, height: 1.7),
+          ),
         ),
       ],
     ]);
@@ -322,14 +403,26 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     return _pageScaffold('اطلاعات شخصی', [
       _field('سن', _age, unit: 'سال'),
       const SizedBox(height: 10),
-      Row(children: [
-        Expanded(
-            child: _radio('زن', Sex.female, _sex,
-                (s) => setState(() => _sex = s))),
-        Expanded(
-            child: _radio('مرد', Sex.male, _sex,
-                (s) => setState(() => _sex = s))),
-      ]),
+      Row(
+        children: [
+          Expanded(
+            child: _radio(
+              'زن',
+              Sex.female,
+              _sex,
+              (s) => setState(() => _sex = s),
+            ),
+          ),
+          Expanded(
+            child: _radio(
+              'مرد',
+              Sex.male,
+              _sex,
+              (s) => setState(() => _sex = s),
+            ),
+          ),
+        ],
+      ),
       const SizedBox(height: 10),
       _field('قد (سانتی‌متر)', _height),
       const SizedBox(height: 10),
@@ -349,7 +442,10 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           activeColor: AppTheme.emerald,
         ),
       const SizedBox(height: 10),
-      const Text('برنامه فستینگ', style: TextStyle(fontWeight: FontWeight.w600)),
+      const Text(
+        'برنامه فستینگ',
+        style: TextStyle(fontWeight: FontWeight.w600),
+      ),
       Wrap(
         spacing: 8,
         children: [
@@ -364,13 +460,16 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             selected: _schedule.isCustom,
             onSelected: (_) async {
               final hrs = await _askHours();
-              if (hrs != null) {
-                setState(() => _schedule = FastingSchedule(
+              if (hrs != null && mounted) {
+                setState(
+                  () => _schedule = FastingSchedule(
                     id: 'custom',
                     labelFa: '${Fmt.n(hrs)}:${Fmt.n((24 - hrs).round())}',
                     fastHours: hrs,
                     eatingHours: 24 - hrs,
-                    isCustom: true));
+                    isCustom: true,
+                  ),
+                );
               }
             },
           ),
@@ -386,18 +485,38 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       builder: (ctx) => AlertDialog(
         title: const Text('ساعت فست'),
         content: TextField(
-            controller: c,
-            keyboardType: TextInputType.number,
-            autofocus: true,
-            decoration: const InputDecoration(hintText: 'مثلاً ۱۸')),
+          controller: c,
+          keyboardType: TextInputType.number,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'مثلاً ۱۸'),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('انصراف'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(ctx, c.text), child: const Text('تایید')),
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: const Text('تایید'),
+          ),
         ],
       ),
     );
-    return double.tryParse(v ?? '');
+    if (v == null || v.trim().isEmpty) return null;
+    final hrs = double.tryParse(
+      Fa.normalize(v).replaceAll('٫', '.').replaceAll('٬', ''),
+    );
+    if (hrs == null || !hrs.isFinite || hrs < 12 || hrs > 20) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('فست سفارشی باید بین ۱۲ تا ۲۰ ساعت باشد.'),
+          ),
+        );
+      }
+      return null;
+    }
+    return hrs;
   }
 
   Widget _field(String label, TextEditingController c, {String? unit}) {
@@ -425,13 +544,17 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: sel ? AppTheme.emerald : AppTheme.goldLight),
+            color: sel ? AppTheme.emerald : AppTheme.goldLight,
+          ),
           color: sel ? AppTheme.emerald.withValues(alpha: 0.07) : null,
         ),
         child: Center(
-          child: Text(label,
-              style: TextStyle(
-                  fontWeight: sel ? FontWeight.w700 : FontWeight.w400)),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
+            ),
+          ),
         ),
       ),
     );
@@ -444,7 +567,12 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final w = double.tryParse(_weight.text) ?? 75;
     final tw = double.tryParse(_targetW.text);
     final body = BodyProfile(
-        age: age, sex: _sex, heightCm: h, weightKg: w, activity: _activity);
+      age: age,
+      sex: _sex,
+      heightCm: h,
+      weightKg: w,
+      activity: _activity,
+    );
     final flags = {..._flags};
     if (w / ((h / 100) * (h / 100)) < 18.5) flags.add(HealthFlag.underweight);
     final screening = ScreeningAnswers(flags: flags);
@@ -461,9 +589,14 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('حالت', style: TextStyle(color: Colors.black54)),
-                Text('${mode.labelFa} · ${_schedule.labelFa}',
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(
+                  'حالت',
+                  style: TextStyle(color: AppTheme.secondaryText(context)),
+                ),
+                Text(
+                  '${mode.labelFa} · ${_schedule.labelFa}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
               ],
             ),
             const Divider(),
@@ -482,27 +615,33 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       Text(
         'همه مقادیر تخمینی‌اند و همیشه قابل ویراکنند. '
         '${SafetyCopy.notice}',
-        style: const TextStyle(fontSize: 12, color: Colors.black54, height: 1.7),
+        style: TextStyle(
+          fontSize: 12,
+          color: AppTheme.secondaryText(context),
+          height: 1.7,
+        ),
       ),
       if (plan.clampedToSafetyFloor)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Text(plan.notesFa.join(' '),
-              style: const TextStyle(color: AppTheme.saffron, fontSize: 13)),
+          child: Text(
+            plan.notesFa.join(' '),
+            style: const TextStyle(color: AppTheme.saffron, fontSize: 13),
+          ),
         ),
     ]);
   }
 
   Widget _row(String k, String v) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(k, style: const TextStyle(fontSize: 14)),
-            Text(v, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(k, style: const TextStyle(fontSize: 14)),
+        Text(v, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    ),
+  );
 
   Widget _pageScaffold(String title, List<Widget> children) {
     return SingleChildScrollView(
@@ -511,9 +650,14 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SizedBox(height: 16),
-          Text(title,
-              style: const TextStyle(
-                  fontSize: 24, fontWeight: FontWeight.w700, color: AppTheme.emerald)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.emerald,
+            ),
+          ),
           const DecorDivider(),
           ...children,
           const SizedBox(height: 24),
@@ -522,5 +666,3 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     );
   }
 }
-
-

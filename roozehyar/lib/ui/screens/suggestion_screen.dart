@@ -29,9 +29,10 @@ class SuggestionScreen extends StatelessWidget {
       }
     }
     final quality = assessDayQuality(
-        consumed: consumed,
-        targets: t,
-        distinctFoodGroups: groups.length);
+      consumed: consumed,
+      targets: t,
+      distinctFoodGroups: groups.length,
+    );
     final sugg = suggestNextMeal(
       mode: s.data.profile.mode,
       consumedToday: consumed,
@@ -41,7 +42,10 @@ class SuggestionScreen extends StatelessWidget {
       budget: s.data.profile.budget,
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('پیشنهاد وعده بعدی')),
+      appBar: const PersianAppBar(
+        title: 'پیشنهاد وعده بعدی',
+        subtitle: 'متناسب با هدف امروز و سفره ایرانی',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -50,9 +54,10 @@ class SuggestionScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    'امروز ${Fmt.n((t.kcal - consumed.kcal).clamp(0, 9999).round())} کیلوکالری و '
-                    '${Fmt.n((t.protein - consumed.protein).clamp(0, 999).round())} گرم پروتئین تا هدفت باقی مانده.',
-                    style: const TextStyle(fontSize: 14, height: 1.8)),
+                  'امروز ${Fmt.n((t.kcal - consumed.kcal).clamp(0, 9999).round())} کیلوکالری و '
+                  '${Fmt.n((t.protein - consumed.protein).clamp(0, 999).round())} گرم پروتئین تا هدفت باقی مانده.',
+                  style: const TextStyle(fontSize: 14, height: 1.8),
+                ),
                 if (!quality.ok) ...[
                   const SizedBox(height: 8),
                   for (final i in quality.issuesFa)
@@ -60,13 +65,18 @@ class SuggestionScreen extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Row(
                         children: [
-                          const Icon(Icons.info_outline,
-                              size: 16, color: AppTheme.gold),
+                          const Icon(
+                            Icons.info_outline,
+                            size: 16,
+                            color: AppTheme.gold,
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
-                              child: Text(i,
-                                  style: const TextStyle(
-                                      fontSize: 13, height: 1.6))),
+                            child: Text(
+                              i,
+                              style: const TextStyle(fontSize: 13, height: 1.6),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -90,16 +100,29 @@ class SuggestionScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(g.food.nameFa,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 15)),
+                        Text(
+                          g.food.nameFa,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
                         const SizedBox(height: 4),
-                        Text('چرا؟ ${g.reasonFa}',
-                            style: const TextStyle(
-                                fontSize: 12, color: Colors.black54, height: 1.6)),
-                        Text('≈ ${Fmt.n(g.kcal.round())} کیلوکالری',
-                            style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.w600)),
+                        Text(
+                          'چرا؟ ${g.reasonFa}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.secondaryText(context),
+                            height: 1.6,
+                          ),
+                        ),
+                        Text(
+                          '≈ ${Fmt.n(g.kcal.round())} کیلوکالری',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -114,9 +137,10 @@ class SuggestionScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Text(
-                'هیچ‌وقت برای جبران پرخوری، فست تنبیهی توصیه نمی‌کنیم. '
-                'فردا یک شروع تازه است.',
-                style: TextStyle(fontSize: 12, height: 1.7)),
+              'هیچ‌وقت برای جبران پرخوری، فست تنبیهی توصیه نمی‌کنیم. '
+              'فردا یک شروع تازه است.',
+              style: TextStyle(fontSize: 12, height: 1.7),
+            ),
           ),
         ],
       ),

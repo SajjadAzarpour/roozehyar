@@ -1,12 +1,14 @@
 /// Root navigation: onboarding when not completed, else the main shell with
-/// RTL bottom navigation (امروز، فست من، دفترچه، پیشرفت، بیشتر).
+/// RTL bottom navigation (امروز، فست من، ثبت غذا، پیشرفت، بیشتر).
 library;
 
 import 'package:flutter/material.dart';
 
+import '../core/ui/theme.dart';
 import '../state/app_state.dart';
 import 'motion.dart';
 import 'widgets/common.dart';
+import 'screens/add_meal_screen.dart';
 import 'screens/diary_screen.dart';
 import 'screens/fasting_screen.dart';
 import 'screens/home_screen.dart';
@@ -38,7 +40,9 @@ class _MainShellState extends State<_MainShell>
     with SingleTickerProviderStateMixin {
   int _index = 0;
   late final AnimationController _pulse = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 260));
+    vsync: this,
+    duration: const Duration(milliseconds: 260),
+  );
   final _pages = const [
     HomeScreen(),
     FastingScreen(),
@@ -54,6 +58,13 @@ class _MainShellState extends State<_MainShell>
   }
 
   void _go(int i) {
+    // The concept treats meal capture as the central primary action. Keep the
+    // diary as a real destination behind the More hub, while this destination
+    // opens the existing offline meal flow without disturbing tab selection.
+    if (i == 2) {
+      pushScoped(context, const AddMealScreen());
+      return;
+    }
     if (i == _index) return;
     Motion.selection();
     setState(() => _index = i);
@@ -68,9 +79,7 @@ class _MainShellState extends State<_MainShell>
         builder: (context, child) {
           // Dip slightly and lift back as the tab changes.
           final t = Curves.easeOut.transform(_pulse.value);
-          final scale = Motion.reduced(context)
-              ? 1.0
-              : 0.985 + 0.015 * t;
+          final scale = Motion.reduced(context) ? 1.0 : 0.985 + 0.015 * t;
           return Opacity(
             opacity: 0.75 + 0.25 * t,
             child: Transform.scale(scale: scale, child: child),
@@ -84,27 +93,73 @@ class _MainShellState extends State<_MainShell>
         onDestinationSelected: _go,
         destinations: const [
           NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'امروز'),
+            icon: AppImage(
+              'nav_home_leaf',
+              height: 26,
+              width: 26,
+              cacheWidth: 84,
+              fallback: Icon(Icons.home_outlined),
+            ),
+            selectedIcon: AppImage(
+              'nav_home_leaf',
+              height: 28,
+              width: 28,
+              cacheWidth: 84,
+              fallback: Icon(Icons.home),
+            ),
+            label: 'امروز',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.dark_mode_outlined),
-              selectedIcon: Icon(Icons.dark_mode),
-              label: 'فست من'),
+            icon: Icon(Icons.dark_mode_outlined),
+            selectedIcon: Icon(Icons.dark_mode),
+            label: 'فست من',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book),
-              label: 'دفترچه'),
+            icon: _AddMealNavIcon(selected: false),
+            selectedIcon: _AddMealNavIcon(selected: true),
+            label: 'ثبت غذا',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.show_chart_outlined),
-              selectedIcon: Icon(Icons.show_chart),
-              label: 'پیشرفت'),
+            icon: Icon(Icons.show_chart_outlined),
+            selectedIcon: Icon(Icons.show_chart),
+            label: 'پیشرفت',
+          ),
           NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined),
-              selectedIcon: Icon(Icons.grid_view),
-              label: 'بیشتر'),
+            icon: Icon(Icons.grid_view_outlined),
+            selectedIcon: Icon(Icons.grid_view),
+            label: 'بیشتر',
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _AddMealNavIcon extends StatelessWidget {
+  const _AddMealNavIcon({required this.selected});
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 38,
+      decoration: BoxDecoration(
+        color: selected
+            ? AppTheme.emerald
+            : AppTheme.emerald.withValues(alpha: 0.11),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: AppTheme.emerald.withValues(alpha: 0.24),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Icon(Icons.add, color: selected ? Colors.white : AppTheme.emerald),
     );
   }
 }

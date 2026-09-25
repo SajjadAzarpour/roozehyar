@@ -4,6 +4,8 @@ import 'core/format.dart';
 import 'core/notifications.dart';
 import 'core/ui/theme.dart';
 import 'state/app_state.dart';
+import 'domain/vision/food_classifier.dart';
+import 'domain/vision/tflite_food_classifier.dart';
 import 'ui/root.dart';
 import 'ui/widgets/common.dart';
 
@@ -11,6 +13,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Notifier.instance.init();
   final state = await AppState.boot();
+  FoodClassifierDataSource.foods = () => AppState.foods;
+  FoodClassifier.instance = TfliteFoodClassifier();
   Fmt.persianDigits = state.data.persianDigits;
   runApp(RoozehyarApp(state: state));
 }

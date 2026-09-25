@@ -28,7 +28,10 @@ class _FastCheckinScreenState extends State<FastCheckinScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('حال آخر فست')),
+      appBar: const PersianAppBar(
+        title: 'حال آخر فست',
+        subtitle: 'بدون قضاوت — فقط برای خودت',
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

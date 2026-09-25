@@ -42,8 +42,45 @@ subprojects {
             ) {
                 useVersion("1.13.1")
             }
+            // image_picker_android requests these; mirror only has the below
+            // (API-compatible minor versions).
+            if (requested.group == "androidx.activity" &&
+                requested.name == "activity"
+            ) {
+                useVersion("1.9.3")
+            }
+            if (requested.group == "androidx.exifinterface") {
+                useVersion("1.3.6")
+            }
+            if (requested.group.startsWith("androidx.lifecycle") &&
+                requested.version?.startsWith("2.7") == true
+            ) {
+                useVersion("2.8.7")
+            }
+            // Mirror holds the 1.7.3 coroutines POM without its jar; 1.7.1
+            // is complete and API-compatible (requested by androidx 1.9.x).
+            if (requested.group == "org.jetbrains.kotlinx" &&
+                requested.name.startsWith("kotlinx-coroutines") &&
+                requested.version == "1.7.3"
+            ) {
+                useVersion("1.7.1")
+            }
             if (requested.group == "androidx.media") {
                 useVersion("1.7.0")
+            }
+            // The local mirror has the compatible Compose BOM 2024.10.00;
+            // health's newer BOM only pins versions and has no API surface.
+            if (requested.group == "androidx.compose" &&
+                requested.name == "compose-bom"
+            ) {
+                useVersion("2024.10.00")
+            }
+            // Health Connect uses FragmentActivity APIs that are present in
+            // the mirrored fragment artifact; the KTX wrapper is not mirrored.
+            if (requested.group == "androidx.fragment" &&
+                requested.name == "fragment-ktx"
+            ) {
+                useTarget("androidx.fragment:fragment:1.7.1")
             }
             if (requested.group == "com.android.tools" &&
                 (requested.name == "desugar_jdk_libs" ||
@@ -60,6 +97,19 @@ subprojects {
     }
 }
 subprojects {
+    afterEvaluate {
+        // tflite_flutter 0.11 pins compileSdk 31, which is not installed in
+        // this workspace. The app targets 36, so compile the library against
+        // the already-installed matching platform as well.
+        if (name == "tflite_flutter") {
+            val androidExtension = extensions.findByName("android")
+                ?: error("tflite_flutter Android extension was not configured")
+            val compileSdkSetter = androidExtension.javaClass.methods.firstOrNull {
+                it.name == "setCompileSdk" && it.parameterCount == 1
+            } ?: error("Could not override tflite_flutter compileSdk")
+            compileSdkSetter.invoke(androidExtension, 36)
+        }
+    }
     project.evaluationDependsOn(":app")
 }
 

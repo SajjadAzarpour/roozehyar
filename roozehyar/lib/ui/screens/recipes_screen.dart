@@ -20,7 +20,10 @@ class RecipesScreen extends StatelessWidget {
     final s = AppScope.of(context);
     final recipes = s.data.recipes;
     return Scaffold(
-      appBar: AppBar(title: const Text('دستور غذای من')),
+      appBar: const PersianAppBar(
+        title: 'دستور غذای من',
+        subtitle: 'غذاهای ترکیبی خانگی',
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'recipe-add',
         backgroundColor: AppTheme.saffron,
@@ -32,7 +35,8 @@ class RecipesScreen extends StatelessWidget {
       body: recipes.isEmpty
           ? const EmptyState(
               image: 'custom_recipe_persian_pot',
-              text: 'هنوز دستوری نساخته‌ای.\nقورمه‌سبزی مامان رو کدگذاری کن!')
+              text: 'هنوز دستوری نساخته‌ای.\nقورمه‌سبزی مامان رو کدگذاری کن!',
+            )
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -49,30 +53,51 @@ class RecipesScreen extends StatelessWidget {
                               const AppImage('serving_ladle_stew', height: 42),
                               const SizedBox(width: 10),
                               Expanded(
-                                  child: Text(r.nameFa,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 15))),
+                                child: Text(
+                                  r.nameFa,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
                               IconButton(
-                                  icon: const Icon(Icons.delete_outline,
-                                      size: 20, color: Colors.black38),
-                                  onPressed: () => s.deleteRecipe(r.uid)),
+                                tooltip: 'ویرایش',
+                                icon: const Icon(Icons.edit_outlined, size: 20),
+                                onPressed: () => pushScoped(
+                                  context,
+                                  RecipeEditorScreen(initialRecipe: r),
+                                ),
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 20,
+                                  color: AppTheme.tertiaryText(context),
+                                ),
+                                onPressed: () => s.deleteRecipe(r.uid),
+                              ),
                             ],
                           ),
                           Text(
-                              '${Fmt.n(r.ingredients.length)} ماده · '
-                              '${Fmt.n(r.servings)} پرس · '
-                              'وزن نهایی ${Fmt.n(r.finalCookedWeight.round())} گرم',
-                              style: const TextStyle(
-                                  fontSize: 12, color: Colors.black54)),
+                            '${Fmt.n(r.ingredients.length)} ماده · '
+                            '${Fmt.n(r.servings)} پرس · '
+                            'وزن نهایی ${Fmt.n(r.finalCookedWeight.round())} گرم',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.secondaryText(context),
+                            ),
+                          ),
                           const SizedBox(height: 6),
                           Row(
                             children: [
                               Text(
-                                  'هر پرس ≈ ${Fmt.n(_perServing(s, r).perServing.kcal.round())} کیلوکالری',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: AppTheme.teal)),
+                                'هر پرس ≈ ${Fmt.n(_perServing(s, r).perServing.kcal.round())} کیلوکالری',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.teal,
+                                ),
+                              ),
                               const Spacer(),
                               FilledButton.tonal(
                                 onPressed: () => _logServing(context, s, r),
@@ -90,17 +115,22 @@ class RecipesScreen extends StatelessWidget {
   }
 
   RecipeTotals _perServing(AppState s, UserRecipe r) => computeRecipe(
-        ingredients: [
-          for (final i in r.ingredients)
-            if (s.foodById(i.foodId) != null)
-              (food: s.foodById(i.foodId)!, grams: i.grams)
-        ],
-        finalCookedWeight: r.finalCookedWeight,
-        servings: r.servings,
-      );
+    ingredients: [
+      for (final i in r.ingredients)
+        if (s.foodById(i.foodId) != null)
+          (food: s.foodById(i.foodId)!, grams: i.grams),
+    ],
+    finalCookedWeight: r.finalCookedWeight,
+    servings: r.servings,
+  );
 
   Future<void> _logServing(
-      BuildContext context, AppState s, UserRecipe r) async {
+    BuildContext context,
+    AppState s,
+    UserRecipe r,
+  ) async {
+    final type = await _pickMealType(context);
+    if (type == null || !context.mounted) return;
     final t = _perServing(s, r);
     final worst = t.confidence;
     final item = MealItem(
@@ -111,15 +141,44 @@ class RecipesScreen extends StatelessWidget {
       nutrients: t.perServing,
       confidence: worst,
     );
-    await s.logMeal(Meal(
-      uid: s.newUid('meal'),
-      dateKey: todayKey(),
-      type: MealType.lunch,
-      items: [item],
-      loggedAtUtc: DateTime.now().toUtc(),
-    ));
+    await s.logMeal(
+      Meal(
+        uid: s.newUid('meal'),
+        dateKey: todayKey(),
+        type: type,
+        items: [item],
+        loggedAtUtc: DateTime.now().toUtc(),
+      ),
+    );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('پرس ثبت شد.')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('پرس ثبت شد.')));
+  }
+
+  Future<MealType?> _pickMealType(BuildContext context) {
+    return showModalBottomSheet<MealType>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'این پرس برای کدام وعده است؟',
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              ),
+            ),
+            for (final type in MealType.values)
+              ListTile(
+                leading: const Icon(Icons.restaurant_outlined),
+                title: Text(type.labelFa),
+                onTap: () => Navigator.pop(ctx, type),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }

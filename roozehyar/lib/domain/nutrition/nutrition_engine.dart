@@ -115,8 +115,13 @@ PlanResult computePlan({
     if (delta.abs() > 0.5) {
       // Aim to reach target over ~12 weeks, capped at the safety limit.
       var weekly = delta / 12;
-      if (weekly > maxDeficitPerWeekKg / 2) weekly = maxDeficitPerWeekKg / 2;
-      kcal = t + weekly * kcalPerKg / 7;
+      // Positive delta means weight loss, so the target must sit below TDEE.
+      // Keep the same conservative pace for weight gain as well; the previous
+      // formula reversed both directions of the goal.
+      weekly = weekly
+          .clamp(-maxDeficitPerWeekKg / 2, maxDeficitPerWeekKg / 2)
+          .toDouble();
+      kcal = t - weekly * kcalPerKg / 7;
       deficitKg = weekly;
     }
   }
@@ -226,7 +231,9 @@ RecipeTotals computeRecipe({
   }
   final s = servings < 1 ? 1 : servings;
   final cooked = finalCookedWeight <= 0 ? 1.0 : finalCookedWeight;
-  if (worst == Confidence.high && oil != OilLevel.normal) worst = Confidence.medium;
+  if (worst == Confidence.high && oil != OilLevel.normal) {
+    worst = Confidence.medium;
+  }
   return RecipeTotals(
     total: total,
     perServing: total.scale(1 / s),
@@ -258,8 +265,9 @@ DayQuality assessDayQuality({
   if (distinctFoodGroups < 3) {
     issues.add('تنوع غذایی امروز کم است.');
   }
-  final satShare =
-      consumed.kcal > 0 ? consumed.saturatedFat * 9 / consumed.kcal : 0.0;
+  final satShare = consumed.kcal > 0
+      ? consumed.saturatedFat * 9 / consumed.kcal
+      : 0.0;
   if (satShare > 0.20) {
     issues.add('سهم چربی اشباع امروز بالاست.');
   }
@@ -273,12 +281,18 @@ Estimate kcalEstimate(Food food, double grams) {
     case Confidence.high:
       return Estimate(base, confidence: Confidence.high);
     case Confidence.medium:
-      return Estimate(base,
-          low: base * 0.9, high: base * 1.1, confidence: Confidence.medium);
+      return Estimate(
+        base,
+        low: base * 0.9,
+        high: base * 1.1,
+        confidence: Confidence.medium,
+      );
     case Confidence.estimated:
-      return Estimate(base,
-          low: base * 0.78,
-          high: base * 1.22,
-          confidence: Confidence.estimated);
+      return Estimate(
+        base,
+        low: base * 0.78,
+        high: base * 1.22,
+        confidence: Confidence.estimated,
+      );
   }
 }

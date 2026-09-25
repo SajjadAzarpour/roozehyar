@@ -42,19 +42,21 @@ void main() {
 
     test('user calibration overrides default (کفگیر من = ۹۰ گرم)', () {
       final g = resolveGrams(
-          food: rice,
-          count: 2,
-          unit: servingUnits.firstWhere((u) => u.id == 'kafgire'),
-          calibration: {'kafgire': 90});
+        food: rice,
+        count: 2,
+        unit: servingUnits.firstWhere((u) => u.id == 'kafgire'),
+        calibration: {'kafgire': 90},
+      );
       expect(g, 180);
     });
 
     test('نان کف دست سنگک = ۳۰ گرم', () {
       final g = resolveGrams(
-          food: sangak,
-          count: 1,
-          unit: servingUnits.firstWhere((u) => u.id == 'kaf_dast'),
-          calibration: {});
+        food: sangak,
+        count: 1,
+        unit: servingUnits.firstWhere((u) => u.id == 'kaf_dast'),
+        calibration: {},
+      );
       expect(g, 30);
     });
   });
@@ -62,15 +64,11 @@ void main() {
   group('recipe math', () {
     test('per-serving and per-100g-cooked with yield', () {
       final r = computeRecipe(
-        ingredients: [
-          (food: rice, grams: 600),
-          (food: ghormeh, grams: 1000),
-        ],
+        ingredients: [(food: rice, grams: 600), (food: ghormeh, grams: 1000)],
         finalCookedWeight: 1600,
         servings: 4,
       );
-      final total =
-          rice.forGrams(600) + ghormeh.forGrams(1000);
+      final total = rice.forGrams(600) + ghormeh.forGrams(1000);
       expect(r.total.kcal, closeTo(total.kcal, 0.01));
       expect(r.perServing.kcal, closeTo(total.kcal / 4, 0.01));
       expect(r.per100gCooked.kcal, closeTo(total.kcal * 100 / 1600, 0.01));
@@ -87,14 +85,16 @@ void main() {
 
     test('oil level adjusts oil-sensitive dishes', () {
       final normal = computeRecipe(
-          ingredients: [(food: ghormeh, grams: 250)],
-          finalCookedWeight: 250,
-          servings: 1);
+        ingredients: [(food: ghormeh, grams: 250)],
+        finalCookedWeight: 250,
+        servings: 1,
+      );
       final high = computeRecipe(
-          ingredients: [(food: ghormeh, grams: 250)],
-          finalCookedWeight: 250,
-          servings: 1,
-          oil: OilLevel.high);
+        ingredients: [(food: ghormeh, grams: 250)],
+        finalCookedWeight: 250,
+        servings: 1,
+        oil: OilLevel.high,
+      );
       expect(high.total.kcal, greaterThan(normal.total.kcal));
       expect(high.confidence.index, greaterThan(Confidence.high.index));
     });
@@ -111,11 +111,12 @@ void main() {
 
   group('Mifflin–St Jeor & plan safety', () {
     const male = BodyProfile(
-        age: 30,
-        sex: Sex.male,
-        heightCm: 175,
-        weightKg: 80,
-        activity: ActivityLevel.moderate);
+      age: 30,
+      sex: Sex.male,
+      heightCm: 175,
+      weightKg: 80,
+      activity: ActivityLevel.moderate,
+    );
 
     test('basal ~ Mifflin formula', () {
       // 10*80 + 6.25*175 - 5*30 + 5 = 800 + 1093.75 - 150 + 5 = 1748.75
@@ -123,41 +124,74 @@ void main() {
     });
 
     test('keto mode caps net carbs at 30g', () {
-      final plan = computePlan(profile: male, mode: AppMode.keto, targetWeightKg: 75);
+      final plan = computePlan(
+        profile: male,
+        mode: AppMode.keto,
+        targetWeightKg: 75,
+      );
       expect(plan.targets.netCarbs, 30);
       expect(plan.targets.fiber, greaterThan(0));
     });
 
+    test('weight goal changes calories in the intended direction', () {
+      final losing = computePlan(
+        profile: male,
+        mode: AppMode.caloriesOnly,
+        targetWeightKg: 75,
+      );
+      final gaining = computePlan(
+        profile: male,
+        mode: AppMode.caloriesOnly,
+        targetWeightKg: 85,
+      );
+      expect(losing.targets.kcal, lessThan(tdee(male)));
+      expect(gaining.targets.kcal, greaterThan(tdee(male)));
+    });
+
     test('never below safety floor', () {
       const smallFemale = BodyProfile(
-          age: 25,
-          sex: Sex.female,
-          heightCm: 150,
-          weightKg: 60,
-          targetWeightKg: 40,
-          activity: ActivityLevel.sedentary);
-      final plan =
-          computePlan(profile: smallFemale, mode: AppMode.caloriesOnly, targetWeightKg: 40);
+        age: 25,
+        sex: Sex.female,
+        heightCm: 150,
+        weightKg: 60,
+        targetWeightKg: 40,
+        activity: ActivityLevel.sedentary,
+      );
+      final plan = computePlan(
+        profile: smallFemale,
+        mode: AppMode.caloriesOnly,
+        targetWeightKg: 40,
+      );
       expect(plan.targets.kcal, greaterThanOrEqualTo(1200));
-      expect(plan.clampedToSafetyFloor ||
-          plan.deficitKgPerWeek.abs() <= 0.4,
-          isTrue);
+      expect(
+        plan.clampedToSafetyFloor || plan.deficitKgPerWeek.abs() <= 0.4,
+        isTrue,
+      );
     });
   });
 
   group('day quality layer', () {
     test('low protein + low fibre day is flagged even if carbs are low', () {
       final consumed = Nutrients(
-          kcal: 1400, protein: 40, fat: 90, carbs: 20, fiber: 5);
+        kcal: 1400,
+        protein: 40,
+        fat: 90,
+        carbs: 20,
+        fiber: 5,
+      );
       const t = MacroTargets(
-          kcal: 1900,
-          protein: 120,
-          fat: 140,
-          netCarbs: 30,
-          fiber: 25,
-          waterMl: 2500);
-      final q =
-          assessDayQuality(consumed: consumed, targets: t, distinctFoodGroups: 2);
+        kcal: 1900,
+        protein: 120,
+        fat: 140,
+        netCarbs: 30,
+        fiber: 25,
+        waterMl: 2500,
+      );
+      final q = assessDayQuality(
+        consumed: consumed,
+        targets: t,
+        distinctFoodGroups: 2,
+      );
       expect(q.ok, isFalse);
       expect(q.issuesFa.length, greaterThanOrEqualTo(3));
     });

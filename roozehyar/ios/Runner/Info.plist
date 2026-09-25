@@ -45,5 +45,17 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>برای تشخیص حدودی غذا با عکس، فقط روی همین گوشی — هیچ اطلاعاتی ارسال نمی‌شود.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>برای انتخاب عکس غذا از گالری، فقط روی همین گوشی — هیچ اطلاعاتی ارسال نمی‌شود.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>برای تبدیل صدای توضیح غذا به متن، فقط از سرویس گفتار همین دستگاه استفاده می‌شود.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>برای تبدیل صدای توضیح غذا به متن، فقط از سرویس گفتار همین دستگاه استفاده می‌شود.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>برای نمایش قدم‌های امروز، با اجازه تو داده سلامت را می‌خوانیم.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>روزیار داده‌ای در سلامت ثبت نمی‌کند.</string>
 </dict>
 </plist>

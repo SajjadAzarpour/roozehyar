@@ -21,8 +21,18 @@ class FastingSchedule {
 
   /// Built-in presets (spec §5.2).
   static const presets = <FastingSchedule>[
-    FastingSchedule(id: '12x12', labelFa: '۱۲:۱۲', fastHours: 12, eatingHours: 12),
-    FastingSchedule(id: '14x10', labelFa: '۱۴:۱۰', fastHours: 14, eatingHours: 10),
+    FastingSchedule(
+      id: '12x12',
+      labelFa: '۱۲:۱۲',
+      fastHours: 12,
+      eatingHours: 12,
+    ),
+    FastingSchedule(
+      id: '14x10',
+      labelFa: '۱۴:۱۰',
+      fastHours: 14,
+      eatingHours: 10,
+    ),
     FastingSchedule(id: '16x8', labelFa: '۱۶:۸', fastHours: 16, eatingHours: 8),
     FastingSchedule(id: '18x6', labelFa: '۱۸:۶', fastHours: 18, eatingHours: 6),
     FastingSchedule(id: '20x4', labelFa: '۲۰:۴', fastHours: 20, eatingHours: 4),
@@ -36,20 +46,20 @@ class FastingSchedule {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'labelFa': labelFa,
-        'fastHours': fastHours,
-        'eatingHours': eatingHours,
-        'isCustom': isCustom,
-      };
+    'id': id,
+    'labelFa': labelFa,
+    'fastHours': fastHours,
+    'eatingHours': eatingHours,
+    'isCustom': isCustom,
+  };
 
   factory FastingSchedule.fromJson(Map<String, dynamic> j) => FastingSchedule(
-        id: j['id'] as String,
-        labelFa: j['labelFa'] as String,
-        fastHours: (j['fastHours'] as num).toDouble(),
-        eatingHours: (j['eatingHours'] as num).toDouble(),
-        isCustom: j['isCustom'] as bool? ?? false,
-      );
+    id: j['id'] as String,
+    labelFa: j['labelFa'] as String,
+    fastHours: (j['fastHours'] as num).toDouble(),
+    eatingHours: (j['eatingHours'] as num).toDouble(),
+    isCustom: j['isCustom'] as bool? ?? false,
+  );
 }
 
 /// Gentle beginner progression: step the fast length up only when the user
@@ -111,13 +121,17 @@ class FastingSession {
   CheckIn? checkIn;
 
   Duration elapsedAt(DateTime nowUtc) {
-    var d = nowUtc.difference(startedAtUtc) - pausedTotal;
-    if (status == SessionStatus.paused && pausedAtUtc != null) {
-      // pausedTotal not yet folded in for the current pause
-      d -= nowUtc.difference(pausedAtUtc!);
-    }
-    if (status == SessionStatus.stopped && stoppedAtUtc != null) {
-      d = stoppedAtUtc!.difference(startedAtUtc) - pausedTotal;
+    // A stopped session is evaluated at its stop instant. If it was stopped
+    // while paused, the current pause must also be excluded; otherwise the
+    // whole time between pause and stop is incorrectly counted as fasting.
+    final end = status == SessionStatus.stopped && stoppedAtUtc != null
+        ? stoppedAtUtc!
+        : nowUtc;
+    var d = end.difference(startedAtUtc) - pausedTotal;
+    if ((status == SessionStatus.paused || status == SessionStatus.stopped) &&
+        pausedAtUtc != null) {
+      final currentPause = end.difference(pausedAtUtc!);
+      if (currentPause > Duration.zero) d -= currentPause;
     }
     if (d.isNegative) d = Duration.zero;
     if (d > lastElapsed) lastElapsed = d;
@@ -142,41 +156,43 @@ class FastingSession {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'scheduleId': scheduleId,
-        'targetHours': targetHours,
-        'startedAtUtc': startedAtUtc.toIso8601String(),
-        'status': status.name,
-        'pausedTotal': pausedTotal.inSeconds,
-        'pausedAtUtc': pausedAtUtc?.toIso8601String(),
-        'stoppedAtUtc': stoppedAtUtc?.toIso8601String(),
-        'endedEarly': endedEarly,
-        'endReasonFa': endReasonFa,
-        'lastElapsed': lastElapsed.inSeconds,
-        'checkIn': checkIn?.toJson(),
-      };
+    'id': id,
+    'scheduleId': scheduleId,
+    'targetHours': targetHours,
+    'startedAtUtc': startedAtUtc.toIso8601String(),
+    'status': status.name,
+    'pausedTotal': pausedTotal.inSeconds,
+    'pausedAtUtc': pausedAtUtc?.toIso8601String(),
+    'stoppedAtUtc': stoppedAtUtc?.toIso8601String(),
+    'endedEarly': endedEarly,
+    'endReasonFa': endReasonFa,
+    'lastElapsed': lastElapsed.inSeconds,
+    'checkIn': checkIn?.toJson(),
+  };
 
   factory FastingSession.fromJson(Map<String, dynamic> j) => FastingSession(
-        id: j['id'] as String,
-        scheduleId: j['scheduleId'] as String,
-        targetHours: (j['targetHours'] as num).toDouble(),
-        startedAtUtc: DateTime.parse(j['startedAtUtc'] as String),
-        status: SessionStatus.values.firstWhere((s) => s.name == j['status'],
-            orElse: () => SessionStatus.running),
-        pausedTotal: Duration(seconds: j['pausedTotal'] as int? ?? 0),
-        pausedAtUtc: j['pausedAtUtc'] != null
-            ? DateTime.parse(j['pausedAtUtc'] as String)
-            : null,
-        stoppedAtUtc: j['stoppedAtUtc'] != null
-            ? DateTime.parse(j['stoppedAtUtc'] as String)
-            : null,
-        endedEarly: j['endedEarly'] as bool? ?? false,
-        endReasonFa: j['endReasonFa'] as String?,
-        lastElapsed: Duration(seconds: j['lastElapsed'] as int? ?? 0),
-        checkIn: j['checkIn'] != null
-            ? CheckIn.fromJson(j['checkIn'] as Map<String, dynamic>)
-            : null,
-      );
+    id: j['id'] as String,
+    scheduleId: j['scheduleId'] as String,
+    targetHours: (j['targetHours'] as num).toDouble(),
+    startedAtUtc: DateTime.parse(j['startedAtUtc'] as String),
+    status: SessionStatus.values.firstWhere(
+      (s) => s.name == j['status'],
+      orElse: () => SessionStatus.running,
+    ),
+    pausedTotal: Duration(seconds: j['pausedTotal'] as int? ?? 0),
+    pausedAtUtc: j['pausedAtUtc'] != null
+        ? DateTime.parse(j['pausedAtUtc'] as String)
+        : null,
+    stoppedAtUtc: j['stoppedAtUtc'] != null
+        ? DateTime.parse(j['stoppedAtUtc'] as String)
+        : null,
+    endedEarly: j['endedEarly'] as bool? ?? false,
+    endReasonFa: j['endReasonFa'] as String?,
+    lastElapsed: Duration(seconds: j['lastElapsed'] as int? ?? 0),
+    checkIn: j['checkIn'] != null
+        ? CheckIn.fromJson(j['checkIn'] as Map<String, dynamic>)
+        : null,
+  );
 }
 
 /// Check-in after (or during) a fast (spec §5.2 fields).
@@ -206,24 +222,24 @@ class CheckIn {
       'در صورت سرگیجه، ضعف شدید، گیجی یا علائم نگران‌کننده، فست را متوقف کنید.';
 
   Map<String, dynamic> toJson() => {
-        'hunger': hunger,
-        'energy': energy,
-        'mood': mood,
-        'sleepQuality': sleepQuality,
-        'headache': headache,
-        'dizziness': dizziness,
-        'weakness': weakness,
-      };
+    'hunger': hunger,
+    'energy': energy,
+    'mood': mood,
+    'sleepQuality': sleepQuality,
+    'headache': headache,
+    'dizziness': dizziness,
+    'weakness': weakness,
+  };
 
   factory CheckIn.fromJson(Map<String, dynamic> j) => CheckIn(
-        hunger: j['hunger'] as int,
-        energy: j['energy'] as int,
-        mood: j['mood'] as int,
-        sleepQuality: j['sleepQuality'] as int,
-        headache: j['headache'] as bool,
-        dizziness: j['dizziness'] as bool,
-        weakness: j['weakness'] as bool,
-      );
+    hunger: j['hunger'] as int,
+    energy: j['energy'] as int,
+    mood: j['mood'] as int,
+    sleepQuality: j['sleepQuality'] as int,
+    headache: j['headache'] as bool,
+    dizziness: j['dizziness'] as bool,
+    weakness: j['weakness'] as bool,
+  );
 }
 
 /// Completed session history entry (derived from stopped sessions).
@@ -234,26 +250,30 @@ class FastHistory {
     required this.targetHours,
     required this.actualHours,
     required this.completed,
+    this.hadSymptoms = false,
   });
   final String sessionId;
   final String dateKey; // Jalali key of start date
   final double targetHours;
   final double actualHours;
   final bool completed;
+  final bool hadSymptoms;
 
   Map<String, dynamic> toJson() => {
-        'sessionId': sessionId,
-        'dateKey': dateKey,
-        'targetHours': targetHours,
-        'actualHours': actualHours,
-        'completed': completed,
-      };
+    'sessionId': sessionId,
+    'dateKey': dateKey,
+    'targetHours': targetHours,
+    'actualHours': actualHours,
+    'completed': completed,
+    'hadSymptoms': hadSymptoms,
+  };
 
   factory FastHistory.fromJson(Map<String, dynamic> j) => FastHistory(
-        sessionId: j['sessionId'] as String,
-        dateKey: j['dateKey'] as String,
-        targetHours: (j['targetHours'] as num).toDouble(),
-        actualHours: (j['actualHours'] as num).toDouble(),
-        completed: j['completed'] as bool,
-      );
+    sessionId: j['sessionId'] as String,
+    dateKey: j['dateKey'] as String,
+    targetHours: (j['targetHours'] as num).toDouble(),
+    actualHours: (j['actualHours'] as num).toDouble(),
+    completed: j['completed'] as bool,
+    hadSymptoms: j['hadSymptoms'] as bool? ?? false,
+  );
 }

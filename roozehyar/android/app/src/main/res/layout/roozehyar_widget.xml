@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/roozehyar_widget_background"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="sans"
+        android:gravity="right"
+        android:maxLines="1"
+        android:text="روزیار"
+        android:textColor="#F7F1E3"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:fontFamily="sans"
+        android:gravity="right"
+        android:maxLines="1"
+        android:text="آماده شروع فست"
+        android:textColor="#E4C666"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/widget_details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:ellipsize="end"
+        android:fontFamily="sans"
+        android:gravity="right"
+        android:maxLines="1"
+        android:text="امروز: ۰ کیلوکالری"
+        android:textColor="#D0D4D0"
+        android:textSize="12sp" />
+</LinearLayout>

@@ -8,7 +8,11 @@ void main() {
   final start = DateTime.utc(2026, 9, 15, 6, 0);
 
   FastingSession newSession({double target = 16}) => FastingSession(
-      id: 't', scheduleId: '16x8', targetHours: target, startedAtUtc: start);
+    id: 't',
+    scheduleId: '16x8',
+    targetHours: target,
+    startedAtUtc: start,
+  );
 
   group('elapsed & remaining', () {
     test('elapsed at start is zero, remaining full', () {
@@ -37,6 +41,17 @@ void main() {
       expect(s.elapsedAt(t2), const Duration(hours: 3));
     });
 
+    test('stopping while paused excludes the current pause', () {
+      final s = newSession();
+      final pausedAt = start.add(const Duration(hours: 3));
+      final stoppedAt = pausedAt.add(const Duration(hours: 2));
+      s.status = SessionStatus.paused;
+      s.pausedAtUtc = pausedAt;
+      s.status = SessionStatus.stopped;
+      s.stoppedAtUtc = stoppedAt;
+      expect(s.elapsedAt(stoppedAt), const Duration(hours: 3));
+    });
+
     test('device restart: re-derive from persisted UTC start', () {
       // serialize & restore (simulates restart), elapsed identical.
       final s = newSession();
@@ -59,11 +74,20 @@ void main() {
 
     test('goal reached & over-extension', () {
       final s = newSession(target: 16);
-      expect(s.reachedGoalAt(start.add(const Duration(hours: 15, minutes: 50))), isFalse);
+      expect(
+        s.reachedGoalAt(start.add(const Duration(hours: 15, minutes: 50))),
+        isFalse,
+      );
       expect(s.reachedGoalAt(start.add(const Duration(hours: 16))), isTrue);
       // 1h past goal still fine; >1h past flags over-extension (no reward).
-      expect(s.overExtendedAt(start.add(const Duration(hours: 16, minutes: 30))), isFalse);
-      expect(s.overExtendedAt(start.add(const Duration(hours: 17, minutes: 30))), isTrue);
+      expect(
+        s.overExtendedAt(start.add(const Duration(hours: 16, minutes: 30))),
+        isFalse,
+      );
+      expect(
+        s.overExtendedAt(start.add(const Duration(hours: 17, minutes: 30))),
+        isTrue,
+      );
     });
   });
 
@@ -81,14 +105,26 @@ void main() {
   group('check-in', () {
     test('concerning symptoms', () {
       const c = CheckIn(
-          hunger: 4, energy: 2, mood: 3, sleepQuality: 3,
-          headache: true, dizziness: true, weakness: false);
+        hunger: 4,
+        energy: 2,
+        mood: 3,
+        sleepQuality: 3,
+        headache: true,
+        dizziness: true,
+        weakness: false,
+      );
       expect(c.concerning, isTrue);
     });
     test('json round trip', () {
       const c = CheckIn(
-          hunger: 3, energy: 3, mood: 4, sleepQuality: 3,
-          headache: false, dizziness: false, weakness: true);
+        hunger: 3,
+        energy: 3,
+        mood: 4,
+        sleepQuality: 3,
+        headache: false,
+        dizziness: false,
+        weakness: true,
+      );
       final r = CheckIn.fromJson(c.toJson());
       expect(r.weakness, isTrue);
       expect(r.mood, 4);
@@ -98,42 +134,68 @@ void main() {
   group('gentle progression (no reward for going long)', () {
     test('completed & no symptoms → +1h toward goal', () {
       expect(
-          FastingProgression.nextLength(
-              current: 12, goal: 16, completed: true, hadSymptoms: false),
-          13);
+        FastingProgression.nextLength(
+          current: 12,
+          goal: 16,
+          completed: true,
+          hadSymptoms: false,
+        ),
+        13,
+      );
     });
     test('incomplete → hold', () {
       expect(
-          FastingProgression.nextLength(
-              current: 14, goal: 16, completed: false, hadSymptoms: false),
-          14);
+        FastingProgression.nextLength(
+          current: 14,
+          goal: 16,
+          completed: false,
+          hadSymptoms: false,
+        ),
+        14,
+      );
     });
     test('symptoms → de-escalate toward 12', () {
       expect(
-          FastingProgression.nextLength(
-              current: 16, goal: 16, completed: false, hadSymptoms: true),
-          16); // stays (already ≥12), never punishes below 12
+        FastingProgression.nextLength(
+          current: 16,
+          goal: 16,
+          completed: false,
+          hadSymptoms: true,
+        ),
+        16,
+      ); // stays (already ≥12), never punishes below 12
     });
     test('at goal → stays at goal', () {
       expect(
-          FastingProgression.nextLength(
-              current: 16, goal: 16, completed: true, hadSymptoms: false),
-          16);
+        FastingProgression.nextLength(
+          current: 16,
+          goal: 16,
+          completed: true,
+          hadSymptoms: false,
+        ),
+        16,
+      );
     });
   });
 
   group('schedule presets', () {
     test('all five built-ins exist', () {
-      expect(FastingSchedule.presets.map((e) => e.id),
-          ['12x12', '14x10', '16x8', '18x6', '20x4']);
+      expect(FastingSchedule.presets.map((e) => e.id), [
+        '12x12',
+        '14x10',
+        '16x8',
+        '18x6',
+        '20x4',
+      ]);
     });
     test('custom schedule json round trip', () {
       const s = FastingSchedule(
-          id: 'custom',
-          labelFa: '۱۷:۷',
-          fastHours: 17,
-          eatingHours: 7,
-          isCustom: true);
+        id: 'custom',
+        labelFa: '۱۷:۷',
+        fastHours: 17,
+        eatingHours: 7,
+        isCustom: true,
+      );
       final r = FastingSchedule.fromJson(s.toJson());
       expect(r.fastHours, 17);
       expect(r.isCustom, isTrue);

@@ -6,9 +6,11 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
+import '../../core/persian/fa.dart';
 import '../../data/models.dart';
 import '../../core/ui/theme.dart';
 import '../../domain/ramadan/ramadan.dart';
+import '../../state/app_state.dart';
 import '../widgets/common.dart';
 import 'add_meal_screen.dart';
 
@@ -23,8 +25,10 @@ class _RamadanScreenState extends State<RamadanScreen> {
 
   PrayerMethod _resolveMethod() {
     final id = AppScope.of(context).data.profile.prayerMethod;
-    return PrayerMethod.values.firstWhere((m) => m.name == id,
-        orElse: () => PrayerMethod.tehran);
+    return PrayerMethod.values.firstWhere(
+      (m) => m.name == id,
+      orElse: () => PrayerMethod.tehran,
+    );
   }
 
   @override
@@ -42,8 +46,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
       maghribOffsetMin: p.maghribOffsetMin,
     );
     final now = DateTime.now();
-    final fastingNow =
-        now.isAfter(times.fajr) && now.isBefore(times.maghrib);
+    final fastingNow = now.isAfter(times.fajr) && now.isBefore(times.maghrib);
     final toIftar = times.maghrib.difference(now);
 
     return Scaffold(
@@ -54,8 +57,11 @@ class _RamadanScreenState extends State<RamadanScreen> {
       ),
       body: Stack(
         children: [
-          Image.asset(Assets.img('ramadan_night_mosque_background'),
-              fit: BoxFit.cover, opacity: AlwaysStoppedAnimation(0.35)),
+          Image.asset(
+            Assets.img('ramadan_night_mosque_background'),
+            fit: BoxFit.cover,
+            opacity: AlwaysStoppedAnimation(0.35),
+          ),
           SafeArea(
             child: ListView(
               padding: const EdgeInsets.all(16),
@@ -66,13 +72,16 @@ class _RamadanScreenState extends State<RamadanScreen> {
                       const AppImage('ramadan_moon_lantern', height: 56),
                       const SizedBox(width: 12),
                       Expanded(
-                          child: SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: p.ramadanActive,
-                        onChanged: (v) => s.setRamadan(active: v),
-                        title: const Text('فعال‌سازی',
-                            style: TextStyle(fontSize: 15)),
-                      )),
+                        child: SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          value: p.ramadanActive,
+                          onChanged: (v) => s.setRamadan(active: v),
+                          title: const Text(
+                            'فعال‌سازی',
+                            style: TextStyle(fontSize: 15),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -81,22 +90,46 @@ class _RamadanScreenState extends State<RamadanScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
+                      const AppImage(
+                        'ramadan_lantern_night',
+                        height: 190,
+                        width: double.infinity,
+                        cacheWidth: 570,
+                        fallback: Icon(
+                          Icons.nightlight_round,
+                          size: 64,
+                          color: AppTheme.gold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Text(
-                          fastingNow
-                              ? 'در حال روزه‌داری — تا افطار ${Fmt.clock(toIftar)}'
-                              : 'افطار/سحری — وقت آزاد برای غذا',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: AppTheme.goldLight)),
+                        fastingNow
+                            ? 'در حال روزه‌داری — تا افطار ${Fmt.clock(toIftar)}'
+                            : 'افطار/سحری — وقت آزاد برای غذا',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          color: AppTheme.goldLight,
+                        ),
+                      ),
                       const SizedBox(height: 14),
-                      _timeRow('اذان صبح (سحری تمام)', times.fajr, Icons.dark_mode),
+                      _timeRow(
+                        'اذان صبح (سحری تمام)',
+                        times.fajr,
+                        Icons.dark_mode,
+                      ),
                       _timeRow('طلوع آفتاب', times.sunrise, Icons.wb_sunny),
                       _timeRow('ظهر شرعی', times.midday, Icons.brightness_high),
-                      _timeRow('اذان مغرب (افطار)', times.maghrib, Icons.nightlight),
+                      _timeRow(
+                        'اذان مغرب (افطار)',
+                        times.maghrib,
+                        Icons.nightlight,
+                      ),
                       const SizedBox(height: 6),
-                      Text('طول روزه امروز: ${Fmt.durationFa(times.fastingLength)}',
-                          style: const TextStyle(fontSize: 13)),
+                      Text(
+                        'طول روزه امروز: ${Fmt.durationFa(times.fastingLength)}',
+                        style: const TextStyle(fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -105,18 +138,37 @@ class _RamadanScreenState extends State<RamadanScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('موقعیت و روش محاسبه (آفلاین)',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                      const Text(
+                        'موقعیت و روش محاسبه (آفلاین)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(
-                              child: Text('عرض جغرافیایی: ${Fmt.n(p.lat.toStringAsFixed(2))}',
-                                  style: const TextStyle(fontSize: 13))),
+                            child: Text(
+                              'عرض جغرافیایی: ${Fmt.n(p.lat.toStringAsFixed(2))}',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
                           Expanded(
-                              child: Text('طول: ${Fmt.n(p.lng.toStringAsFixed(2))}',
-                                  style: const TextStyle(fontSize: 13))),
+                            child: Text(
+                              'طول: ${Fmt.n(p.lng.toStringAsFixed(2))}',
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
                         ],
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () => _editLocation(context, s),
+                          icon: const Icon(Icons.edit_location_alt, size: 18),
+                          label: const Text('ویرایش موقعیت'),
+                        ),
                       ),
                       Wrap(
                         spacing: 8,
@@ -133,10 +185,16 @@ class _RamadanScreenState extends State<RamadanScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      _adjRow('تنظیم اذان صبح (دقیقه)', p.fajrOffsetMin,
-                          (v) => s.setRamadan(fajrAdj: v)),
-                      _adjRow('تنظیم افطار (دقیقه)', p.maghribOffsetMin,
-                          (v) => s.setRamadan(maghribAdj: v)),
+                      _adjRow(
+                        'تنظیم اذان صبح (دقیقه)',
+                        p.fajrOffsetMin,
+                        (v) => s.setRamadan(fajrAdj: v),
+                      ),
+                      _adjRow(
+                        'تنظیم افطار (دقیقه)',
+                        p.maghribOffsetMin,
+                        (v) => s.setRamadan(maghribAdj: v),
+                      ),
                     ],
                   ),
                 ),
@@ -148,17 +206,24 @@ class _RamadanScreenState extends State<RamadanScreen> {
                       child: SoftCard(
                         child: Column(
                           children: [
-                            const AppImage('ramadan_suhoor_platter',
-                                height: 92),
+                            const AppImage(
+                              'ramadan_suhoor_platter',
+                              height: 92,
+                            ),
                             const SizedBox(height: 6),
-                            Text('سحری',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: AppTheme.goldLight)),
-                            const Text('پروتئین، سبزی و نان سبوس‌دار',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 11, height: 1.6)),
+                            Text(
+                              'سحری',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: AppTheme.goldLight,
+                              ),
+                            ),
+                            const Text(
+                              'پروتئین، سبزی و نان سبوس‌دار',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 11, height: 1.6),
+                            ),
                           ],
                         ),
                       ),
@@ -168,17 +233,21 @@ class _RamadanScreenState extends State<RamadanScreen> {
                       child: SoftCard(
                         child: Column(
                           children: [
-                            const AppImage('ramadan_iftari_spread',
-                                height: 92),
+                            const AppImage('ramadan_iftari_spread', height: 92),
                             const SizedBox(height: 6),
-                            Text('افطاری',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 14,
-                                    color: AppTheme.goldLight)),
-                            const Text('خرما و آب، سپس غذای اصلی',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 11, height: 1.6)),
+                            Text(
+                              'افطاری',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 14,
+                                color: AppTheme.goldLight,
+                              ),
+                            ),
+                            const Text(
+                              'خرما و آب، سپس غذای اصلی',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 11, height: 1.6),
+                            ),
                           ],
                         ),
                       ),
@@ -199,8 +268,9 @@ class _RamadanScreenState extends State<RamadanScreen> {
                     Expanded(
                       child: FilledButton.icon(
                         style: FilledButton.styleFrom(
-                            backgroundColor: AppTheme.gold,
-                            foregroundColor: Colors.white),
+                          backgroundColor: AppTheme.gold,
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: () => _log(context, MealType.iftari),
                         icon: const Icon(Icons.restaurant),
                         label: const Text('ثبت افطاری'),
@@ -215,11 +285,13 @@ class _RamadanScreenState extends State<RamadanScreen> {
                       const AppImage('ramadan_dates_water', height: 56),
                       const SizedBox(width: 12),
                       const Expanded(
-                          child: Text(
-                              'افطاری را با خرما و آب باز کن. برنامه روزه '
-                              'سلامتی طولانی‌تر از فاصله افطار تا سحر را '
-                              'توصیه نمی‌کند.',
-                              style: TextStyle(fontSize: 12, height: 1.8))),
+                        child: Text(
+                          'افطاری را با خرما و آب باز کن. برنامه روزه '
+                          'سلامتی طولانی‌تر از فاصله افطار تا سحر را '
+                          'توصیه نمی‌کند.',
+                          style: TextStyle(fontSize: 12, height: 1.8),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -236,18 +308,87 @@ class _RamadanScreenState extends State<RamadanScreen> {
     pushScoped(context, AddMealScreen(initialType: type));
   }
 
-  Widget _timeRow(String label, DateTime t, IconData icon) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            Icon(icon, size: 18, color: AppTheme.gold),
-            const SizedBox(width: 10),
-            Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
-            Text(Fmt.timeOfDay(t),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+  Future<void> _editLocation(BuildContext context, AppState s) async {
+    final p = s.data.profile;
+    final lat = TextEditingController(text: p.lat.toStringAsFixed(4));
+    final lng = TextEditingController(text: p.lng.toStringAsFixed(4));
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('موقعیت محاسبه اذان'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: lat,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'عرض جغرافیایی (−۹۰ تا ۹۰)',
+                ),
+              ),
+              TextField(
+                controller: lng,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'طول جغرافیایی (−۱۸۰ تا ۱۸۰)',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('انصراف'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('ذخیره'),
+            ),
           ],
         ),
       );
+      if (ok != true || !context.mounted) return;
+      final latitude = double.tryParse(Fa.normalize(lat.text));
+      final longitude = double.tryParse(Fa.normalize(lng.text));
+      if (latitude == null ||
+          longitude == null ||
+          latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مختصات واردشده معتبر نیست.')),
+        );
+        return;
+      }
+      await s.setRamadan(lat: latitude, lng: longitude);
+    } finally {
+      lat.dispose();
+      lng.dispose();
+    }
+  }
+
+  Widget _timeRow(String label, DateTime t, IconData icon) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        Icon(icon, size: 18, color: AppTheme.gold),
+        const SizedBox(width: 10),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
+        Text(
+          Fmt.timeOfDay(t),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
+  );
 
   Widget _adjRow(String label, int value, ValueChanged<int> on) {
     final c = TextEditingController(text: '$value');
@@ -261,12 +402,19 @@ class _RamadanScreenState extends State<RamadanScreen> {
           builder: (ctx) => AlertDialog(
             title: Text(label),
             content: TextField(
-                controller: c,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(signed: true)),
+              controller: c,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(signed: true),
+            ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('انصراف')),
-              FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('ثبت')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('انصراف'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, c.text),
+                child: const Text('ثبت'),
+              ),
             ],
           ),
         );
