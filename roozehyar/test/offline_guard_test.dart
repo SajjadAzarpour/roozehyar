@@ -2,8 +2,11 @@
 //  any networking API. This static test fails if a network symbol appears in
 //  lib/ sources.
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roozehyar/data/food_db.dart';
 
 const forbidden = [
   'HttpClient',
@@ -17,6 +20,152 @@ const forbidden = [
 ];
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('bundled food images', () {
+    test('all curated core foods have an existing bundled image', () async {
+      expect(bundledFoods.length, greaterThanOrEqualTo(140),
+          reason: 'curated Dart core shrank unexpectedly');
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final assets = manifest.listAssets().toSet();
+      for (final food in bundledFoods) {
+        expect(food.image, isNotNull, reason: food.id);
+        expect(food.image, isNotEmpty, reason: food.id);
+        final path = 'assets/img/${food.image}.png';
+        expect(File(path).existsSync(), isTrue, reason: food.id);
+        expect(assets, contains(path), reason: food.id);
+      }
+    });
+
+    test('preserves the 12 existing image mappings', () {
+      const existing = {
+        'ghormeh-sabzi': 'ghormeh_sabzi_bowl',
+        'ash-reshteh': 'saffron_rice_stew_platter',
+        'joojeh-kabab': 'joojeh_kabab_plate',
+        'mah-salmon': 'salmon_salad_plate',
+        'tokhm-morgh': 'vegetable_omelet_plate',
+        'omelet-sabzi': 'vegetable_omelet_plate',
+        'masto-khiar': 'mast_o_khiar_bowl',
+        'mast': 'keto_egg_avocado_walnut_bowl',
+        'doogh': 'greek_salad_bowl',
+        'salad-fasl': 'greek_salad_bowl',
+        'keto-egg-avocado': 'keto_egg_avocado_walnut_bowl',
+        'khorma': 'ramadan_dates_water',
+      };
+      final actual = {
+        for (final food in bundledFoods)
+          if (!(food.image?.startsWith('food_') ?? false)) food.id: food.image,
+      };
+      expect(actual, existing);
+    });
+
+    test('all 135 generated PNGs map one-to-one to matching food IDs', () {
+      final files = Directory('assets/img')
+          .listSync()
+          .whereType<File>()
+          .map((file) => file.uri.pathSegments.last)
+          .where((name) => name.startsWith('food_') && name.endsWith('.png'))
+          .toSet();
+      final foods = bundledFoods
+          .where((food) => food.image?.startsWith('food_') ?? false)
+          .toList();
+      expect(files, hasLength(135));
+      expect(foods, hasLength(135));
+      for (final food in foods) {
+        expect(
+          food.image,
+          'food_${food.id.replaceAll('-', '_')}',
+          reason: food.id,
+        );
+      }
+      expect(foods.map((food) => '${food.image}.png'), unorderedEquals(files));
+    });
+
+    test('every mapped image decodes from the asset bundle', () async {
+      final images = bundledFoods.map((food) => food.image).toSet();
+      expect(images, isNot(contains(null)));
+      for (final image in images) {
+        final path = 'assets/img/$image.png';
+        try {
+          final data = await rootBundle.load(path);
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          );
+          try {
+            final frame = await codec.getNextFrame();
+            try {
+              expect(frame.image.width, greaterThan(0), reason: path);
+              expect(frame.image.height, greaterThan(0), reason: path);
+            } finally {
+              frame.image.dispose();
+            }
+          } finally {
+            codec.dispose();
+          }
+        } catch (error) {
+          fail('Failed to decode $path: $error');
+        }
+      }
+    });
+  });
+
+  test(
+    'all 12 Group B keys are referenced in lib and bundled images decode',
+    () async {
+      const keys = [
+        'header_tile_pattern',
+        'nav_home_leaf',
+        'mission_checkin_bell',
+        'mission_water_drop',
+        'mission_walk_foot',
+        'garden_scene_full',
+        'reward_trophy_shelf',
+        'wellbeing_energy_ring',
+        'progress_path_scene',
+        'onboarding_safety_shield',
+        'ramadan_lantern_night',
+        'garden_ornament_corner_pair',
+      ];
+      final sources = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'))
+          .map((file) => file.readAsStringSync())
+          .join('\n');
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final assets = manifest.listAssets().toSet();
+      expect(keys.toSet(), hasLength(12));
+      for (final key in keys) {
+        expect(
+          sources,
+          contains("'$key'"),
+          reason: 'Unreferenced Group B key: $key',
+        );
+        final path = 'assets/img/$key.png';
+        expect(assets, contains(path), reason: path);
+        try {
+          final data = await rootBundle.load(path);
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+          );
+          try {
+            final frame = await codec.getNextFrame();
+            try {
+              expect(frame.image.width, greaterThan(0), reason: path);
+              expect(frame.image.height, greaterThan(0), reason: path);
+            } finally {
+              frame.image.dispose();
+            }
+          } finally {
+            codec.dispose();
+          }
+        } catch (error) {
+          fail('Failed to decode $path: $error');
+        }
+      }
+    },
+  );
+
   test('no networking APIs in production code', () {
     final lib = Directory('lib');
     expect(lib.existsSync(), isTrue);
@@ -36,24 +185,40 @@ void main() {
         }
       }
     }
-    expect(offenders, isEmpty,
-        reason: 'Production code attempted to use network APIs:\n${offenders.join('\n')}');
+    expect(
+      offenders,
+      isEmpty,
+      reason:
+          'Production code attempted to use network APIs:\n${offenders.join('\n')}',
+    );
   });
 
   // Direct dependencies must never include networking/analytics/ad SDKs.
   test('pubspec.yaml direct deps have no networking/analytics/ad packages', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     final banned = [
-      'http', 'dio', 'cached_network_image', 'firebase', 'admob',
-      'google_mobile_ads', 'sentry', 'crashlytics', 'mixpanel', 'segment',
-      'amplitude', 'appsflyer', 'connectivity_plus', 'web_socket_channel',
+      'http',
+      'dio',
+      'cached_network_image',
+      'firebase',
+      'admob',
+      'google_mobile_ads',
+      'sentry',
+      'crashlytics',
+      'mixpanel',
+      'segment',
+      'amplitude',
+      'appsflyer',
+      'connectivity_plus',
+      'web_socket_channel',
     ];
     for (final b in banned) {
-      final hit = pubspec
-          .split('\n')
-          .any((ln) => ln.trim().startsWith('$b:'));
-      expect(hit, isFalse,
-          reason: 'direct dependency "$b" must not exist in an offline app');
+      final hit = pubspec.split('\n').any((ln) => ln.trim().startsWith('$b:'));
+      expect(
+        hit,
+        isFalse,
+        reason: 'direct dependency "$b" must not exist in an offline app',
+      );
     }
   });
 
@@ -68,12 +233,34 @@ void main() {
     // It must not appear as a *direct* dependency: our pubspec.yaml check
     // above guarantees that; additionally ensure no production Dart file
     // imports it.
-    for (final f in Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()) {
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
-      expect(f.readAsStringSync(), isNot(contains("import 'package:http")),
-          reason: '${f.path} imports package:http');
+      expect(
+        f.readAsStringSync(),
+        isNot(contains("import 'package:http")),
+        reason: '${f.path} imports package:http',
+      );
+    }
+  });
+
+  test('all Android variants omit the INTERNET permission', () {
+    for (final path in [
+      'android/app/src/main/AndroidManifest.xml',
+      'android/app/src/debug/AndroidManifest.xml',
+      'android/app/src/profile/AndroidManifest.xml',
+    ]) {
+      final manifest = File(path).readAsStringSync();
+      final granted =
+          RegExp(r'<uses-permission[^>]+android\.permission\.INTERNET[^>]*>')
+              .allMatches(manifest)
+              .any(
+                (match) =>
+                    !match.group(0)!.contains('tools:node="remove"') &&
+                    !match.group(0)!.contains("tools:node='remove'"),
+              );
+      expect(granted, isFalse, reason: '$path must remain offline');
     }
   });
 }

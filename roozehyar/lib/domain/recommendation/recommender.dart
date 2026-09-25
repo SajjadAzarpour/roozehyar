@@ -55,7 +55,9 @@ List<Suggestion> suggestNextMeal({
         (mode != AppMode.keto) || f.ketoFriendly || forPortion.netCarbs <= 12;
     if (!fitsKeto) continue;
     if (allergensFa.any((a) {
-          return Fa.normalize(f.nameFa).contains(Fa.normalize(a));
+          final n = Fa.normalize(a);
+          return Fa.normalize(f.nameFa).contains(n) ||
+              f.aliases.any((al) => Fa.normalize(al).contains(n));
         })) {
         continue;
       }

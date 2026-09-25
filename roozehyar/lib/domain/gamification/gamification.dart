@@ -3,6 +3,8 @@
 /// no losing all progress after one missed day. Chain freeze for travel/illness.
 library;
 
+import '../../core/jalali/jalali.dart';
+
 class XpEvent {
   const XpEvent(this.kindFa, this.xp);
   final String kindFa;
@@ -101,6 +103,39 @@ class StreakModel {
 
 /// Garden growth stage from XP (0..5 plants). Cosmetic only.
 int gardenStage(int xp) => (xp ~/ 150).clamp(0, 5);
+
+/// Streak-freeze economy (spec §7, فریز زنجیره): one token per 7 completed
+/// fasts, capped at 3. Fully derived from history — no extra persisted state
+/// that could desync, and never a punishment.
+int freezeTokensEarned(int completedFasts) => (completedFasts ~/ 7).clamp(0, 3);
+
+/// Walk backwards from [today] counting consecutive done days. A single
+/// missed day is bridged with one freeze token (up to [tokens] times), but
+/// only *after* the first done day — so an unfinished today still reads as a
+/// zero streak, exactly like before. Returns the streak and the Jalali keys
+/// of the days that were frozen.
+(int, List<String>) streakWithFreeze({
+  required bool Function(String dateKey) done,
+  required JalaliDate today,
+  required int tokens,
+  required int maxLookback,
+}) {
+  var streak = 0;
+  final frozen = <String>[];
+  var seenDone = false;
+  for (var i = 0; i < maxLookback; i++) {
+    final key = today.addDays(-i).key;
+    if (done(key)) {
+      streak++;
+      seenDone = true;
+    } else if (seenDone && frozen.length < tokens) {
+      frozen.add(key); // travel/illness/rest — bridge, don't punish
+    } else {
+      break;
+    }
+  }
+  return (streak, frozen);
+}
 
 /// Badges — earned for sustainable habits only.
 class Badge {

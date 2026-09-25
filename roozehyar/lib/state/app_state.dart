@@ -7,14 +7,19 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/format.dart';
 import '../core/jalali/jalali.dart';
 import '../core/notifications.dart';
+import '../core/widget_bridge.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../domain/fasting/fasting.dart';
 import '../domain/food/food.dart';
 import '../domain/gamification/gamification.dart';
+import '../domain/gamification/rewards.dart';
+import '../domain/hydration/hydration.dart';
 import '../domain/nutrition/nutrition_engine.dart';
+import '../domain/ramadan/ramadan.dart';
 import '../domain/safety/safety.dart';
 
 class AppState extends ChangeNotifier {
@@ -23,19 +28,26 @@ class AppState extends ChangeNotifier {
   static final Store _store = Store();
   static List<Food> _foods = const [];
   static List<Food> get foods => _foods;
+  static List<Food>? _foodByIdOwner;
+  static Map<String, Food> _foodByIdMap = const {};
 
   static Future<AppState> boot() async {
     final d = await _store.load();
-    // Bundled dataset + user-created foods (never overwritten by migrations).
+    // Bundled dataset + user-created foods.
     _foods = [
       ...await Store.loadFoods(),
       for (final uf in d.userFoods) uf.asFood(),
     ];
     final state = AppState._(d);
-    if (d.sessions != null &&
-        d.sessions!.status != SessionStatus.stopped) {
+    if (d.sessions != null && d.sessions!.status != SessionStatus.stopped) {
       state._startTicker();
+      unawaited(state._syncFastNotifications());
     }
+    if (d.profile.ramadanActive) {
+      unawaited(state._syncRamadanNotifications());
+    }
+    unawaited(state._syncHydrationNotifications());
+    unawaited(state._syncWidget());
     return state;
   }
 
@@ -54,7 +66,8 @@ class AppState extends ChangeNotifier {
   bool get isFastingNow {
     final s = activeSession;
     if (s == null) return false;
-    return s.status == SessionStatus.running || s.status == SessionStatus.paused;
+    return s.status == SessionStatus.running ||
+        s.status == SessionStatus.paused;
   }
 
   bool get inEatingWindow {
@@ -71,8 +84,23 @@ class AppState extends ChangeNotifier {
 
   Future<void> _persist() async {
     await _store.save(data);
+    unawaited(_syncWidget());
     notifyListeners();
   }
+
+  String get widgetStatus {
+    final session = activeSession;
+    if (session != null && isFastingNow) {
+      return 'در حال فست · هدف ${Fmt.n(session.targetHours.round())} ساعت';
+    }
+    return 'آماده شروع فست';
+  }
+
+  String get widgetDetails =>
+      'امروز: ${Fmt.n(todayTotals.kcal.round())} کیلوکالری';
+
+  Future<void> _syncWidget() =>
+      WidgetBridge.update(status: widgetStatus, details: widgetDetails);
 
   // ── Onboarding / profile ─────────────────────────────────────────────
   Future<void> completeOnboarding(UserProfileData profile) async {
@@ -87,21 +115,28 @@ class AppState extends ChangeNotifier {
       targetWeightKg: data.profile.body.targetWeightKg,
     );
     data = data.copyWith(
-        profile: data.profile.copyWith(
-            mode: mode, goalKcal: plan.targets.kcal, macroTargets: plan.targets));
+      profile: data.profile.copyWith(
+        mode: mode,
+        goalKcal: plan.targets.kcal,
+        macroTargets: plan.targets,
+      ),
+    );
     await _persist();
   }
 
   Future<void> setMacros(MacroTargets targets, double kcal) async {
     data = data.copyWith(
-        profile: data.profile.copyWith(
-            macroTargets: targets, goalKcal: kcal));
+      profile: data.profile.copyWith(macroTargets: targets, goalKcal: kcal),
+    );
     await _persist();
   }
 
   Future<void> setSchedule(String id) async {
     data = data.copyWith(profile: data.profile.copyWith(scheduleId: id));
     await _persist();
+    if (data.sessions?.status == SessionStatus.running) {
+      await _syncFastNotifications();
+    }
   }
 
   Future<void> addCustomSchedule(FastingSchedule s) async {
@@ -123,33 +158,81 @@ class AppState extends ChangeNotifier {
       WeightEntry(dateKey: wk, kg: kg),
     ]..sort((a, b) => a.dateKey.compareTo(b.dateKey));
     final body = data.profile.body;
-    data = data.copyWith(
-      weights: ws,
-      profile: data.profile.copyWith(
-          body: BodyProfile(
-              age: body.age,
-              sex: body.sex,
-              heightCm: body.heightCm,
-              weightKg: kg,
-              targetWeightKg: body.targetWeightKg,
-              activity: body.activity)),
+    final updatedBody = BodyProfile(
+      age: body.age,
+      sex: body.sex,
+      heightCm: body.heightCm,
+      weightKg: kg,
+      targetWeightKg: body.targetWeightKg,
+      activity: body.activity,
     );
+    var profile = data.profile.copyWith(body: updatedBody);
+    // A custom plan is intentionally preserved. All calculated modes should
+    // follow the new weight so the dashboard never keeps stale targets.
+    if (data.profile.mode != AppMode.custom) {
+      final plan = computePlan(
+        profile: updatedBody,
+        mode: data.profile.mode,
+        targetWeightKg: updatedBody.targetWeightKg,
+      );
+      profile = profile.copyWith(
+        goalKcal: plan.targets.kcal,
+        macroTargets: plan.targets,
+      );
+    }
+    data = data.copyWith(weights: ws, profile: profile);
     await _persist();
   }
 
   Future<void> addMeasurement(BodyMeasurement m) async {
-    data = data.copyWith(measurements: [...data.measurements, m]);
+    // Upsert by Jalali day so re-saving today replaces the earlier entry
+    // (mirrors updateWeight) instead of stacking duplicates, and keep the
+    // history sorted so charts read chronologically.
+    final ms = [
+      for (final old in data.measurements)
+        if (old.dateKey != m.dateKey) old,
+      m,
+    ]..sort((a, b) => a.dateKey.compareTo(b.dateKey));
+    data = data.copyWith(measurements: ms);
     await _persist();
   }
 
+  /// Measurement history sorted by date (older → newer). Boot-loaded legacy
+  /// data may be unordered because old versions appended blindly.
+  List<BodyMeasurement> get measurementsSorted =>
+      [...data.measurements]..sort((a, b) => a.dateKey.compareTo(b.dateKey));
+
+  BodyMeasurement? get latestMeasurement {
+    final ms = measurementsSorted;
+    return ms.isEmpty ? null : ms.last;
+  }
+
   Future<void> addAllergen(String a) async {
+    final value = a.trim();
+    if (value.isEmpty || data.profile.allergensFa.contains(value)) return;
     data = data.copyWith(
-        profile: data.profile
-            .copyWith(allergensFa: [...data.profile.allergensFa, a]));
+      profile: data.profile.copyWith(
+        allergensFa: [...data.profile.allergensFa, value],
+      ),
+    );
+    await _persist();
+  }
+
+  Future<void> removeAllergen(String allergen) async {
+    if (!data.profile.allergensFa.contains(allergen)) return;
+    data = data.copyWith(
+      profile: data.profile.copyWith(
+        allergensFa: [
+          for (final value in data.profile.allergensFa)
+            if (value != allergen) value,
+        ],
+      ),
+    );
     await _persist();
   }
 
   Future<void> setBudget(String b) async {
+    if (!{'اقتصادی', 'معمولی', 'آزاد'}.contains(b)) return;
     data = data.copyWith(profile: data.profile.copyWith(budget: b));
     await _persist();
   }
@@ -160,68 +243,278 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> setRamadan({bool? active, double? lat, double? lng,
-      int? fajrAdj, int? maghribAdj, String? method}) async {
+  Future<void> setRamadan({
+    bool? active,
+    double? lat,
+    double? lng,
+    int? fajrAdj,
+    int? maghribAdj,
+    String? method,
+  }) async {
     final p = data.profile;
     data = data.copyWith(
-        profile: p.copyWith(
-            ramadanActive: active ?? p.ramadanActive,
-            lat: lat ?? p.lat,
-            lng: lng ?? p.lng,
-            fajrOffsetMin: fajrAdj ?? p.fajrOffsetMin,
-            maghribOffsetMin: maghribAdj ?? p.maghribOffsetMin,
-            prayerMethod: method ?? p.prayerMethod));
+      profile: p.copyWith(
+        ramadanActive: active ?? p.ramadanActive,
+        lat: lat ?? p.lat,
+        lng: lng ?? p.lng,
+        fajrOffsetMin: fajrAdj ?? p.fajrOffsetMin,
+        maghribOffsetMin: maghribAdj ?? p.maghribOffsetMin,
+        prayerMethod: method ?? p.prayerMethod,
+      ),
+    );
     await _persist();
+    await _syncRamadanNotifications();
+    // Ramadan changes the allowed drinking window (spec §5.10).
+    unawaited(_syncHydrationNotifications());
+  }
+
+  Future<void> _syncRamadanNotifications() async {
+    final p = data.profile;
+    if (!p.ramadanActive) {
+      await Notifier.instance.cancelRamadan();
+      return;
+    }
+    final method = PrayerMethod.values.firstWhere(
+      (m) => m.name == p.prayerMethod,
+      orElse: () => PrayerMethod.tehran,
+    );
+    final start = DateTime.now();
+    final days = <RamadanNotificationDay>[];
+    for (var i = 0; i < 45; i++) {
+      final times = ramadanTimes(
+        date: DateTime(start.year, start.month, start.day + i),
+        lat: p.lat,
+        lng: p.lng,
+        tzOffsetHours: p.tzOffset,
+        method: method,
+        fajrOffsetMin: p.fajrOffsetMin,
+        maghribOffsetMin: p.maghribOffsetMin,
+      );
+      days.add(
+        RamadanNotificationDay(
+          fajrLocal: times.fajr,
+          maghribLocal: times.maghrib,
+        ),
+      );
+    }
+    await Notifier.instance.scheduleRamadan(days: days);
+  }
+
+  Future<void> setHydration({bool? enabled, int? intervalMin}) async {
+    data = data.copyWith(
+      hydrationEnabled: enabled ?? data.hydrationEnabled,
+      hydrationIntervalMin: intervalMin ?? data.hydrationIntervalMin,
+    );
+    await _persist();
+    unawaited(_syncHydrationNotifications());
+  }
+
+  /// Pre-materialize hydration one-shots. Ramadan: only between maghrib and
+  /// fajr (next 3 days, refreshed on every launch); otherwise waking hours.
+  Future<void> _syncHydrationNotifications() async {
+    await Notifier.instance.cancelHydration();
+    if (!data.hydrationEnabled) return;
+    final p = data.profile;
+    var windows = const <({DateTime start, DateTime end})>[];
+    if (p.ramadanActive) {
+      final method = PrayerMethod.values.firstWhere(
+        (m) => m.name == p.prayerMethod,
+        orElse: () => PrayerMethod.tehran,
+      );
+      final base = DateTime.now();
+      windows = [
+        for (var i = 0; i <= 2; i++)
+          () {
+            final times = ramadanTimes(
+              date: DateTime(base.year, base.month, base.day + i),
+              lat: p.lat,
+              lng: p.lng,
+              tzOffsetHours: p.tzOffset,
+              method: method,
+              fajrOffsetMin: p.fajrOffsetMin,
+              maghribOffsetMin: p.maghribOffsetMin,
+            );
+            final nextFajr = ramadanTimes(
+              date: DateTime(base.year, base.month, base.day + i + 1),
+              lat: p.lat,
+              lng: p.lng,
+              tzOffsetHours: p.tzOffset,
+              method: method,
+              fajrOffsetMin: p.fajrOffsetMin,
+              maghribOffsetMin: p.maghribOffsetMin,
+            ).fajr;
+            return (start: times.maghrib, end: nextFajr);
+          }(),
+      ];
+    }
+    final slots = planHydrationReminders(
+      now: DateTime.now(),
+      intervalMin: data.hydrationIntervalMin.clamp(30, 360),
+      ramadanActive: p.ramadanActive,
+      windows: windows,
+    );
+    await Notifier.instance.scheduleHydration([
+      for (final s in slots) (id: s.id, atLocal: s.atLocal, bodyFa: s.bodyFa),
+    ]);
+  }
+
+  FastingSchedule _scheduleForSession(String id) {
+    for (final schedule in data.profile.customSchedules) {
+      if (schedule.id == id) return schedule;
+    }
+    return FastingSchedule.byId(id) ?? currentSchedule();
+  }
+
+  Future<void> _syncFastNotifications() async {
+    final session = activeSession;
+    if (session == null || session.status != SessionStatus.running) {
+      await Notifier.instance.cancelFastGoal();
+      await Notifier.instance.cancelWindowClose();
+      return;
+    }
+    final schedule = _scheduleForSession(session.scheduleId);
+    final goalAt = session.startedAtUtc
+        .add(Duration(minutes: (session.targetHours * 60).round()))
+        .add(session.pausedTotal)
+        .toLocal();
+    final closeAt = goalAt.add(
+      Duration(minutes: (schedule.eatingHours * 60).round()),
+    );
+    await Notifier.instance.scheduleFastGoal(atLocal: goalAt);
+    await Notifier.instance.scheduleWindowClose(closeAtLocal: closeAt);
   }
 
   // ── Meals ────────────────────────────────────────────────────────────
   Future<void> logMeal(Meal meal) async {
+    final before = data.totalsFor(meal.dateKey);
     final meals = [...data.meals, meal];
     var xp = data.xp + (xpRules['meal_logged']?.xp ?? 0);
-    final t = meals
-        .where((m) => m.dateKey == meal.dateKey)
-        .fold(Nutrients.zero, (a, m) => a + m.total);
-    if (t.protein >= targets.protein) xp += xpRules['protein_goal']!.xp;
-    if (t.fiber >= targets.fiber) xp += xpRules['fibre_goal']!.xp;
+    final after = before + meal.total;
+    // Goal rewards are earned when the day crosses the threshold, once per
+    // day. Repeated meal entries after the threshold must not farm XP.
+    if (before.protein < targets.protein && after.protein >= targets.protein) {
+      xp += xpRules['protein_goal']!.xp;
+    }
+    if (before.fiber < targets.fiber && after.fiber >= targets.fiber) {
+      xp += xpRules['fibre_goal']!.xp;
+    }
     data = data.copyWith(meals: meals, xp: xp);
     await _persist();
   }
 
-  Future<void> removeMeal(String uid) async {
-    data = data.copyWith(meals: [
-      for (final m in data.meals)
-        if (m.uid != uid) m
-    ]);
+  /// Replace an existing meal without awarding logging XP a second time.
+  Future<void> updateMeal(Meal meal) async {
+    final index = data.meals.indexWhere((m) => m.uid == meal.uid);
+    if (index == -1) return;
+    final meals = [...data.meals]..[index] = meal;
+    data = data.copyWith(meals: meals);
+    await _persist();
+  }
+
+  Future<Meal?> removeMeal(String uid) async {
+    final idx = data.meals.indexWhere((m) => m.uid == uid);
+    if (idx == -1) return null;
+    final removed = data.meals[idx];
+    data = data.copyWith(
+      meals: [
+        for (final m in data.meals)
+          if (m.uid != uid) m,
+      ],
+    );
+    await _persist();
+    return removed;
+  }
+
+  /// Restores a meal deleted via [removeMeal] without re-awarding XP,
+  /// so "undo delete" never inflates gamification.
+  Future<void> restoreMeal(Meal meal) async {
+    if (data.meals.any((m) => m.uid == meal.uid)) return;
+    final meals = [...data.meals, meal]
+      ..sort((a, b) => a.loggedAtUtc.compareTo(b.loggedAtUtc));
+    data = data.copyWith(meals: meals);
     await _persist();
   }
 
   Future<void> saveUserFood(UserFood f) async {
-    final list = [...data.userFoods, f];
+    final list = [
+      for (final old in data.userFoods)
+        if (old.uid != f.uid) old,
+      f,
+    ];
     data = data.copyWith(userFoods: list);
-    _foods = [..._foods, f.asFood()];
+    _foods = [
+      for (final food in _foods)
+        if (food.id != 'user:${f.uid}') food,
+      f.asFood(),
+    ];
+    await _persist();
+  }
+
+  Future<void> deleteUserFood(String uid) async {
+    if (!data.userFoods.any((f) => f.uid == uid)) return;
+    final barcodeProducts = {...data.barcodeProducts}
+      ..removeWhere((_, food) => food.uid == uid);
+    data = data.copyWith(
+      userFoods: [
+        for (final f in data.userFoods)
+          if (f.uid != uid) f,
+      ],
+      barcodeProducts: barcodeProducts,
+    );
+    _foods = [
+      for (final f in _foods)
+        if (f.id != 'user:$uid') f,
+    ];
     await _persist();
   }
 
   Future<void> saveRecipe(UserRecipe r) async {
-    data = data.copyWith(recipes: [...data.recipes, r]);
+    data = data.copyWith(
+      recipes: [
+        for (final old in data.recipes)
+          if (old.uid != r.uid) old,
+        r,
+      ],
+    );
     await _persist();
   }
 
   Future<void> deleteRecipe(String uid) async {
-    data = data.copyWith(recipes: [
-      for (final r in data.recipes)
-        if (r.uid != uid) r
-    ]);
+    data = data.copyWith(
+      recipes: [
+        for (final r in data.recipes)
+          if (r.uid != uid) r,
+      ],
+    );
+    await _persist();
+  }
+
+  bool isShoppingChecked(String key) => data.shoppingChecked[key] ?? false;
+
+  Future<void> setShoppingChecked(String key, bool checked) async {
+    final values = {...data.shoppingChecked};
+    if (checked) {
+      values[key] = true;
+    } else {
+      values.remove(key);
+    }
+    data = data.copyWith(shoppingChecked: values);
     await _persist();
   }
 
   // ── Water & wellbeing ────────────────────────────────────────────────
   Future<void> addWater(int ml) async {
+    if (ml <= 0) return;
     final wk = todayKey();
-    data = data
-        .copyWith(water: [...data.water, WaterEntry(dateKey: wk, ml: ml)]);
+    final before = data.waterFor(wk);
+    data = data.copyWith(
+      water: [
+        ...data.water,
+        WaterEntry(dateKey: wk, ml: ml),
+      ],
+    );
     var xp = data.xp;
-    if (data.waterFor(wk) >= targets.waterMl) {
+    if (before < targets.waterMl && data.waterFor(wk) >= targets.waterMl) {
       xp += xpRules['water_goal']!.xp;
     }
     data = data.copyWith(xp: xp);
@@ -229,20 +522,24 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> logWellbeing(WellbeingEntry w) async {
+    final alreadyLogged = data.wellbeing.any((e) => e.dateKey == w.dateKey);
     final list = [
       for (final e in data.wellbeing)
         if (e.dateKey != w.dateKey) e,
-      w
+      w,
     ];
-    data = data.copyWith(
-        wellbeing: list, xp: data.xp + (xpRules['wellbeing_logged']?.xp ?? 0));
+    final xp =
+        data.xp + (alreadyLogged ? 0 : (xpRules['wellbeing_logged']?.xp ?? 0));
+    data = data.copyWith(wellbeing: list, xp: xp);
     await _persist();
   }
 
   Future<void> markLessonRead(int index1Based) async {
     if (data.lessonsRead >= index1Based) return;
     data = data.copyWith(
-        lessonsRead: index1Based, xp: data.xp + (xpRules['lesson_done']?.xp ?? 0));
+      lessonsRead: index1Based,
+      xp: data.xp + (xpRules['lesson_done']?.xp ?? 0),
+    );
     await _persist();
   }
 
@@ -262,13 +559,32 @@ class AppState extends ChangeNotifier {
     return FastingSchedule.byId(id) ?? FastingSchedule.byId('16x8')!;
   }
 
+  /// Gentle progression starts at 12 hours and increases only after a
+  /// symptom-free completed fast, never exceeding the selected schedule.
+  double get nextFastHours {
+    final goal = currentSchedule().fastHours;
+    if (data.history.isEmpty) return goal < 12 ? goal : 12;
+    final previous = data.history.last;
+    return FastingProgression.nextLength(
+      current: previous.targetHours,
+      goal: goal,
+      completed: previous.completed,
+      hadSymptoms: previous.hadSymptoms,
+    );
+  }
+
   Future<void> startFast({double? targetHoursOverride}) async {
+    final current = activeSession;
+    if (current != null && current.status != SessionStatus.stopped) return;
+    if (current != null) data = data.copyWith(clearSession: true);
     final sched = currentSchedule();
     var target = targetHoursOverride ?? sched.fastHours;
+    if (!target.isFinite || target <= 0) target = sched.fastHours;
     // Safety cap: flagged users never start a fast longer than 14h, even if
     // a longer preset was saved before screening.
     final maxHours = data.profile.screening.maxSafeFastHours();
     if (target > maxHours) target = maxHours;
+    if (target <= 0) return;
     final s = FastingSession(
       id: 'fast-${DateTime.now().millisecondsSinceEpoch}',
       scheduleId: sched.id,
@@ -277,20 +593,18 @@ class AppState extends ChangeNotifier {
     );
     data = data.copyWith(sessions: s);
     _startTicker();
-    final goalAt = s.startedAtUtc.toLocal()
-        .add(Duration(minutes: (target * 60).round()));
-    await Notifier.instance.scheduleFastGoal(atLocal: goalAt);
-    await Notifier.instance.scheduleWindowClose(
-        closeAtLocal: goalAt,
-        lead: const Duration(minutes: 30));
+    await _syncFastNotifications();
     await _persist();
   }
 
   Future<void> pauseFast() async {
     final s = activeSession;
     if (s == null || s.status != SessionStatus.running) return;
+    final nowUtc = DateTime.now().toUtc();
+    s.elapsedAt(nowUtc);
     s.status = SessionStatus.paused;
-    s.pausedAtUtc = DateTime.now().toUtc();
+    s.pausedAtUtc = nowUtc;
+    await _syncFastNotifications();
     await _persist();
   }
 
@@ -298,9 +612,13 @@ class AppState extends ChangeNotifier {
     final s = activeSession;
     if (s == null || s.status != SessionStatus.paused) return;
     final p = s.pausedAtUtc;
-    if (p != null) s.pausedTotal += DateTime.now().toUtc().difference(p);
+    if (p != null) {
+      final paused = DateTime.now().toUtc().difference(p);
+      if (paused > Duration.zero) s.pausedTotal += paused;
+    }
     s.pausedAtUtc = null;
     s.status = SessionStatus.running;
+    await _syncFastNotifications();
     await _persist();
   }
 
@@ -313,30 +631,47 @@ class AppState extends ChangeNotifier {
     final shift = Duration(minutes: deltaMinutes);
     s.startedAtUtc = s.startedAtUtc.subtract(shift);
     final nowUtc = DateTime.now().toUtc();
-    var e = nowUtc.difference(s.startedAtUtc) - s.pausedTotal;
-    if (e.isNegative) e = Duration.zero;
-    s.lastElapsed = e;
+    // This is an explicit user correction, so re-anchor the anti-rollback
+    // floor and use the same pause-aware calculation as the live timer.
+    s.lastElapsed = Duration.zero;
+    s.lastElapsed = s.elapsedAt(nowUtc);
+    await _syncFastNotifications();
     await _persist();
   }
 
-  Future<void> stopFast({CheckIn? checkIn, bool endedEarly = false,
-      String? endReasonFa}) async {
+  Future<void> stopFast({
+    CheckIn? checkIn,
+    bool endedEarly = false,
+    String? endReasonFa,
+  }) async {
     final s = activeSession;
     if (s == null) return;
+    final stoppedAt = DateTime.now().toUtc();
+    final elapsed = s.elapsedAt(stoppedAt);
+    if (s.status == SessionStatus.paused && s.pausedAtUtc != null) {
+      final paused = stoppedAt.difference(s.pausedAtUtc!);
+      if (paused > Duration.zero) s.pausedTotal += paused;
+      s.pausedAtUtc = null;
+    }
     s.status = SessionStatus.stopped;
-    s.stoppedAtUtc = DateTime.now().toUtc();
+    s.stoppedAtUtc = stoppedAt;
+    s.lastElapsed = elapsed;
     s.endedEarly = endedEarly;
     s.endReasonFa = endReasonFa;
     s.checkIn = checkIn;
-    final actual = s.elapsedAt(s.stoppedAtUtc!).inMinutes / 60.0;
+    final actual = elapsed.inMinutes / 60.0;
     final completed = actual >= s.targetHours - 0.05 && !endedEarly;
-    final hist = [...data.history, FastHistory(
-      sessionId: s.id,
-      dateKey: JalaliDate.fromDateTime(DateTime.now()).key,
-      targetHours: s.targetHours,
-      actualHours: actual,
-      completed: completed,
-    )];
+    final hist = [
+      ...data.history,
+      FastHistory(
+        sessionId: s.id,
+        dateKey: JalaliDate.fromDateTime(s.startedAtUtc.toLocal()).key,
+        targetHours: s.targetHours,
+        actualHours: actual,
+        completed: completed,
+        hadSymptoms: checkIn?.concerning ?? false,
+      ),
+    ];
     var xp = data.xp;
     if (completed) xp += xpRules['fast_completed']!.xp;
     data = data.copyWith(history: hist, clearSession: true, xp: xp);
@@ -382,15 +717,15 @@ class AppState extends ChangeNotifier {
         .map((i) => i.foodId.split(':').first)
         .toSet();
     final diverse = _groupCount(groups) >= 3;
-    final fastDone = data.history.any((h) =>
-        h.dateKey == wk && h.completed);
+    final fastDone = data.history.any((h) => h.dateKey == wk && h.completed);
     final wellbeing = data.wellbeing.any((w) => w.dateKey == wk);
     return dailyMissions(
-        hasLoggedMeal: hasMeal,
-        waterGoalMet: water,
-        fastCompletedOnPlan: fastDone,
-        wellbeingLogged: wellbeing,
-        diverseFoods: diverse);
+      hasLoggedMeal: hasMeal,
+      waterGoalMet: water,
+      fastCompletedOnPlan: fastDone,
+      wellbeingLogged: wellbeing,
+      diverseFoods: diverse,
+    );
   }
 
   int _groupCount(Set<String> ids) {
@@ -423,7 +758,10 @@ class AppState extends ChangeNotifier {
       }
     }
     return weeklyMissions(
-        daysLogged: daysLogged, fastsCompleted: fasts, vegServings: veg);
+      daysLogged: daysLogged,
+      fastsCompleted: fasts,
+      vegServings: veg,
+    );
   }
 
   int get xp => data.xp;
@@ -441,19 +779,65 @@ class AppState extends ChangeNotifier {
     return groups.length;
   }
 
-  /// Consecutive days (up to 7) with at least one logged meal.
-  int get logsStreak7 {
-    var count = 0;
-    var day = JalaliDate.today();
-    for (var i = 0; i < 7; i++) {
-      if (data.meals.any((m) => m.dateKey == day.key)) {
-        count++;
-      } else {
-        break;
-      }
-      day = day.addDays(-1);
+  /// Consecutive days (up to 7) with at least one logged meal. Single missed
+  /// days are bridged by freeze tokens earned from completed fasts (spec §7).
+  int get logsStreak7 => streakWithFreeze(
+        done: (key) => data.meals.any((m) => m.dateKey == key),
+        today: JalaliDate.today(),
+        tokens: freezeTokensEarned(completedFastCount),
+        maxLookback: 7,
+      ).$1;
+
+  int get completedFastCount =>
+      data.history.where((history) => history.completed).length;
+
+  double get fastCompletionRate {
+    if (data.history.isEmpty) return 0;
+    return completedFastCount / data.history.length;
+  }
+
+  /// Consecutive completed fasts by Jalali start date, ending today. Missed
+  /// days are bridged by freeze tokens (1 per 7 completed fasts, cap 3).
+  int get currentFastStreak => streakWithFreeze(
+        done: (key) => data.history.any(
+          (history) => history.completed && history.dateKey == key,
+        ),
+        today: JalaliDate.today(),
+        tokens: freezeTokensEarned(completedFastCount),
+        maxLookback: 730,
+      ).$1;
+
+  /// Freeze tokens still unused by gaps in the current fast streak.
+  int get availableFreezes {
+    final tokens = freezeTokensEarned(completedFastCount);
+    final used = streakWithFreeze(
+      done: (key) => data.history.any(
+        (history) => history.completed && history.dateKey == key,
+      ),
+      today: JalaliDate.today(),
+      tokens: tokens,
+      maxLookback: 730,
+    ).$2.length;
+    return tokens - used;
+  }
+
+  int get bestFastStreak {
+    final days =
+        data.history
+            .where((history) => history.completed)
+            .map((history) => JalaliDate.fromKey(history.dateKey).epochDay)
+            .toSet()
+            .toList()
+          ..sort();
+    var best = 0;
+    var run = 0;
+    int? previous;
+    for (final day in days) {
+      run = previous != null && day == previous + 1 ? run + 1 : 1;
+      if (run > best) best = run;
+      previous = day;
     }
-    return count;
+    return best;
   }
 
   static int gamificationStage(int xp) {
@@ -461,31 +845,61 @@ class AppState extends ChangeNotifier {
     return (xp ~/ 150).clamp(0, 5);
   }
 
-  // ── Backup / restore / erase ────────────────────────────────────────
-  String exportEncrypted(String password) =>
-      BackupCodec.export(data, password);
-
-  Future<bool> importFrom(String fileContents, String password) async {
-    final res = BackupCodec.import(fileContents, password);
-    if (res == null) return false;
-    data = res.data;
-    _foods = [...await Store.loadFoods(),
-      for (final uf in data.userFoods) uf.asFood()];
-    if (data.sessions != null) _startTicker();
-    await _persist();
-    return true;
-  }
-
+  // ── Local data erase ────────────────────────────────────────────────
   Future<void> eraseEverything() async {
+    final shouldRestartTicker =
+        data.sessions != null && data.sessions!.status != SessionStatus.stopped;
     _stopTicker();
-    await _store.eraseAll();
+    try {
+      await _store.eraseAll();
+    } catch (_) {
+      if (shouldRestartTicker) _startTicker();
+      rethrow;
+    }
+    await Notifier.instance.cancelFastGoal();
+    await Notifier.instance.cancelWindowClose();
+    await Notifier.instance.cancelRamadan();
+    await Notifier.instance.cancelHydration();
     data = AppData.initial();
     _foods = await Store.loadFoods();
+    await _syncWidget();
     notifyListeners();
   }
 
   Future<void> setDarkMode(bool v) async {
     data = data.copyWith(darkMode: v);
+    await _persist();
+  }
+
+  /// Activate an unlocked cosmetic reward; unknown or locked ids are ignored
+  /// so a stale UI can never persist an invalid selection.
+  Future<void> setTimerTheme(String id) async {
+    final r = rewardById(id);
+    if (r == null ||
+        r.kind != RewardKind.timerTheme ||
+        !r.unlocked(
+          totalXp: data.xp,
+          fastsCompleted: completedFastCount,
+          lessonsRead: data.lessonsRead,
+        )) {
+      return;
+    }
+    data = data.copyWith(activeTimerThemeId: id);
+    await _persist();
+  }
+
+  Future<void> setGardenTheme(String id) async {
+    final r = rewardById(id);
+    if (r == null ||
+        r.kind != RewardKind.gardenTheme ||
+        !r.unlocked(
+          totalXp: data.xp,
+          fastsCompleted: completedFastCount,
+          lessonsRead: data.lessonsRead,
+        )) {
+      return;
+    }
+    data = data.copyWith(activeGardenThemeId: id);
     await _persist();
   }
 
@@ -499,9 +913,12 @@ class AppState extends ChangeNotifier {
       '$prefix-${DateTime.now().microsecondsSinceEpoch}-${_rand.nextInt(1 << 20)}';
 
   Food? foodById(String id) {
-    for (final f in foods) {
-      if (f.id == id) return f;
+    // Identity-keyed lazy map: rebuilt only when the food list is replaced
+    // (boot, reset, user-food edits) instead of scanning per diary row.
+    if (!identical(_foodByIdOwner, _foods)) {
+      _foodByIdOwner = _foods;
+      _foodByIdMap = {for (final f in _foods) f.id: f};
     }
-    return null;
+    return _foodByIdMap[id];
   }
 }

@@ -1,6 +1,6 @@
 /// User-facing persisted models: profile, goals, logs, water, weights,
-/// wellbeing, user foods/recipes, missions state, preferences. Stored as
-/// as a versioned JSON file in the app documents dir (device-local only).
+/// wellbeing, user foods/recipes, missions state, preferences. Stored as a
+/// JSON file in the app documents directory (device-local only).
 library;
 
 import '../../core/jalali/jalali.dart';
@@ -8,8 +8,6 @@ import '../../domain/food/food.dart';
 import '../../domain/fasting/fasting.dart';
 import '../../domain/nutrition/nutrition_engine.dart';
 import '../../domain/safety/safety.dart';
-
-const int appSchemaVersion = 1;
 
 class MealItem {
   MealItem({
@@ -33,57 +31,58 @@ class MealItem {
   final String? userFoodId;
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'foodId': foodId,
-        'nameFa': nameFa,
-        'grams': grams,
-        'kcal': nutrients.kcal,
-        'p': nutrients.protein,
-        'f': nutrients.fat,
-        'c': nutrients.carbs,
-        'fb': nutrients.fiber,
-        'sf': nutrients.saturatedFat,
-        'sg': nutrients.sugar,
-        'na': nutrients.sodium,
-        'conf': confidence.name,
-        'uf': fromUserFood,
-        'ufid': userFoodId,
-      };
+    'uid': uid,
+    'foodId': foodId,
+    'nameFa': nameFa,
+    'grams': grams,
+    'kcal': nutrients.kcal,
+    'p': nutrients.protein,
+    'f': nutrients.fat,
+    'c': nutrients.carbs,
+    'fb': nutrients.fiber,
+    'sf': nutrients.saturatedFat,
+    'sg': nutrients.sugar,
+    'na': nutrients.sodium,
+    'conf': confidence.name,
+    'uf': fromUserFood,
+    'ufid': userFoodId,
+  };
 
   factory MealItem.fromJson(Map<String, dynamic> j) => MealItem(
-        uid: j['uid'] as String,
-        foodId: j['foodId'] as String,
-        nameFa: j['nameFa'] as String,
-        grams: (j['grams'] as num).toDouble(),
-        nutrients: Nutrients(
-          kcal: (j['kcal'] as num).toDouble(),
-          protein: (j['p'] as num).toDouble(),
-          fat: (j['f'] as num).toDouble(),
-          carbs: (j['c'] as num).toDouble(),
-          fiber: (j['fb'] as num? ?? 0).toDouble(),
-          saturatedFat: (j['sf'] as num? ?? 0).toDouble(),
-          sugar: (j['sg'] as num? ?? 0).toDouble(),
-          sodium: (j['na'] as num? ?? 0).toDouble(),
-        ),
-        confidence: Confidence.values.firstWhere(
-            (e) => e.name == j['conf'],
-            orElse: () => Confidence.medium),
-        fromUserFood: j['uf'] as bool? ?? false,
-        userFoodId: j['ufid'] as String?,
-      );
+    uid: j['uid'] as String,
+    foodId: j['foodId'] as String,
+    nameFa: j['nameFa'] as String,
+    grams: (j['grams'] as num).toDouble(),
+    nutrients: Nutrients(
+      kcal: (j['kcal'] as num).toDouble(),
+      protein: (j['p'] as num).toDouble(),
+      fat: (j['f'] as num).toDouble(),
+      carbs: (j['c'] as num).toDouble(),
+      fiber: (j['fb'] as num? ?? 0).toDouble(),
+      saturatedFat: (j['sf'] as num? ?? 0).toDouble(),
+      sugar: (j['sg'] as num? ?? 0).toDouble(),
+      sodium: (j['na'] as num? ?? 0).toDouble(),
+    ),
+    confidence: Confidence.values.firstWhere(
+      (e) => e.name == j['conf'],
+      orElse: () => Confidence.medium,
+    ),
+    fromUserFood: j['uf'] as bool? ?? false,
+    userFoodId: j['ufid'] as String?,
+  );
 }
 
 enum MealType { sahari, iftari, breakfast, lunch, dinner, snack }
 
 extension MealTypeX on MealType {
   String get labelFa => switch (this) {
-        MealType.sahari => 'سحری',
-        MealType.iftari => 'افطاری',
-        MealType.breakfast => 'صبحانه',
-        MealType.lunch => 'ناهار',
-        MealType.dinner => 'شام',
-        MealType.snack => 'میان‌وعده',
-      };
+    MealType.sahari => 'سحری',
+    MealType.iftari => 'افطاری',
+    MealType.breakfast => 'صبحانه',
+    MealType.lunch => 'ناهار',
+    MealType.dinner => 'شام',
+    MealType.snack => 'میان‌وعده',
+  };
 }
 
 class Meal {
@@ -101,27 +100,28 @@ class Meal {
   final List<MealItem> items;
   final DateTime loggedAtUtc;
 
-  Nutrients get total =>
-      items.fold(Nutrients.zero, (a, b) => a + b.nutrients);
+  Nutrients get total => items.fold(Nutrients.zero, (a, b) => a + b.nutrients);
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'dateKey': dateKey,
-        'type': type.name,
-        'loggedAtUtc': loggedAtUtc.toIso8601String(),
-        'items': items.map((e) => e.toJson()).toList(),
-      };
+    'uid': uid,
+    'dateKey': dateKey,
+    'type': type.name,
+    'loggedAtUtc': loggedAtUtc.toIso8601String(),
+    'items': items.map((e) => e.toJson()).toList(),
+  };
 
   factory Meal.fromJson(Map<String, dynamic> j) => Meal(
-        uid: j['uid'] as String,
-        dateKey: j['dateKey'] as String,
-        type: MealType.values.firstWhere((e) => e.name == j['type'],
-            orElse: () => MealType.snack),
-        items: (j['items'] as List)
-            .map((e) => MealItem.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        loggedAtUtc: DateTime.parse(j['loggedAtUtc'] as String),
-      );
+    uid: j['uid'] as String,
+    dateKey: j['dateKey'] as String,
+    type: MealType.values.firstWhere(
+      (e) => e.name == j['type'],
+      orElse: () => MealType.snack,
+    ),
+    items: (j['items'] as List)
+        .map((e) => MealItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    loggedAtUtc: DateTime.parse(j['loggedAtUtc'] as String),
+  );
 }
 
 class WeightEntry {
@@ -129,8 +129,10 @@ class WeightEntry {
   final String dateKey;
   final double kg;
   Map<String, dynamic> toJson() => {'dateKey': dateKey, 'kg': kg};
-  factory WeightEntry.fromJson(Map<String, dynamic> j) =>
-      WeightEntry(dateKey: j['dateKey'] as String, kg: (j['kg'] as num).toDouble());
+  factory WeightEntry.fromJson(Map<String, dynamic> j) => WeightEntry(
+    dateKey: j['dateKey'] as String,
+    kg: (j['kg'] as num).toDouble(),
+  );
 }
 
 class BodyMeasurement {
@@ -148,19 +150,19 @@ class BodyMeasurement {
   final double? armCm;
 
   Map<String, dynamic> toJson() => {
-        'dateKey': dateKey,
-        'waist': waistCm,
-        'hip': hipCm,
-        'neck': neckCm,
-        'arm': armCm,
-      };
+    'dateKey': dateKey,
+    'waist': waistCm,
+    'hip': hipCm,
+    'neck': neckCm,
+    'arm': armCm,
+  };
   factory BodyMeasurement.fromJson(Map<String, dynamic> j) => BodyMeasurement(
-        dateKey: j['dateKey'] as String,
-        waistCm: (j['waist'] as num?)?.toDouble(),
-        hipCm: (j['hip'] as num?)?.toDouble(),
-        neckCm: (j['neck'] as num?)?.toDouble(),
-        armCm: (j['arm'] as num?)?.toDouble(),
-      );
+    dateKey: j['dateKey'] as String,
+    waistCm: (j['waist'] as num?)?.toDouble(),
+    hipCm: (j['hip'] as num?)?.toDouble(),
+    neckCm: (j['neck'] as num?)?.toDouble(),
+    armCm: (j['arm'] as num?)?.toDouble(),
+  );
 }
 
 class WaterEntry {
@@ -195,30 +197,30 @@ class WellbeingEntry {
   final String? note;
 
   Map<String, dynamic> toJson() => {
-        'dateKey': dateKey,
-        'hunger': hunger,
-        'energy': energy,
-        'mood': mood,
-        'sleep': sleepQuality,
-        'ha': headache,
-        'di': dizziness,
-        'we': weakness,
-        'note': note,
-      };
+    'dateKey': dateKey,
+    'hunger': hunger,
+    'energy': energy,
+    'mood': mood,
+    'sleep': sleepQuality,
+    'ha': headache,
+    'di': dizziness,
+    'we': weakness,
+    'note': note,
+  };
   factory WellbeingEntry.fromJson(Map<String, dynamic> j) => WellbeingEntry(
-        dateKey: j['dateKey'] as String,
-        hunger: j['hunger'] as int,
-        energy: j['energy'] as int,
-        mood: j['mood'] as int,
-        sleepQuality: j['sleep'] as int,
-        headache: j['ha'] as bool? ?? false,
-        dizziness: j['di'] as bool? ?? false,
-        weakness: j['we'] as bool? ?? false,
-        note: j['note'] as String?,
-      );
+    dateKey: j['dateKey'] as String,
+    hunger: j['hunger'] as int,
+    energy: j['energy'] as int,
+    mood: j['mood'] as int,
+    sleepQuality: j['sleep'] as int,
+    headache: j['ha'] as bool? ?? false,
+    dizziness: j['di'] as bool? ?? false,
+    weakness: j['we'] as bool? ?? false,
+    note: j['note'] as String?,
+  );
 }
 
-/// User-defined food (custom) — never overwritten by dataset migration.
+/// User-defined food (custom) — never overwritten by bundled dataset refreshes.
 class UserFood {
   UserFood({
     required this.uid,
@@ -238,50 +240,52 @@ class UserFood {
   final String? barcode;
 
   Food asFood() => Food(
-        id: 'user:$uid',
-        nameFa: nameFa,
-        group: FoodGroup.packaged,
-        per100: per100,
-        aliases: aliases,
-        defaultGrams: defaultGrams,
-        confidence: confidence,
-      );
+    id: 'user:$uid',
+    nameFa: nameFa,
+    group: FoodGroup.packaged,
+    per100: per100,
+    aliases: aliases,
+    defaultGrams: defaultGrams,
+    confidence: confidence,
+  );
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'nameFa': nameFa,
-        'kcal': per100.kcal,
-        'p': per100.protein,
-        'f': per100.fat,
-        'c': per100.carbs,
-        'fb': per100.fiber,
-        'sf': per100.saturatedFat,
-        'sg': per100.sugar,
-        'na': per100.sodium,
-        'aliases': aliases,
-        'g': defaultGrams,
-        'conf': confidence.name,
-        'barcode': barcode,
-      };
+    'uid': uid,
+    'nameFa': nameFa,
+    'kcal': per100.kcal,
+    'p': per100.protein,
+    'f': per100.fat,
+    'c': per100.carbs,
+    'fb': per100.fiber,
+    'sf': per100.saturatedFat,
+    'sg': per100.sugar,
+    'na': per100.sodium,
+    'aliases': aliases,
+    'g': defaultGrams,
+    'conf': confidence.name,
+    'barcode': barcode,
+  };
   factory UserFood.fromJson(Map<String, dynamic> j) => UserFood(
-        uid: j['uid'] as String,
-        nameFa: j['nameFa'] as String,
-        per100: Nutrients(
-          kcal: (j['kcal'] as num).toDouble(),
-          protein: (j['p'] as num).toDouble(),
-          fat: (j['f'] as num).toDouble(),
-          carbs: (j['c'] as num).toDouble(),
-          fiber: (j['fb'] as num? ?? 0).toDouble(),
-          saturatedFat: (j['sf'] as num? ?? 0).toDouble(),
-          sugar: (j['sg'] as num? ?? 0).toDouble(),
-          sodium: (j['na'] as num? ?? 0).toDouble(),
-        ),
-        aliases: (j['aliases'] as List?)?.cast<String>() ?? const [],
-        defaultGrams: (j['g'] as num? ?? 100).toDouble(),
-        confidence: Confidence.values.firstWhere((e) => e.name == j['conf'],
-            orElse: () => Confidence.estimated),
-        barcode: j['barcode'] as String?,
-      );
+    uid: j['uid'] as String,
+    nameFa: j['nameFa'] as String,
+    per100: Nutrients(
+      kcal: (j['kcal'] as num).toDouble(),
+      protein: (j['p'] as num).toDouble(),
+      fat: (j['f'] as num).toDouble(),
+      carbs: (j['c'] as num).toDouble(),
+      fiber: (j['fb'] as num? ?? 0).toDouble(),
+      saturatedFat: (j['sf'] as num? ?? 0).toDouble(),
+      sugar: (j['sg'] as num? ?? 0).toDouble(),
+      sodium: (j['na'] as num? ?? 0).toDouble(),
+    ),
+    aliases: (j['aliases'] as List?)?.cast<String>() ?? const [],
+    defaultGrams: (j['g'] as num? ?? 100).toDouble(),
+    confidence: Confidence.values.firstWhere(
+      (e) => e.name == j['conf'],
+      orElse: () => Confidence.estimated,
+    ),
+    barcode: j['barcode'] as String?,
+  );
 }
 
 /// Custom recipe with deterministic math (re-exported from engine).
@@ -302,25 +306,28 @@ class UserRecipe {
   final String? image;
 
   Map<String, dynamic> toJson() => {
-        'uid': uid,
-        'nameFa': nameFa,
-        'ing': ingredients.map((e) => {'f': e.foodId, 'g': e.grams}).toList(),
-        'w': finalCookedWeight,
-        's': servings,
-        'image': image,
-      };
+    'uid': uid,
+    'nameFa': nameFa,
+    'ing': ingredients.map((e) => {'f': e.foodId, 'g': e.grams}).toList(),
+    'w': finalCookedWeight,
+    's': servings,
+    'image': image,
+  };
   factory UserRecipe.fromJson(Map<String, dynamic> j) => UserRecipe(
-        uid: j['uid'] as String,
-        nameFa: j['nameFa'] as String,
-        ingredients: (j['ing'] as List)
-            .map((e) => (
-                  foodId: (e as Map)['f'] as String,
-                  grams: (e['g'] as num).toDouble()))
-            .toList(),
-        finalCookedWeight: (j['w'] as num).toDouble(),
-        servings: j['s'] as int,
-        image: j['image'] as String?,
-      );
+    uid: j['uid'] as String,
+    nameFa: j['nameFa'] as String,
+    ingredients: (j['ing'] as List)
+        .map(
+          (e) => (
+            foodId: (e as Map)['f'] as String,
+            grams: (e['g'] as num).toDouble(),
+          ),
+        )
+        .toList(),
+    finalCookedWeight: (j['w'] as num).toDouble(),
+    servings: j['s'] as int,
+    image: j['image'] as String?,
+  );
 }
 
 class UserProfileData {
@@ -365,38 +372,38 @@ class UserProfileData {
   final int maghribOffsetMin;
 
   static UserProfileData initial() => const UserProfileData(
-        body: BodyProfile(
-          age: 30,
-          sex: Sex.male,
-          heightCm: 175,
-          weightKg: 80,
-          activity: ActivityLevel.light,
-        ),
-        mode: AppMode.caloriesOnly,
-        goalKcal: 2000,
-        macroTargets: MacroTargets(
-          kcal: 2000,
-          protein: 100,
-          fat: 67,
-          netCarbs: 225,
-          fiber: 25,
-          waterMl: 2600,
-        ),
-        screening: ScreeningAnswers(flags: {HealthFlag.none}),
-        scheduleId: '16x8',
-        customSchedules: [],
-        allergensFa: [],
-        budget: 'معمولی',
-        calibration: {},
-        perFoodUnitGrams: {},
-        ramadanActive: false,
-        lat: 35.69,
-        lng: 51.39,
-        tzOffset: 3.5,
-        prayerMethod: 'tehran',
-        fajrOffsetMin: 0,
-        maghribOffsetMin: 0,
-      );
+    body: BodyProfile(
+      age: 30,
+      sex: Sex.male,
+      heightCm: 175,
+      weightKg: 80,
+      activity: ActivityLevel.light,
+    ),
+    mode: AppMode.caloriesOnly,
+    goalKcal: 2000,
+    macroTargets: MacroTargets(
+      kcal: 2000,
+      protein: 100,
+      fat: 67,
+      netCarbs: 225,
+      fiber: 25,
+      waterMl: 2600,
+    ),
+    screening: ScreeningAnswers(flags: {HealthFlag.none}),
+    scheduleId: '16x8',
+    customSchedules: [],
+    allergensFa: [],
+    budget: 'معمولی',
+    calibration: {},
+    perFoodUnitGrams: {},
+    ramadanActive: false,
+    lat: 35.69,
+    lng: 51.39,
+    tzOffset: 3.5,
+    prayerMethod: 'tehran',
+    fajrOffsetMin: 0,
+    maghribOffsetMin: 0,
+  );
 
   UserProfileData copyWith({
     BodyProfile? body,
@@ -417,62 +424,61 @@ class UserProfileData {
     String? prayerMethod,
     int? fajrOffsetMin,
     int? maghribOffsetMin,
-  }) =>
-      UserProfileData(
-        body: body ?? this.body,
-        mode: mode ?? this.mode,
-        goalKcal: goalKcal ?? this.goalKcal,
-        macroTargets: macroTargets ?? this.macroTargets,
-        screening: screening ?? this.screening,
-        scheduleId: scheduleId ?? this.scheduleId,
-        customSchedules: customSchedules ?? this.customSchedules,
-        allergensFa: allergensFa ?? this.allergensFa,
-        budget: budget ?? this.budget,
-        calibration: calibration ?? this.calibration,
-        perFoodUnitGrams: perFoodUnitGrams ?? this.perFoodUnitGrams,
-        ramadanActive: ramadanActive ?? this.ramadanActive,
-        lat: lat ?? this.lat,
-        lng: lng ?? this.lng,
-        tzOffset: tzOffset ?? this.tzOffset,
-        prayerMethod: prayerMethod ?? this.prayerMethod,
-        fajrOffsetMin: fajrOffsetMin ?? this.fajrOffsetMin,
-        maghribOffsetMin: maghribOffsetMin ?? this.maghribOffsetMin,
-      );
+  }) => UserProfileData(
+    body: body ?? this.body,
+    mode: mode ?? this.mode,
+    goalKcal: goalKcal ?? this.goalKcal,
+    macroTargets: macroTargets ?? this.macroTargets,
+    screening: screening ?? this.screening,
+    scheduleId: scheduleId ?? this.scheduleId,
+    customSchedules: customSchedules ?? this.customSchedules,
+    allergensFa: allergensFa ?? this.allergensFa,
+    budget: budget ?? this.budget,
+    calibration: calibration ?? this.calibration,
+    perFoodUnitGrams: perFoodUnitGrams ?? this.perFoodUnitGrams,
+    ramadanActive: ramadanActive ?? this.ramadanActive,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    tzOffset: tzOffset ?? this.tzOffset,
+    prayerMethod: prayerMethod ?? this.prayerMethod,
+    fajrOffsetMin: fajrOffsetMin ?? this.fajrOffsetMin,
+    maghribOffsetMin: maghribOffsetMin ?? this.maghribOffsetMin,
+  );
 
   Map<String, dynamic> toJson() => {
-        'body': {
-          'age': body.age,
-          'sex': body.sex.name,
-          'h': body.heightCm,
-          'w': body.weightKg,
-          'tw': body.targetWeightKg,
-          'act': body.activity.name,
-        },
-        'mode': mode.name,
-        'goalKcal': goalKcal,
-        'macro': {
-          'kcal': macroTargets.kcal,
-          'p': macroTargets.protein,
-          'f': macroTargets.fat,
-          'nc': macroTargets.netCarbs,
-          'fb': macroTargets.fiber,
-          'water': macroTargets.waterMl,
-        },
-        'screening': screening.flags.map((e) => e.name).toList(),
-        'scheduleId': scheduleId,
-        'customSchedules': customSchedules.map((e) => e.toJson()).toList(),
-        'allergens': allergensFa,
-        'budget': budget,
-        'calibration': calibration,
-        'perFoodUnit': perFoodUnitGrams,
-        'ramadanActive': ramadanActive,
-        'lat': lat,
-        'lng': lng,
-        'tz': tzOffset,
-        'prayer': prayerMethod,
-        'fajrAdj': fajrOffsetMin,
-        'maghribAdj': maghribOffsetMin,
-      };
+    'body': {
+      'age': body.age,
+      'sex': body.sex.name,
+      'h': body.heightCm,
+      'w': body.weightKg,
+      'tw': body.targetWeightKg,
+      'act': body.activity.name,
+    },
+    'mode': mode.name,
+    'goalKcal': goalKcal,
+    'macro': {
+      'kcal': macroTargets.kcal,
+      'p': macroTargets.protein,
+      'f': macroTargets.fat,
+      'nc': macroTargets.netCarbs,
+      'fb': macroTargets.fiber,
+      'water': macroTargets.waterMl,
+    },
+    'screening': screening.flags.map((e) => e.name).toList(),
+    'scheduleId': scheduleId,
+    'customSchedules': customSchedules.map((e) => e.toJson()).toList(),
+    'allergens': allergensFa,
+    'budget': budget,
+    'calibration': calibration,
+    'perFoodUnit': perFoodUnitGrams,
+    'ramadanActive': ramadanActive,
+    'lat': lat,
+    'lng': lng,
+    'tz': tzOffset,
+    'prayer': prayerMethod,
+    'fajrAdj': fajrOffsetMin,
+    'maghribAdj': maghribOffsetMin,
+  };
 
   factory UserProfileData.fromJson(Map<String, dynamic> j) {
     final b = j['body'] as Map<String, dynamic>;
@@ -480,17 +486,22 @@ class UserProfileData {
     return UserProfileData(
       body: BodyProfile(
         age: b['age'] as int,
-        sex: Sex.values.firstWhere((e) => e.name == b['sex'],
-            orElse: () => Sex.male),
+        sex: Sex.values.firstWhere(
+          (e) => e.name == b['sex'],
+          orElse: () => Sex.male,
+        ),
         heightCm: (b['h'] as num).toDouble(),
         weightKg: (b['w'] as num).toDouble(),
         targetWeightKg: (b['tw'] as num?)?.toDouble(),
         activity: ActivityLevel.values.firstWhere(
-            (e) => e.name == b['act'],
-            orElse: () => ActivityLevel.light),
+          (e) => e.name == b['act'],
+          orElse: () => ActivityLevel.light,
+        ),
       ),
-      mode: AppMode.values.firstWhere((e) => e.name == j['mode'],
-          orElse: () => AppMode.caloriesOnly),
+      mode: AppMode.values.firstWhere(
+        (e) => e.name == j['mode'],
+        orElse: () => AppMode.caloriesOnly,
+      ),
       goalKcal: (j['goalKcal'] as num).toDouble(),
       macroTargets: MacroTargets(
         kcal: (m['kcal'] as num).toDouble(),
@@ -502,8 +513,12 @@ class UserProfileData {
       ),
       screening: ScreeningAnswers(
         flags: (j['screening'] as List? ?? [])
-            .map((e) => HealthFlag.values.firstWhere((f) => f.name == e,
-                orElse: () => HealthFlag.none))
+            .map(
+              (e) => HealthFlag.values.firstWhere(
+                (f) => f.name == e,
+                orElse: () => HealthFlag.none,
+              ),
+            )
             .toSet(),
       ),
       scheduleId: j['scheduleId'] as String? ?? '16x8',
@@ -512,10 +527,12 @@ class UserProfileData {
           .toList(),
       allergensFa: (j['allergens'] as List? ?? []).cast<String>(),
       budget: j['budget'] as String? ?? 'معمولی',
-      calibration: (j['calibration'] as Map? ?? {})
-          .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
-      perFoodUnitGrams: (j['perFoodUnit'] as Map? ?? {})
-          .map((k, v) => MapEntry(k as String, (v as num).toDouble())),
+      calibration: (j['calibration'] as Map? ?? {}).map(
+        (k, v) => MapEntry(k as String, (v as num).toDouble()),
+      ),
+      perFoodUnitGrams: (j['perFoodUnit'] as Map? ?? {}).map(
+        (k, v) => MapEntry(k as String, (v as num).toDouble()),
+      ),
       ramadanActive: j['ramadanActive'] as bool? ?? false,
       lat: (j['lat'] as num? ?? 35.69).toDouble(),
       lng: (j['lng'] as num? ?? 51.39).toDouble(),
@@ -529,7 +546,6 @@ class UserProfileData {
 
 class AppData {
   AppData({
-    required this.schemaVersion,
     required this.onboarded,
     required this.profile,
     required this.meals,
@@ -544,11 +560,15 @@ class AppData {
     required this.xp,
     required this.lessonsRead,
     required this.barcodeProducts,
+    required this.shoppingChecked,
     required this.darkMode,
     required this.persianDigits,
+    required this.activeTimerThemeId,
+    required this.activeGardenThemeId,
+    required this.hydrationEnabled,
+    required this.hydrationIntervalMin,
   });
 
-  final int schemaVersion;
   final bool onboarded;
   final UserProfileData profile;
   final List<Meal> meals;
@@ -563,28 +583,40 @@ class AppData {
   final int xp;
   final int lessonsRead;
   final Map<String, UserFood> barcodeProducts; // barcode -> user-added product
+  /// Checked shopping items keyed by week and item name.
+  final Map<String, bool> shoppingChecked;
   final bool darkMode;
   final bool persianDigits;
+  /// Selected cosmetic unlocks (lib/domain/gamification/rewards.dart).
+  final String? activeTimerThemeId;
+  final String? activeGardenThemeId;
+  /// Hydration reminders (lib/domain/hydration/hydration.dart).
+  final bool hydrationEnabled;
+  final int hydrationIntervalMin;
 
   static AppData initial() => AppData(
-        schemaVersion: appSchemaVersion,
-        onboarded: false,
-        profile: UserProfileData.initial(),
-        meals: [],
-        weights: [],
-        measurements: [],
-        water: [],
-        wellbeing: [],
-        sessions: null,
-        history: [],
-        userFoods: [],
-        recipes: [],
-        xp: 0,
-        lessonsRead: 0,
-        barcodeProducts: {},
-        darkMode: false,
-        persianDigits: true,
-      );
+    onboarded: false,
+    profile: UserProfileData.initial(),
+    meals: [],
+    weights: [],
+    measurements: [],
+    water: [],
+    wellbeing: [],
+    sessions: null,
+    history: [],
+    userFoods: [],
+    recipes: [],
+    xp: 0,
+    lessonsRead: 0,
+    barcodeProducts: {},
+    shoppingChecked: {},
+    darkMode: false,
+    persianDigits: true,
+    activeTimerThemeId: null,
+    activeGardenThemeId: null,
+    hydrationEnabled: false,
+    hydrationIntervalMin: 120,
+  );
 
   AppData copyWith({
     bool? onboarded,
@@ -602,28 +634,38 @@ class AppData {
     int? xp,
     int? lessonsRead,
     Map<String, UserFood>? barcodeProducts,
+    Map<String, bool>? shoppingChecked,
     bool? darkMode,
     bool? persianDigits,
-  }) =>
-      AppData(
-        schemaVersion: appSchemaVersion,
-        onboarded: onboarded ?? this.onboarded,
-        profile: profile ?? this.profile,
-        meals: meals ?? this.meals,
-        weights: weights ?? this.weights,
-        measurements: measurements ?? this.measurements,
-        water: water ?? this.water,
-        wellbeing: wellbeing ?? this.wellbeing,
-        sessions: clearSession ? null : (sessions ?? this.sessions),
-        history: history ?? this.history,
-        userFoods: userFoods ?? this.userFoods,
-        recipes: recipes ?? this.recipes,
-        xp: xp ?? this.xp,
-        lessonsRead: lessonsRead ?? this.lessonsRead,
-        barcodeProducts: barcodeProducts ?? this.barcodeProducts,
-        darkMode: darkMode ?? this.darkMode,
-        persianDigits: persianDigits ?? this.persianDigits,
-      );
+    String? activeTimerThemeId,
+    bool clearTimerTheme = false,
+    String? activeGardenThemeId,
+    bool clearGardenTheme = false,
+    bool? hydrationEnabled,
+    int? hydrationIntervalMin,
+  }) => AppData(
+    onboarded: onboarded ?? this.onboarded,
+    profile: profile ?? this.profile,
+    meals: meals ?? this.meals,
+    weights: weights ?? this.weights,
+    measurements: measurements ?? this.measurements,
+    water: water ?? this.water,
+    wellbeing: wellbeing ?? this.wellbeing,
+    sessions: clearSession ? null : (sessions ?? this.sessions),
+    history: history ?? this.history,
+    userFoods: userFoods ?? this.userFoods,
+    recipes: recipes ?? this.recipes,
+    xp: xp ?? this.xp,
+    lessonsRead: lessonsRead ?? this.lessonsRead,
+    barcodeProducts: barcodeProducts ?? this.barcodeProducts,
+    shoppingChecked: shoppingChecked ?? this.shoppingChecked,
+    darkMode: darkMode ?? this.darkMode,
+    persianDigits: persianDigits ?? this.persianDigits,
+    activeTimerThemeId: clearTimerTheme ? null : (activeTimerThemeId ?? this.activeTimerThemeId),
+    activeGardenThemeId: clearGardenTheme ? null : (activeGardenThemeId ?? this.activeGardenThemeId),
+    hydrationEnabled: hydrationEnabled ?? this.hydrationEnabled,
+    hydrationIntervalMin: hydrationIntervalMin ?? this.hydrationIntervalMin,
+  );
 
   List<Meal> mealsFor(String dateKey) =>
       meals.where((m) => m.dateKey == dateKey).toList();
@@ -643,64 +685,75 @@ class AppData {
       wellbeing.any((w) => w.dateKey == dateKey) ? dateKey : null;
 
   Map<String, dynamic> toJson() => {
-        'schemaVersion': schemaVersion,
-        'onboarded': onboarded,
-        'profile': profile.toJson(),
-        'meals': meals.map((e) => e.toJson()).toList(),
-        'weights': weights.map((e) => e.toJson()).toList(),
-        'measurements': measurements.map((e) => e.toJson()).toList(),
-        'water': water.map((e) => e.toJson()).toList(),
-        'wellbeing': wellbeing.map((e) => e.toJson()).toList(),
-        'session': sessions?.toJson(),
-        'history': history.map((e) => e.toJson()).toList(),
-        'userFoods': userFoods.map((e) => e.toJson()).toList(),
-        'recipes': recipes.map((e) => e.toJson()).toList(),
-        'xp': xp,
-        'lessonsRead': lessonsRead,
-        'barcodeProducts': barcodeProducts
-            .map((k, v) => MapEntry(k, v.toJson())),
-        'darkMode': darkMode,
-        'persianDigits': persianDigits,
-      };
+    'onboarded': onboarded,
+    'profile': profile.toJson(),
+    'meals': meals.map((e) => e.toJson()).toList(),
+    'weights': weights.map((e) => e.toJson()).toList(),
+    'measurements': measurements.map((e) => e.toJson()).toList(),
+    'water': water.map((e) => e.toJson()).toList(),
+    'wellbeing': wellbeing.map((e) => e.toJson()).toList(),
+    'session': sessions?.toJson(),
+    'history': history.map((e) => e.toJson()).toList(),
+    'userFoods': userFoods.map((e) => e.toJson()).toList(),
+    'recipes': recipes.map((e) => e.toJson()).toList(),
+    'xp': xp,
+    'lessonsRead': lessonsRead,
+    'barcodeProducts': barcodeProducts.map((k, v) => MapEntry(k, v.toJson())),
+    'shoppingChecked': shoppingChecked,
+    'darkMode': darkMode,
+    'persianDigits': persianDigits,
+    'activeTimerThemeId': activeTimerThemeId,
+    'activeGardenThemeId': activeGardenThemeId,
+    'hydrationEnabled': hydrationEnabled,
+    'hydrationIntervalMin': hydrationIntervalMin,
+  };
 
   factory AppData.fromJson(Map<String, dynamic> j) => AppData(
-        schemaVersion: j['schemaVersion'] as int? ?? appSchemaVersion,
-        onboarded: j['onboarded'] as bool? ?? false,
-        profile: UserProfileData.fromJson(j['profile'] as Map<String, dynamic>),
-        meals: (j['meals'] as List? ?? [])
-            .map((e) => Meal.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        weights: (j['weights'] as List? ?? [])
-            .map((e) => WeightEntry.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        measurements: (j['measurements'] as List? ?? [])
-            .map((e) => BodyMeasurement.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        water: (j['water'] as List? ?? [])
-            .map((e) => WaterEntry.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        wellbeing: (j['wellbeing'] as List? ?? [])
-            .map((e) => WellbeingEntry.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        sessions: j['session'] != null
-            ? FastingSession.fromJson(j['session'] as Map<String, dynamic>)
-            : null,
-        history: (j['history'] as List? ?? [])
-            .map((e) => FastHistory.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        userFoods: (j['userFoods'] as List? ?? [])
-            .map((e) => UserFood.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        recipes: (j['recipes'] as List? ?? [])
-            .map((e) => UserRecipe.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        xp: j['xp'] as int? ?? 0,
-        lessonsRead: j['lessonsRead'] as int? ?? 0,
-        barcodeProducts: (j['barcodeProducts'] as Map? ?? {}).map(
-            (k, v) => MapEntry(k as String, UserFood.fromJson(v as Map<String, dynamic>))),
-        darkMode: j['darkMode'] as bool? ?? false,
-        persianDigits: j['persianDigits'] as bool? ?? true,
-      );
+    onboarded: j['onboarded'] as bool? ?? false,
+    profile: UserProfileData.fromJson(j['profile'] as Map<String, dynamic>),
+    meals: (j['meals'] as List? ?? [])
+        .map((e) => Meal.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    weights: (j['weights'] as List? ?? [])
+        .map((e) => WeightEntry.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    measurements: (j['measurements'] as List? ?? [])
+        .map((e) => BodyMeasurement.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    water: (j['water'] as List? ?? [])
+        .map((e) => WaterEntry.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    wellbeing: (j['wellbeing'] as List? ?? [])
+        .map((e) => WellbeingEntry.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    sessions: j['session'] != null
+        ? FastingSession.fromJson(j['session'] as Map<String, dynamic>)
+        : null,
+    history: (j['history'] as List? ?? [])
+        .map((e) => FastHistory.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    userFoods: (j['userFoods'] as List? ?? [])
+        .map((e) => UserFood.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    recipes: (j['recipes'] as List? ?? [])
+        .map((e) => UserRecipe.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    xp: j['xp'] as int? ?? 0,
+    lessonsRead: j['lessonsRead'] as int? ?? 0,
+    barcodeProducts: (j['barcodeProducts'] as Map? ?? {}).map(
+      (k, v) =>
+          MapEntry(k as String, UserFood.fromJson(v as Map<String, dynamic>)),
+    ),
+    shoppingChecked: (j['shoppingChecked'] as Map? ?? {}).map(
+      (k, v) => MapEntry(k as String, v as bool? ?? false),
+    ),
+    darkMode: j['darkMode'] as bool? ?? false,
+    persianDigits: j['persianDigits'] as bool? ?? true,
+    activeTimerThemeId: j['activeTimerThemeId'] as String?,
+    activeGardenThemeId: j['activeGardenThemeId'] as String?,
+    hydrationEnabled: j['hydrationEnabled'] as bool? ?? false,
+    hydrationIntervalMin: j['hydrationIntervalMin'] as int? ?? 120,
+  );
 }
 
 /// Jalali "today" helper for all dateKey usage.
