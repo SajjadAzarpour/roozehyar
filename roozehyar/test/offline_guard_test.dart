@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roozehyar/data/food_db.dart';
+import 'package:roozehyar/data/store.dart';
 
 const forbidden = [
   'HttpClient',
@@ -59,27 +60,41 @@ void main() {
       expect(actual, existing);
     });
 
-    test('all 135 generated PNGs map one-to-one to matching food IDs', () {
-      final files = Directory('assets/img')
-          .listSync()
-          .whereType<File>()
-          .map((file) => file.uri.pathSegments.last)
-          .where((name) => name.startsWith('food_') && name.endsWith('.png'))
-          .toSet();
-      final foods = bundledFoods
-          .where((food) => food.image?.startsWith('food_') ?? false)
-          .toList();
-      expect(files, hasLength(135));
-      expect(foods, hasLength(135));
-      for (final food in foods) {
-        expect(
-          food.image,
-          'food_${food.id.replaceAll('-', '_')}',
-          reason: food.id,
-        );
-      }
-      expect(foods.map((food) => '${food.image}.png'), unorderedEquals(files));
-    });
+    test(
+      'food_*.png files on disk all name real foods; core tiles complete',
+      () async {
+        final files = Directory('assets/img')
+            .listSync()
+            .whereType<File>()
+            .map((file) => file.uri.pathSegments.last)
+            .where((name) => name.startsWith('food_') && name.endsWith('.png'))
+            .toSet();
+        final foods = await Store.loadFoods();
+        final conventions = {
+          for (final food in foods)
+            'food_${food.id.replaceAll('-', '_')}.png',
+        };
+        expect(files.length, greaterThanOrEqualTo(135),
+            reason: 'curated core tiles went missing');
+        // Every dropped-in image must match the food_<id> convention of a
+        // real food (core or shard) — catches typo'd filenames.
+        expect(files.difference(conventions), isEmpty,
+            reason: 'food_*.png files with no matching food id');
+        // The curated core set must stay fully illustrated: conventional
+        // tiles keep the food_<id> name and must exist on disk; the 12
+        // hand-made keys are pinned by the mapping + decode tests above.
+        for (final food in bundledFoods) {
+          if (food.image!.startsWith('food_')) {
+            expect(
+              food.image,
+              'food_${food.id.replaceAll('-', '_')}',
+              reason: food.id,
+            );
+            expect(files, contains('${food.image}.png'), reason: food.id);
+          }
+        }
+      },
+    );
 
     test('every mapped image decodes from the asset bundle', () async {
       final images = bundledFoods.map((food) => food.image).toSet();

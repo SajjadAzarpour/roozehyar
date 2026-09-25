@@ -76,6 +76,38 @@ class ProgressScreen extends StatelessWidget {
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),
+                  for (final w in weights.reversed.take(4))
+                    InkWell(
+                      onTap: () => _editWeightEntry(context, s, w),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            Text(
+                              JalaliDate.fromKey(w.dateKey).shortFa,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${Fmt.n(w.kg.toStringAsFixed(1))} کیلوگرم',
+                                textAlign: TextAlign.end,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.edit_outlined,
+                              size: 14,
+                              color: AppTheme.tertiaryText(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -283,6 +315,47 @@ class ProgressScreen extends StatelessWidget {
     if (kg != null && kg > 20 && kg < 400) await s.updateWeight(kg);
   }
 
+  /// Edit or delete an existing weight entry (tap a row in the weight card).
+  Future<void> _editWeightEntry(
+    BuildContext context,
+    AppState s,
+    WeightEntry w,
+  ) async {
+    final c = TextEditingController(text: w.kg.toString());
+    final action = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('ویرایش وزن (کیلوگرم)'),
+        content: TextField(
+          controller: c,
+          autofocus: true,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('انصراف'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppTheme.saffron),
+            onPressed: () => Navigator.pop(ctx, 'delete'),
+            child: const Text('حذف'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, 'save'),
+            child: const Text('ذخیره'),
+          ),
+        ],
+      ),
+    );
+    if (action == 'delete') {
+      await s.deleteWeight(w.dateKey);
+    } else if (action == 'save') {
+      final kg = double.tryParse(c.text);
+      if (kg != null && kg > 20 && kg < 400) await s.editWeight(w.dateKey, kg);
+    }
+  }
+
   void _measurements(BuildContext context, AppState s) {
     showModalBottomSheet(
       context: context,
@@ -441,21 +514,26 @@ class _MeasurementsCardState extends State<_MeasurementsCard> {
                       JalaliDate.fromKey(m.dateKey).shortFa,
                       style: const TextStyle(fontSize: 13),
                     ),
-                    const Spacer(),
-                    Text(
-                      [
-                        if (m.waistCm != null)
-                          'شکم ${Fmt.n(m.waistCm!.toStringAsFixed(1))}',
-                        if (m.hipCm != null)
-                          'باسن ${Fmt.n(m.hipCm!.toStringAsFixed(1))}',
-                        if (m.neckCm != null)
-                          'گردن ${Fmt.n(m.neckCm!.toStringAsFixed(1))}',
-                        if (m.armCm != null)
-                          'بازو ${Fmt.n(m.armCm!.toStringAsFixed(1))}',
-                      ].join(' • '),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.secondaryText(context),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        [
+                          if (m.waistCm != null)
+                            'شکم ${Fmt.n(m.waistCm!.toStringAsFixed(1))}',
+                          if (m.hipCm != null)
+                            'باسن ${Fmt.n(m.hipCm!.toStringAsFixed(1))}',
+                          if (m.neckCm != null)
+                            'گردن ${Fmt.n(m.neckCm!.toStringAsFixed(1))}',
+                          if (m.armCm != null)
+                            'بازو ${Fmt.n(m.armCm!.toStringAsFixed(1))}',
+                        ].join(' • '),
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.secondaryText(context),
+                        ),
                       ),
                     ),
                   ],

@@ -150,25 +150,51 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> updateWeight(double kg) async {
-    final wk = todayKey();
+  Future<void> updateWeight(double kg) => editWeight(todayKey(), kg);
+
+  /// Insert or replace the weight entry for an explicit Jalali date key.
+  /// When the touched entry is the most recent one, the profile weight and
+  /// derived targets follow it — an older entry's edit leaves them alone.
+  Future<void> editWeight(String dateKey, double kg) async {
     final ws = [
       for (final w in data.weights)
-        if (w.dateKey != wk) w,
-      WeightEntry(dateKey: wk, kg: kg),
+        if (w.dateKey != dateKey) w,
+      WeightEntry(dateKey: dateKey, kg: kg),
     ]..sort((a, b) => a.dateKey.compareTo(b.dateKey));
+    data = data.copyWith(weights: ws);
+    await _syncProfileToLatestWeight(ws);
+    await _persist();
+  }
+
+  /// Remove a past weight entry. If the latest entry is removed, the profile
+  /// weight falls back to the new latest one so the dashboard stays honest.
+  Future<void> deleteWeight(String dateKey) async {
+    final ws = [
+      for (final w in data.weights)
+        if (w.dateKey != dateKey) w,
+    ]..sort((a, b) => a.dateKey.compareTo(b.dateKey));
+    data = data.copyWith(weights: ws);
+    await _syncProfileToLatestWeight(ws);
+    await _persist();
+  }
+
+  /// Keep profile.body.weightKg (and computed targets) aligned with the most
+  /// recent weight entry. A custom plan is intentionally preserved, matching
+  /// the original updateWeight behaviour.
+  Future<void> _syncProfileToLatestWeight(List<WeightEntry> ws) async {
+    if (ws.isEmpty) return;
+    final latest = ws.last.kg;
     final body = data.profile.body;
+    if (latest == body.weightKg) return;
     final updatedBody = BodyProfile(
       age: body.age,
       sex: body.sex,
       heightCm: body.heightCm,
-      weightKg: kg,
+      weightKg: latest,
       targetWeightKg: body.targetWeightKg,
       activity: body.activity,
     );
     var profile = data.profile.copyWith(body: updatedBody);
-    // A custom plan is intentionally preserved. All calculated modes should
-    // follow the new weight so the dashboard never keeps stale targets.
     if (data.profile.mode != AppMode.custom) {
       final plan = computePlan(
         profile: updatedBody,
@@ -180,8 +206,7 @@ class AppState extends ChangeNotifier {
         macroTargets: plan.targets,
       );
     }
-    data = data.copyWith(weights: ws, profile: profile);
-    await _persist();
+    data = data.copyWith(profile: profile);
   }
 
   Future<void> addMeasurement(BodyMeasurement m) async {
@@ -398,8 +423,40 @@ class AppState extends ChangeNotifier {
     if (before.fiber < targets.fiber && after.fiber >= targets.fiber) {
       xp += xpRules['fibre_goal']!.xp;
     }
+    // Variety reward: crossing 3 distinct food groups today, same threshold
+    // as the daily 'diverse' mission, once per day by construction.
+    Set<String> groupIds(List<Meal> list) => list
+        .where((m) => m.dateKey == meal.dateKey)
+        .expand((m) => m.items)
+        .map((i) => i.foodId.split(':').first)
+        .toSet();
+    if (_groupCount(groupIds(data.meals)) < 3 &&
+        _groupCount(groupIds(meals)) >= 3) {
+      xp += xpRules['variety']!.xp;
+    }
+    // Comeback reward: first log after at least one fully missed day. The
+    // first-log-of-the-day guard keeps it to once per return.
+    final gapDays = _gapDaysToPreviousLog(meal.dateKey);
+    if (gapDays != null &&
+        gapDays >= 2 &&
+        data.mealsFor(meal.dateKey).isEmpty) {
+      xp += xpRules['comeback']!.xp;
+    }
     data = data.copyWith(meals: meals, xp: xp);
     await _persist();
+  }
+
+  /// Whole Jalali days between [dateKey] and the nearest earlier logged day;
+  /// null when no earlier day exists (first-ever log is not a comeback).
+  int? _gapDaysToPreviousLog(String dateKey) {
+    final day = JalaliDate.fromKey(dateKey).epochDay;
+    int? best;
+    for (final m in data.meals) {
+      if (m.dateKey == dateKey) continue;
+      final d = JalaliDate.fromKey(m.dateKey).epochDay;
+      if (d < day && (best == null || d > best)) best = d;
+    }
+    return best == null ? null : day - best;
   }
 
   /// Replace an existing meal without awarding logging XP a second time.
