@@ -80,7 +80,17 @@ class SettingsScreen extends StatelessWidget {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                   ),
-                  if (s.data.hydrationEnabled)
+                  if (s.data.hydrationEnabled) ...[
+                    SwitchListTile(
+                      value: s.data.hydrationSkipFast,
+                      onChanged: (v) => s.setHydration(skipFast: v),
+                      title: const Text('در حین فست یادآوری نکن'),
+                      subtitle: const Text(
+                        'تا پایان پنجره هدف فستِ در جریان سکوت می‌کند',
+                      ),
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
                     ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
@@ -90,6 +100,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                       onTap: () => _pickHydrationInterval(context, s),
                     ),
+                  ],
                 ],
               ),
             ),

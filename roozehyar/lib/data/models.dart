@@ -567,6 +567,7 @@ class AppData {
     required this.activeGardenThemeId,
     required this.hydrationEnabled,
     required this.hydrationIntervalMin,
+    required this.hydrationSkipFast,
   });
 
   final bool onboarded;
@@ -593,6 +594,8 @@ class AppData {
   /// Hydration reminders (lib/domain/hydration/hydration.dart).
   final bool hydrationEnabled;
   final int hydrationIntervalMin;
+  /// Suppress hydration nudges while a fast is running (dry-fasting users).
+  final bool hydrationSkipFast;
 
   static AppData initial() => AppData(
     onboarded: false,
@@ -616,6 +619,7 @@ class AppData {
     activeGardenThemeId: null,
     hydrationEnabled: false,
     hydrationIntervalMin: 120,
+    hydrationSkipFast: false,
   );
 
   AppData copyWith({
@@ -643,6 +647,7 @@ class AppData {
     bool clearGardenTheme = false,
     bool? hydrationEnabled,
     int? hydrationIntervalMin,
+    bool? hydrationSkipFast,
   }) => AppData(
     onboarded: onboarded ?? this.onboarded,
     profile: profile ?? this.profile,
@@ -665,6 +670,7 @@ class AppData {
     activeGardenThemeId: clearGardenTheme ? null : (activeGardenThemeId ?? this.activeGardenThemeId),
     hydrationEnabled: hydrationEnabled ?? this.hydrationEnabled,
     hydrationIntervalMin: hydrationIntervalMin ?? this.hydrationIntervalMin,
+    hydrationSkipFast: hydrationSkipFast ?? this.hydrationSkipFast,
   );
 
   List<Meal> mealsFor(String dateKey) =>
@@ -706,6 +712,7 @@ class AppData {
     'activeGardenThemeId': activeGardenThemeId,
     'hydrationEnabled': hydrationEnabled,
     'hydrationIntervalMin': hydrationIntervalMin,
+    'hydrationSkipFast': hydrationSkipFast,
   };
 
   factory AppData.fromJson(Map<String, dynamic> j) => AppData(
@@ -753,6 +760,7 @@ class AppData {
     activeGardenThemeId: j['activeGardenThemeId'] as String?,
     hydrationEnabled: j['hydrationEnabled'] as bool? ?? false,
     hydrationIntervalMin: j['hydrationIntervalMin'] as int? ?? 120,
+    hydrationSkipFast: j['hydrationSkipFast'] as bool? ?? false,
   );
 }
 

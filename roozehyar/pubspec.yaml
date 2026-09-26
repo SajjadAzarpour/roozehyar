@@ -27,6 +27,12 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  # To run integration_test/offline_acceptance_test.dart on a device, ALSO
+  # uncomment this on an open network (the offline maven mirror lacks
+  # androidx.test:rules, so the plugin cannot resolve here):
+  #   flutter pub add dev:integration_test --sdk:flutter
+  # integration_test:
+  #   sdk: flutter
 
 
 flutter:

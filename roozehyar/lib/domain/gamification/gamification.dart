@@ -105,9 +105,27 @@ class StreakModel {
 int gardenStage(int xp) => (xp ~/ 150).clamp(0, 5);
 
 /// Streak-freeze economy (spec §7, فریز زنجیره): one token per 7 completed
-/// fasts, capped at 3. Fully derived from history — no extra persisted state
-/// that could desync, and never a punishment.
-int freezeTokensEarned(int completedFasts) => (completedFasts ~/ 7).clamp(0, 3);
+/// fasts OR per 7 consistently-logged weeks (weeks with ≥3 logged days),
+/// whichever earns more, capped at 3. Fully derived from history — no extra
+/// persisted state that could desync, and never a punishment. The logged-week
+/// path keeps meal-tracking-only users (no fasting mode) in the economy.
+int freezeTokensEarned(int completedFasts, int activeLoggedWeeks) =>
+    (completedFasts ~/ 7 > activeLoggedWeeks ~/ 7
+            ? completedFasts ~/ 7
+            : activeLoggedWeeks ~/ 7)
+        .clamp(0, 3);
+
+/// Calendar Jalali weeks (Saturday-anchored) containing ≥3 distinct logged
+/// days.
+int activeLoggedWeeks(Iterable<String> dateKeys) {
+  final perWeek = <String, Set<String>>{};
+  for (final key in dateKeys.toSet()) {
+    perWeek
+        .putIfAbsent(JalaliDate.fromKey(key).saturdayOfWeek.key, () => {})
+        .add(key);
+  }
+  return perWeek.values.where((days) => days.length >= 3).length;
+}
 
 /// Walk backwards from [today] counting consecutive done days. A single
 /// missed day is bridged with one freeze token (up to [tokens] times), but

@@ -68,11 +68,36 @@ void main() {
 
   group('streak freeze', () {
     test('one token per 7 completed fasts, capped at 3', () {
-      expect(freezeTokensEarned(0), 0);
-      expect(freezeTokensEarned(6), 0);
-      expect(freezeTokensEarned(7), 1);
-      expect(freezeTokensEarned(21), 3);
-      expect(freezeTokensEarned(100), 3);
+      expect(freezeTokensEarned(0, 0), 0);
+      expect(freezeTokensEarned(6, 0), 0);
+      expect(freezeTokensEarned(7, 0), 1);
+      expect(freezeTokensEarned(21, 0), 3);
+      expect(freezeTokensEarned(100, 0), 3);
+    });
+
+    test('logged weeks also earn tokens — fasts and weeks take the max', () {
+      expect(freezeTokensEarned(0, 7), 1);
+      expect(freezeTokensEarned(14, 7), 2);
+      // Whichever path is further along earns more.
+      expect(freezeTokensEarned(0, 21), 3);
+      expect(freezeTokensEarned(21, 0), 3);
+      expect(freezeTokensEarned(7, 21), 3);
+    });
+
+    test('activeLoggedWeeks counts weeks with 3+ distinct logged days', () {
+      const week1 = ['1405-06-14', '1405-06-15', '1405-06-16'];
+      const week2 = ['1405-06-21', '1405-06-22', '1405-06-23'];
+      const week3 = ['1405-06-28', '1405-06-29'];
+      expect(activeLoggedWeeks([...week1]), 1);
+      expect(activeLoggedWeeks([...week1, ...week2]), 2);
+      // Two logged days in a week is not a consistent week.
+      expect(activeLoggedWeeks(week3), 0);
+      // Duplicates and the full bundle all collapse correctly.
+      expect(
+        activeLoggedWeeks([...week1, ...week1, ...week3]),
+        1,
+      );
+      expect(activeLoggedWeeks(const []), 0);
     });
 
     test('unfinished today still reads zero — no token wasted', () {

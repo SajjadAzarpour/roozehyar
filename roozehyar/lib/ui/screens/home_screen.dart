@@ -84,7 +84,7 @@ class HomeScreen extends StatelessWidget {
       ),
       body: ConceptBackdrop(
         child: RefreshIndicator(
-          onRefresh: () async {},
+          onRefresh: s.refresh,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [

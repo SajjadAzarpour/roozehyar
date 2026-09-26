@@ -54,7 +54,10 @@ List<HydrationSlot> planHydrationReminders({
       if (w.end.isAfter(w.start)) fill(w.start, w.end);
     }
   } else {
-    for (var dayOffset = 0; dayOffset <= 1; dayOffset++) {
+    // Six days of waking-hour slots (bounded by [maxHydrationSlots]) so
+    // reminders survive a few days without opening the app; every launch
+    // re-materializes them.
+    for (var dayOffset = 0; dayOffset <= 6; dayOffset++) {
       final midnight = DateTime(now.year, now.month, now.day + dayOffset);
       final start = midnight.add(Duration(minutes: wakeMinuteOfDay));
       var end = midnight.add(Duration(minutes: sleepMinuteOfDay));
@@ -75,3 +78,14 @@ List<HydrationSlot> planHydrationReminders({
       ),
   ];
 }
+
+/// Dry-fast opt-out: drop every slot that fires before [untilLocal] (the
+/// running fast's goal time). Slots after it — the eating window — stay.
+List<HydrationSlot> skipSlotsBefore(
+  List<HydrationSlot> slots,
+  DateTime untilLocal,
+) =>
+    [
+      for (final s in slots)
+        if (s.atLocal.isAfter(untilLocal)) s,
+    ];

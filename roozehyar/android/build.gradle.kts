@@ -68,6 +68,32 @@ subprojects {
             if (requested.group == "androidx.media") {
                 useVersion("1.7.0")
             }
+            // integration_test pulls the Android instrumented-test stack; the
+            // mirror holds these exact versions without maven-metadata.xml,
+            // so the loose 1.2+ style ranges must be pinned to resolve.
+            if (requested.group.startsWith("androidx.test")) {
+                if (requested.group == "androidx.test") {
+                    if (requested.name == "runner") useVersion("1.6.1")
+                    if (requested.name == "monitor") useVersion("1.7.1")
+                    if (requested.name == "core") useVersion("1.6.1")
+                }
+                if (requested.group == "androidx.test.ext" &&
+                    requested.name == "junit"
+                ) {
+                    useVersion("1.2.1")
+                }
+                if (requested.group == "androidx.test.services" &&
+                    requested.name == "storage"
+                ) {
+                    useVersion("1.5.0")
+                }
+                if (requested.group == "androidx.test.espresso") {
+                    if (requested.name == "espresso-core") useVersion("3.6.1")
+                    if (requested.name == "espresso-idling-resource") {
+                        useVersion("3.6.1")
+                    }
+                }
+            }
             // The local mirror has the compatible Compose BOM 2024.10.00;
             // health's newer BOM only pins versions and has no API surface.
             if (requested.group == "androidx.compose" &&

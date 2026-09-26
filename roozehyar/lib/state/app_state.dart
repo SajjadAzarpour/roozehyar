@@ -18,6 +18,7 @@ import '../domain/food/food.dart';
 import '../domain/gamification/gamification.dart';
 import '../domain/gamification/rewards.dart';
 import '../domain/hydration/hydration.dart';
+import '../domain/health/health_sync.dart';
 import '../domain/nutrition/nutrition_engine.dart';
 import '../domain/ramadan/ramadan.dart';
 import '../domain/safety/safety.dart';
@@ -47,6 +48,7 @@ class AppState extends ChangeNotifier {
       unawaited(state._syncRamadanNotifications());
     }
     unawaited(state._syncHydrationNotifications());
+    unawaited(state.refreshHealthPeek());
     unawaited(state._syncWidget());
     return state;
   }
@@ -54,6 +56,33 @@ class AppState extends ChangeNotifier {
   AppData data;
   Timer? _ticker;
   DateTime now = DateTime.now();
+
+  /// In-memory Health Connect peek for the dashboard (spec post-MVP). Never
+  /// persisted and never prompts — null while unavailable or unauthorized,
+  /// in which case the UI keeps its static fallback text.
+  HealthSyncResult? healthPeek;
+
+  /// Pull-to-refresh: recompute time-derived views, refresh the optional
+  /// health peek and re-materialize reminders. Writes nothing to disk.
+  Future<void> refresh() async {
+    now = DateTime.now();
+    unawaited(refreshHealthPeek());
+    unawaited(_syncHydrationNotifications());
+    await _syncWidget();
+    notifyListeners();
+  }
+
+  Future<void> refreshHealthPeek() async {
+    try {
+      final result = await HealthSync().peekTodaySteps();
+      if (result.available && result.authorized && result.steps != null) {
+        healthPeek = result;
+        notifyListeners();
+      }
+    } catch (_) {
+      // No health service on this device (tests/desktop) — stay silent.
+    }
+  }
 
   static final _rng = Random();
   static Random get _rand => _rng;
@@ -325,10 +354,15 @@ class AppState extends ChangeNotifier {
     await Notifier.instance.scheduleRamadan(days: days);
   }
 
-  Future<void> setHydration({bool? enabled, int? intervalMin}) async {
+  Future<void> setHydration({
+    bool? enabled,
+    int? intervalMin,
+    bool? skipFast,
+  }) async {
     data = data.copyWith(
       hydrationEnabled: enabled ?? data.hydrationEnabled,
       hydrationIntervalMin: intervalMin ?? data.hydrationIntervalMin,
+      hydrationSkipFast: skipFast ?? data.hydrationSkipFast,
     );
     await _persist();
     unawaited(_syncHydrationNotifications());
@@ -372,12 +406,26 @@ class AppState extends ChangeNotifier {
           }(),
       ];
     }
-    final slots = planHydrationReminders(
+    var slots = planHydrationReminders(
       now: DateTime.now(),
       intervalMin: data.hydrationIntervalMin.clamp(30, 360),
       ramadanActive: p.ramadanActive,
       windows: windows,
     );
+    // Dry-fast opt-out: while a fast is running, silence nudges until the
+    // eating window opens today. Later days stay as scheduled — the next
+    // app open re-syncs anyway.
+    final session = activeSession;
+    if (!p.ramadanActive &&
+        data.hydrationSkipFast &&
+        session != null &&
+        session.status == SessionStatus.running) {
+      final goalAt = session.startedAtUtc
+          .add(Duration(minutes: (session.targetHours * 60).round()))
+          .add(session.pausedTotal)
+          .toLocal();
+      slots = skipSlotsBefore(slots, goalAt);
+    }
     await Notifier.instance.scheduleHydration([
       for (final s in slots) (id: s.id, atLocal: s.atLocal, bodyFa: s.bodyFa),
     ]);
@@ -836,12 +884,20 @@ class AppState extends ChangeNotifier {
     return groups.length;
   }
 
+  /// Freeze tokens currently earned: from completed fasts or consistently
+  /// logged weeks, whichever path earns more (spec §7).
+  int get _freezeTokens =>
+      freezeTokensEarned(
+        completedFastCount,
+        activeLoggedWeeks(data.meals.map((m) => m.dateKey)),
+      );
+
   /// Consecutive days (up to 7) with at least one logged meal. Single missed
   /// days are bridged by freeze tokens earned from completed fasts (spec §7).
   int get logsStreak7 => streakWithFreeze(
         done: (key) => data.meals.any((m) => m.dateKey == key),
         today: JalaliDate.today(),
-        tokens: freezeTokensEarned(completedFastCount),
+        tokens: _freezeTokens,
         maxLookback: 7,
       ).$1;
 
@@ -854,28 +910,28 @@ class AppState extends ChangeNotifier {
   }
 
   /// Consecutive completed fasts by Jalali start date, ending today. Missed
-  /// days are bridged by freeze tokens (1 per 7 completed fasts, cap 3).
+  /// days are bridged by freeze tokens (1 per 7 completed fasts or logged
+  /// weeks, cap 3).
   int get currentFastStreak => streakWithFreeze(
         done: (key) => data.history.any(
           (history) => history.completed && history.dateKey == key,
         ),
         today: JalaliDate.today(),
-        tokens: freezeTokensEarned(completedFastCount),
+        tokens: _freezeTokens,
         maxLookback: 730,
       ).$1;
 
   /// Freeze tokens still unused by gaps in the current fast streak.
   int get availableFreezes {
-    final tokens = freezeTokensEarned(completedFastCount);
     final used = streakWithFreeze(
       done: (key) => data.history.any(
         (history) => history.completed && history.dateKey == key,
       ),
       today: JalaliDate.today(),
-      tokens: tokens,
+      tokens: _freezeTokens,
       maxLookback: 730,
     ).$2.length;
-    return tokens - used;
+    return _freezeTokens - used;
   }
 
   int get bestFastStreak {

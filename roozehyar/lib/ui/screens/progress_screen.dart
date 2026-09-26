@@ -221,7 +221,7 @@ class ProgressScreen extends StatelessWidget {
                           child: Text(
                             'فریز زنجیره: ${Fmt.n(s.availableFreezes)} '
                             'موجودی — روز جاافتاده را جبران می‌کند (هر ۷ فست '
-                            'کامل، یک فریز)',
+                            'کامل یا هفته‌ی منظم ثبت غذا، یک فریز)',
                             style: TextStyle(
                               fontSize: 12,
                               color: AppTheme.secondaryText(context),

@@ -30,6 +30,19 @@ void main() {
       expect(slots.first.atLocal.hour, 10);
     });
 
+    test('slots extend several days ahead (survives missed app openings)',
+        () {
+      final now = day0.add(const Duration(hours: 23));
+      final slots = planHydrationReminders(now: now, intervalMin: 180);
+      expect(slots, isNotEmpty);
+      final last = slots.last.atLocal;
+      final spanDays = DateTime(last.year, last.month, last.day)
+          .difference(DateTime(day0.year, day0.month, day0.day))
+          .inDays;
+      expect(spanDays, greaterThanOrEqualTo(4),
+          reason: '6-day horizon should outlive a couple of closed days');
+    });
+
     test('overnight waking window is supported', () {
       final now = day0.add(const Duration(hours: 21));
       final slots = planHydrationReminders(
@@ -80,6 +93,19 @@ void main() {
     });
   });
 
+  test('skipSlotsBefore keeps only the after-goal slots (dry-fast opt-out)',
+      () {
+    final slots = planHydrationReminders(
+      now: day0,
+      intervalMin: 120,
+    );
+    final goal = day0.add(const Duration(hours: 16));
+    final kept = skipSlotsBefore(slots, goal);
+    expect(kept.length, lessThan(slots.length));
+    expect(kept.length, slots.where((s) => s.atLocal.isAfter(goal)).length);
+    expect(kept.every((s) => s.atLocal.isAfter(goal)), isTrue);
+  });
+
   test('slot cap and id/body rotation', () {
     final slots = planHydrationReminders(
       now: day0,
@@ -102,14 +128,17 @@ void main() {
     final d = AppData.initial().copyWith(
       hydrationEnabled: true,
       hydrationIntervalMin: 90,
+      hydrationSkipFast: true,
     );
     final back = AppData.fromJson(d.toJson());
     expect(back.hydrationEnabled, isTrue);
     expect(back.hydrationIntervalMin, 90);
+    expect(back.hydrationSkipFast, isTrue);
     // Lenient defaults for files written before the feature existed.
     final legacy = AppData.fromJson({'profile': d.profile.toJson()});
     expect(legacy.hydrationEnabled, isFalse);
     expect(legacy.hydrationIntervalMin, 120);
+    expect(legacy.hydrationSkipFast, isFalse);
   });
 }
 

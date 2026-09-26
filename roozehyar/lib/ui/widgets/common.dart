@@ -21,6 +21,10 @@ class AppScope extends InheritedNotifier<AppState> {
     assert(w != null, 'AppScope not found in widget tree');
     return w!.notifier!;
   }
+
+  /// Non-asserting variant for widgets that also render in bare test trees.
+  static AppState? maybeOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()?.notifier;
 }
 
 /// Shared visual stage for the concept screens. Keeping this in one widget
@@ -813,6 +817,12 @@ class WalkingHabitHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Optional Health Connect peek — never prompts, never persists. When the
+    // user granted access via Settings, the hint becomes a real counter.
+    final steps = AppScope.maybeOf(context)?.healthPeek?.steps;
+    final message = steps != null && steps > 0
+        ? 'امروز ${Fmt.n(steps)} قدم برداشتی — ادامه بده'
+        : 'پیشنهاد اختیاری: کمی قدم زدن، اگر حالت خوب است';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -827,7 +837,7 @@ class WalkingHabitHint extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'پیشنهاد اختیاری: کمی قدم زدن، اگر حالت خوب است',
+              message,
               style: TextStyle(
                 fontSize: 12,
                 color: Theme.of(context).hintColor,

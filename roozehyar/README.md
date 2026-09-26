@@ -41,16 +41,17 @@ so no merged dependency can ever add network access back.
 | Persian normalization (ی/ي، ک/ك، نیم‌فاصله، ارقام) + fuzzy search | `lib/core/persian/fa.dart` |
 | Smart food text entry («دو کفگیر عدس پلو با کمی گوشت» → matches + clarifying questions) | `lib/domain/parser/food_parser.dart` |
 | Deterministic nutrition engine (Mifflin–St Jeor, TDEE, macros, recipe math, net carbs, confidence labels, ranges) | `lib/domain/nutrition/`, `Estimate`/`Confidence` in `lib/domain/food/food.dart` |
-| Offline Iranian food DB (≈130 items incl. stews/breads/kebabs/regional + starter barcode catalogue + household units) | `lib/data/food_db.dart` |
+| Offline Iranian food DB (300 foods: curated core + JSON-shard expansion incl. southern/Isfahani/Shirazi/Lori/Azeri regional dishes, all illustrated + starter barcode catalogue + household units) | `lib/data/food_db.dart`, `lib/data/food_shards.dart`, `assets/data/foods/` |
 | Fasting engine (schedules 12:12…20:4 + custom, UTC-stored sessions robust to restart/clock changes, eating-window countdown, no rewards for over-extension) | `lib/domain/fasting/fasting.dart` |
-| Local notifications (fast-goal & eating-window reminders, Ramadan adhan, on-device only) | `lib/core/notifications.dart` (flutter_local_notifications + timezone) |
-| Read-only Health Connect activity (7-day steps, distance, active calories, exercise minutes) | `lib/domain/health/health_sync.dart`, Settings health card |
+| Local notifications (fast-goal & eating-window reminders, Ramadan adhan, hydration nudges, on-device only) | `lib/core/notifications.dart`, `lib/domain/hydration/` |
+| Read-only Health Connect activity (7-day steps, distance, active calories, exercise minutes); dashboard/missions show real steps once access is granted in Settings | `lib/domain/health/health_sync.dart`, Settings health card |
 | Health & safety screening that blocks aggressive keto/fasting for flagged users | `lib/domain/safety/safety.dart` |
-| Safe gamification (XP, daily/weekly missions, garden, badges, freeze/comeback) | `lib/domain/gamification/` |
+| Safe gamification (XP incl. variety/comeback, daily/weekly missions, garden, badges) + reward unlocks (timer/garden themes on an XP ladder) + derived streak freeze bridging missed days | `lib/domain/gamification/` |
 | Offline recommendation engine (remaining-budget ranking with Persian reasons) | `lib/domain/recommendation/` |
 | Ramadan mode — local astronomical اذان/طلوع/غروب, manual adjust, سحری/افطاری | `lib/domain/ramadan/`, `lib/ui/screens/ramadan_screen.dart` |
 | Photo food recognition (§5.8) — camera/gallery → top-3 candidates → user confirm → portion + oil level → kcal range → draft. On-device TFLite classifier bundled (`assets/ml/1.tflite`, generic food labels); an Iranian-specific model remains future work (see `assets/ml/README.md`) | `lib/domain/vision/tflite_food_classifier.dart`, photo flow in `add_meal_screen.dart` |
 | Weekly plan + shopping list (deterministic) | `lib/ui/screens/plan_screen.dart` |
+| Weight history editing + body-measurement history card (per-metric chart, latest values, waist-to-hip) | `lib/ui/screens/progress_screen.dart` |
 | Custom recipe builder + recipe hub with per-serving deterministic math | `lib/ui/screens/recipe_editor_screen.dart`, `recipes_screen.dart` |
 | Device-local persistence: atomic plain JSON writes, serialized saves and visible erase failures. No backup/restore/encryption by design — data stays in one plain local JSON file; «حذف کامل اطلاعات» in Settings is the only destructive operation | `lib/data/store.dart` |
 | Android home-screen widget for fasting status and today’s calories | `RoozehyarWidgetProvider.kt`, `lib/core/widget_bridge.dart` |
@@ -58,8 +59,8 @@ so no merged dependency can ever add network access back.
 | Onboarding (RTL), today dashboard, food diary, portion editor (کفگیر/ملاقه/کف دست… with oil level), progress & weight chart, missions/rewards, learning (bundled Persian lessons), settings/calibration, delete-all | `lib/ui/screens/` |
 
 Design tokens follow the graphic pack: warm cream, emerald, gold trim,
-Vazirmatn font, all 64 art assets downscaled and bundled under
-`assets/img/`.
+Vazirmatn font, 300+ art assets bundled under `assets/img/` — every one of
+the 300 foods has an illustrated tile.
 
 ## Tests
 
@@ -79,20 +80,37 @@ Vazirmatn font, all 64 art assets downscaled and bundled under
   `pubspec.lock` for analytics/ad/networking SDKs.
 * `ramadan_widget_test.dart` — Tehran/southern-hemisphere time sanity,
   manual offsets.
+* `food_shards_test.dart` — JSON-shard loading, dataset validation (unique
+  ids, sane macros, valid units), regional coverage, parser through the
+  merged DB.
+* `food_golden_test.dart` — golden per-100g macro pins for all 300 foods
+  (regenerate via `tool/dump_food_pins_test.dart` after intentional edits).
+* `measurements_test.dart` — same-day measurement upsert, ordering, reload.
+* `weight_edit_test.dart` — past-entry edit/delete; profile follows the
+  latest entry only.
+* `rewards_test.dart` — unlock thresholds, timer-theme colors, streak-freeze
+  earning (fasts + logged weeks) and gap bridging.
+* `xp_events_test.dart` — variety/comeback XP awarded once, never farmable.
+* `hydration_test.dart` — waking-hours grid, Ramadan maghrib→fajr gating,
+  multi-day horizon, dry-fast skip helper, settings round-trip.
 
 ## Known gaps vs. plan (deliberate, post-MVP per §11)
 
 * A bundled Persian speech model is still unavailable; voice input uses the
   device's on-device speech service when installed.
-* Photo recognition ships with the deterministic mock classifier; only the
-  trained Iranian-food `.tflite` asset and compatible runtime are pending per
-  `assets/ml/README.md`.
-* The curated food dataset and barcode catalogue can still be expanded safely
-  with reviewed nutrition values; unknown barcodes already support local custom
-  products.
+* Photo recognition runs the bundled generic Google-AIY TFLite model
+  (`assets/ml/1.tflite`); an Iranian-food-specific model remains a separate
+  training project (see `assets/ml/README.md`).
+* The weekly meal plan is deterministic and not yet user-editable (spec
+  post-MVP «advanced meal-plan generator»).
+* The barcode catalogue is a small starter set; unknown codes already support
+  local custom products, but real Iranian product barcodes still need
+  sourcing and review.
 * Production signing still needs the developer's private keystore in
   `android/key.properties`, and a physical Android phone is needed to verify
-  Health Connect permissions and widget placement beyond the emulator.
+  Health Connect permissions, hydration reminders and widget placement
+  beyond the emulator (`integration_test/offline_acceptance_test.dart` covers
+  the airplane-mode run when a device is attached).
 
 ## Run
 

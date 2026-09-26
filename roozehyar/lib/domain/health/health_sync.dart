@@ -77,11 +77,22 @@ class HealthSync {
 
   Future<HealthSyncResult> readTodaySteps() => readRecentSteps(days: 1);
 
+  /// Silent dashboard read: never triggers the authorization dialog. Returns
+  /// authorized=false when permission was never granted — the Settings card
+  /// remains the only place that asks for access.
+  Future<HealthSyncResult> peekTodaySteps() => _readRecent(days: 1, requestAccess: false);
+
   /// Reads a short, in-memory history for the progress surface.
   ///
   /// Health data is never copied into the app's local store. The upper bound
   /// keeps an accidental large request from making the platform bridge slow.
-  Future<HealthSyncResult> readRecentSteps({int days = 7}) async {
+  Future<HealthSyncResult> readRecentSteps({int days = 7}) =>
+      _readRecent(days: days, requestAccess: true);
+
+  Future<HealthSyncResult> _readRecent({
+    required int days,
+    required bool requestAccess,
+  }) async {
     final dayCount = days.clamp(1, 14).toInt();
     try {
       await _health.configure();
@@ -96,7 +107,7 @@ class HealthSync {
         _types,
         permissions: _readPermissions,
       );
-      if (authorized != true) {
+      if (authorized != true && requestAccess) {
         authorized = await _health.requestAuthorization(
           _types,
           permissions: _readPermissions,
