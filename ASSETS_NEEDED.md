@@ -1,13 +1,11 @@
 # Image assets to generate (for Codex)
 
-> **Status (2026-09-25):** all Group A food tiles and Group B decoration keys
-> below have been generated and wired. The *current* list of missing images —
-> 153 new food thumbnails from the v1.1.0 dataset expansion plus 2 reward
-> garden-theme overlays — is generated at
-> `C:\Users\PC\Desktop\roozehyar_images_needed.md` (regenerate it from
-> `assets/data/foods/*.json` if the dataset changes). `backup_lock_phone.png`
-> was removed together with the backup feature. The reference lists below are
-> kept for history only.
+> **Status (2026-09-26): COMPLETE.** All food tiles (300 foods — 147 curated
+> core + 153 dataset-expansion shards) and both reward garden-theme overlays
+> are generated, bundled, and wired into the dataset. The image list is kept
+> at `C:\Users\PC\Desktop\roozehyar_images_needed.md` for reference only.
+> `backup_lock_phone.png` was removed together with the backup feature.
+> The reference lists below are kept for history only.
 
 This file lists every image the Roozehyar app should use to visually match the
 design concepts in `IRANIAN_OFFLINE_FASTING_KETO_UI_CONCEPTS`. Three groups:

@@ -1,6 +1,8 @@
 // Dataset validation for the bundled JSON shards + the merged DB the app
 // actually consumes (spec §5.4/§12): unique ids, sane macros, valid units,
 // and Persian parsing of new regional foods.
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roozehyar/core/persian/fa.dart';
 import 'package:roozehyar/data/food_db.dart';
@@ -33,12 +35,26 @@ void main() {
       );
     });
 
-    test('shard foods add no image expectations (optional image)', () async {
+    test('shard food images follow the food_<id> convention and exist',
+        () async {
       final shards = await loadFoodShards();
+      for (final f in shards) {
+        if (f.image == null) continue; // tile not generated yet — fallback icon
+        expect(
+          f.image,
+          'food_${f.id.replaceAll('-', '_')}',
+          reason: f.id,
+        );
+        expect(
+          File('assets/img/${f.image}.png').existsSync(),
+          isTrue,
+          reason: f.id,
+        );
+      }
       expect(
-        shards.where((f) => f.image != null),
-        isEmpty,
-        reason: 'shard foods ship without images until the GPT batch lands',
+        shards.where((f) => f.image != null).length,
+        greaterThanOrEqualTo(140),
+        reason: 'the generated tile batch went missing',
       );
     });
 

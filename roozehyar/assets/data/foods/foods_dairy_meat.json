@@ -1,58 +1,332 @@
 [
-  {"id": "shir", "nameFa": "شیر پرچرب", "group": "dairy",
-   "per100": {"kcal": 65, "protein": 3.4, "fat": 3.7, "carbs": 4.8, "sugar": 4.8, "sodium": 45},
-   "aliases": ["شیر", "شیر کامل"], "defaultGrams": 200, "defaultUnitId": "livân", "confidence": "high"},
-  {"id": "panir-lighvan", "nameFa": "پنیر لیقوان", "group": "dairy",
-   "per100": {"kcal": 290, "protein": 20, "fat": 22, "carbs": 2, "sodium": 900},
-   "aliases": ["لیقوان"], "defaultGrams": 40, "confidence": "medium", "ketoFriendly": true, "region": "آذربایجان"},
-  {"id": "sarshir", "nameFa": "سرشیر", "group": "dairy",
-   "per100": {"kcal": 440, "protein": 3, "fat": 46, "carbs": 4, "sugar": 4, "sodium": 60},
-   "aliases": [], "defaultGrams": 20, "confidence": "medium", "ketoFriendly": true},
-  {"id": "khameh", "nameFa": "خامه", "group": "dairy",
-   "per100": {"kcal": 340, "protein": 2.5, "fat": 35, "carbs": 4, "sugar": 4, "sodium": 45},
-   "aliases": ["خامه صبحانه"], "defaultGrams": 25, "confidence": "high"},
-  {"id": "ghareh-qoroot", "nameFa": "قره‌قروت", "group": "dairy",
-   "per100": {"kcal": 90, "protein": 15, "fat": 2, "carbs": 3, "sodium": 1200},
-   "aliases": ["قره قروت", "کشک اردبیلی"], "defaultGrams": 15, "confidence": "medium", "region": "آذربایجان"},
-  {"id": "panir-ghooei", "nameFa": "پنیر گوسفندی سنتی", "group": "dairy",
-   "per100": {"kcal": 310, "protein": 21, "fat": 24, "carbs": 2, "sodium": 950},
-   "aliases": ["پنیر گوسفندی"], "defaultGrams": 40, "confidence": "medium", "ketoFriendly": true},
-  {"id": "sineh-morgh", "nameFa": "سینه مرغ پخته", "group": "meat",
-   "per100": {"kcal": 130, "protein": 27, "fat": 2, "carbs": 0, "sodium": 90},
-   "aliases": ["سینه مرغ"], "defaultGrams": 120, "confidence": "high", "ketoFriendly": true},
-  {"id": "bughlamoon", "nameFa": "بوقلمون سینه پخته", "group": "meat",
-   "per100": {"kcal": 135, "protein": 29, "fat": 1.5, "carbs": 0, "sodium": 80},
-   "aliases": ["بوقلمون"], "defaultGrams": 120, "confidence": "medium", "ketoFriendly": true},
-  {"id": "donbeh", "nameFa": "دنبه", "group": "meat",
-   "per100": {"kcal": 630, "protein": 3, "fat": 68, "carbs": 0, "sodium": 40},
-   "aliases": [], "defaultGrams": 30, "confidence": "medium", "ketoFriendly": true},
-  {"id": "del-o-gholve", "nameFa": "دل و قلوه", "group": "meat",
-   "per100": {"kcal": 150, "protein": 20, "fat": 7, "carbs": 1, "sodium": 130},
-   "aliases": ["دل", "قلوه"], "defaultGrams": 120, "confidence": "medium", "ketoFriendly": true},
-  {"id": "maghz", "nameFa": "مغز گوسفند", "group": "meat",
-   "per100": {"kcal": 150, "protein": 10, "fat": 12, "carbs": 1, "sodium": 140},
-   "aliases": [], "defaultGrams": 80, "confidence": "medium", "ketoFriendly": true},
-  {"id": "jigar-safed", "nameFa": "جگر سفید", "group": "meat",
-   "per100": {"kcal": 130, "protein": 19, "fat": 4, "carbs": 2, "sodium": 300},
-   "aliases": [], "defaultGrams": 100, "confidence": "medium", "ketoFriendly": true},
-  {"id": "kookoo-morghi", "nameFa": "کوکو مرغ", "group": "egg",
-   "per100": {"kcal": 210, "protein": 12, "fat": 14, "carbs": 8, "fiber": 0.8, "sodium": 340},
-   "aliases": ["کوکو مرغ و سیب‌زمینی"], "defaultGrams": 130,
-   "confidence": "estimated", "isMixedDish": true, "oilSensitive": true},
-  {"id": "khagine", "nameFa": "خاگینه", "group": "egg",
-   "per100": {"kcal": 220, "protein": 7, "fat": 15, "carbs": 13, "fiber": 0.6, "sugar": 4, "sodium": 290},
-   "aliases": ["خاگینه سیب‌زمینی"], "defaultGrams": 120,
-   "confidence": "estimated", "isMixedDish": true, "oilSensitive": true},
-  {"id": "tokhm-morgh-shoor", "nameFa": "تخم‌مرغ آب‌پز", "group": "egg",
-   "per100": {"kcal": 155, "protein": 13, "fat": 11, "carbs": 1.1, "sodium": 140},
-   "aliases": ["تخم مرغ آب پز", "تخم‌مرغ آب پز"], "defaultGrams": 60, "defaultUnitId": "number",
-   "confidence": "high", "ketoFriendly": true},
-  {"id": "panir-khamei", "nameFa": "پنیر خامه‌ای", "group": "dairy",
-   "per100": {"kcal": 320, "protein": 8, "fat": 30, "carbs": 4, "sugar": 3, "sodium": 400},
-   "aliases": ["پنیر خامه‌ای سنتی"], "defaultGrams": 30,
-   "confidence": "medium", "ketoFriendly": true},
-  {"id": "mahi-doodi", "nameFa": "ماهی دودی", "group": "meat",
-   "per100": {"kcal": 180, "protein": 24, "fat": 8, "carbs": 0, "sodium": 600},
-   "aliases": ["ماهی دودی شمال"], "defaultGrams": 100,
-   "confidence": "medium", "ketoFriendly": true, "region": "گیلان/مازندران"}
+  {
+    "id": "shir",
+    "nameFa": "شیر پرچرب",
+    "group": "dairy",
+    "per100": {
+      "kcal": 65,
+      "protein": 3.4,
+      "fat": 3.7,
+      "carbs": 4.8,
+      "sugar": 4.8,
+      "sodium": 45
+    },
+    "aliases": [
+      "شیر",
+      "شیر کامل"
+    ],
+    "defaultGrams": 200,
+    "defaultUnitId": "livân",
+    "confidence": "high",
+    "image": "food_shir"
+  },
+  {
+    "id": "panir-lighvan",
+    "nameFa": "پنیر لیقوان",
+    "group": "dairy",
+    "per100": {
+      "kcal": 290,
+      "protein": 20,
+      "fat": 22,
+      "carbs": 2,
+      "sodium": 900
+    },
+    "aliases": [
+      "لیقوان"
+    ],
+    "defaultGrams": 40,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "region": "آذربایجان",
+    "image": "food_panir_lighvan"
+  },
+  {
+    "id": "sarshir",
+    "nameFa": "سرشیر",
+    "group": "dairy",
+    "per100": {
+      "kcal": 440,
+      "protein": 3,
+      "fat": 46,
+      "carbs": 4,
+      "sugar": 4,
+      "sodium": 60
+    },
+    "aliases": [],
+    "defaultGrams": 20,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_sarshir"
+  },
+  {
+    "id": "khameh",
+    "nameFa": "خامه",
+    "group": "dairy",
+    "per100": {
+      "kcal": 340,
+      "protein": 2.5,
+      "fat": 35,
+      "carbs": 4,
+      "sugar": 4,
+      "sodium": 45
+    },
+    "aliases": [
+      "خامه صبحانه"
+    ],
+    "defaultGrams": 25,
+    "confidence": "high",
+    "image": "food_khameh"
+  },
+  {
+    "id": "ghareh-qoroot",
+    "nameFa": "قره‌قروت",
+    "group": "dairy",
+    "per100": {
+      "kcal": 90,
+      "protein": 15,
+      "fat": 2,
+      "carbs": 3,
+      "sodium": 1200
+    },
+    "aliases": [
+      "قره قروت",
+      "کشک اردبیلی"
+    ],
+    "defaultGrams": 15,
+    "confidence": "medium",
+    "region": "آذربایجان",
+    "image": "food_ghareh_qoroot"
+  },
+  {
+    "id": "panir-ghooei",
+    "nameFa": "پنیر گوسفندی سنتی",
+    "group": "dairy",
+    "per100": {
+      "kcal": 310,
+      "protein": 21,
+      "fat": 24,
+      "carbs": 2,
+      "sodium": 950
+    },
+    "aliases": [
+      "پنیر گوسفندی"
+    ],
+    "defaultGrams": 40,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_panir_ghooei"
+  },
+  {
+    "id": "sineh-morgh",
+    "nameFa": "سینه مرغ پخته",
+    "group": "meat",
+    "per100": {
+      "kcal": 130,
+      "protein": 27,
+      "fat": 2,
+      "carbs": 0,
+      "sodium": 90
+    },
+    "aliases": [
+      "سینه مرغ"
+    ],
+    "defaultGrams": 120,
+    "confidence": "high",
+    "ketoFriendly": true,
+    "image": "food_sineh_morgh"
+  },
+  {
+    "id": "bughlamoon",
+    "nameFa": "بوقلمون سینه پخته",
+    "group": "meat",
+    "per100": {
+      "kcal": 135,
+      "protein": 29,
+      "fat": 1.5,
+      "carbs": 0,
+      "sodium": 80
+    },
+    "aliases": [
+      "بوقلمون"
+    ],
+    "defaultGrams": 120,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_bughlamoon"
+  },
+  {
+    "id": "donbeh",
+    "nameFa": "دنبه",
+    "group": "meat",
+    "per100": {
+      "kcal": 630,
+      "protein": 3,
+      "fat": 68,
+      "carbs": 0,
+      "sodium": 40
+    },
+    "aliases": [],
+    "defaultGrams": 30,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_donbeh"
+  },
+  {
+    "id": "del-o-gholve",
+    "nameFa": "دل و قلوه",
+    "group": "meat",
+    "per100": {
+      "kcal": 150,
+      "protein": 20,
+      "fat": 7,
+      "carbs": 1,
+      "sodium": 130
+    },
+    "aliases": [
+      "دل",
+      "قلوه"
+    ],
+    "defaultGrams": 120,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_del_o_gholve"
+  },
+  {
+    "id": "maghz",
+    "nameFa": "مغز گوسفند",
+    "group": "meat",
+    "per100": {
+      "kcal": 150,
+      "protein": 10,
+      "fat": 12,
+      "carbs": 1,
+      "sodium": 140
+    },
+    "aliases": [],
+    "defaultGrams": 80,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_maghz"
+  },
+  {
+    "id": "jigar-safed",
+    "nameFa": "جگر سفید",
+    "group": "meat",
+    "per100": {
+      "kcal": 130,
+      "protein": 19,
+      "fat": 4,
+      "carbs": 2,
+      "sodium": 300
+    },
+    "aliases": [],
+    "defaultGrams": 100,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_jigar_safed"
+  },
+  {
+    "id": "kookoo-morghi",
+    "nameFa": "کوکو مرغ",
+    "group": "egg",
+    "per100": {
+      "kcal": 210,
+      "protein": 12,
+      "fat": 14,
+      "carbs": 8,
+      "fiber": 0.8,
+      "sodium": 340
+    },
+    "aliases": [
+      "کوکو مرغ و سیب‌زمینی"
+    ],
+    "defaultGrams": 130,
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_kookoo_morghi"
+  },
+  {
+    "id": "khagine",
+    "nameFa": "خاگینه",
+    "group": "egg",
+    "per100": {
+      "kcal": 220,
+      "protein": 7,
+      "fat": 15,
+      "carbs": 13,
+      "fiber": 0.6,
+      "sugar": 4,
+      "sodium": 290
+    },
+    "aliases": [
+      "خاگینه سیب‌زمینی"
+    ],
+    "defaultGrams": 120,
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_khagine"
+  },
+  {
+    "id": "tokhm-morgh-shoor",
+    "nameFa": "تخم‌مرغ آب‌پز",
+    "group": "egg",
+    "per100": {
+      "kcal": 155,
+      "protein": 13,
+      "fat": 11,
+      "carbs": 1.1,
+      "sodium": 140
+    },
+    "aliases": [
+      "تخم مرغ آب پز",
+      "تخم‌مرغ آب پز"
+    ],
+    "defaultGrams": 60,
+    "defaultUnitId": "number",
+    "confidence": "high",
+    "ketoFriendly": true,
+    "image": "food_tokhm_morgh_shoor"
+  },
+  {
+    "id": "panir-khamei",
+    "nameFa": "پنیر خامه‌ای",
+    "group": "dairy",
+    "per100": {
+      "kcal": 320,
+      "protein": 8,
+      "fat": 30,
+      "carbs": 4,
+      "sugar": 3,
+      "sodium": 400
+    },
+    "aliases": [
+      "پنیر خامه‌ای سنتی"
+    ],
+    "defaultGrams": 30,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_panir_khamei"
+  },
+  {
+    "id": "mahi-doodi",
+    "nameFa": "ماهی دودی",
+    "group": "meat",
+    "per100": {
+      "kcal": 180,
+      "protein": 24,
+      "fat": 8,
+      "carbs": 0,
+      "sodium": 600
+    },
+    "aliases": [
+      "ماهی دودی شمال"
+    ],
+    "defaultGrams": 100,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "region": "گیلان/مازندران",
+    "image": "food_mahi_doodi"
+  }
 ]

@@ -1,111 +1,676 @@
 [
-  {"id": "havij", "nameFa": "هویج", "group": "vegetable",
-   "per100": {"kcal": 41, "protein": 0.9, "fat": 0.2, "carbs": 9.6, "fiber": 2.8, "sugar": 4.7, "sodium": 69},
-   "aliases": [], "defaultGrams": 80, "confidence": "high"},
-  {"id": "sib-zamini", "nameFa": "سیب‌زمینی پخته", "group": "vegetable",
-   "per100": {"kcal": 87, "protein": 2, "fat": 0.1, "carbs": 20, "fiber": 1.8, "sodium": 6},
-   "aliases": ["سیب زمینی"], "defaultGrams": 150, "confidence": "high"},
-  {"id": "sib-zamini-sokhari", "nameFa": "سیب‌زمینی سرخ‌کرده", "group": "vegetable",
-   "per100": {"kcal": 270, "protein": 3, "fat": 14, "carbs": 33, "fiber": 2.5, "sodium": 210},
-   "aliases": ["سیب زمینی سرخ کرده"], "defaultGrams": 120,
-   "confidence": "estimated", "oilSensitive": true},
-  {"id": "piyaz", "nameFa": "پیاز", "group": "vegetable",
-   "per100": {"kcal": 40, "protein": 1.1, "fat": 0.1, "carbs": 9, "fiber": 1.7, "sugar": 4.2, "sodium": 4},
-   "aliases": [], "defaultGrams": 50, "confidence": "high"},
-  {"id": "gharch", "nameFa": "قارچ خوراکی", "group": "vegetable",
-   "per100": {"kcal": 22, "protein": 3.1, "fat": 0.3, "carbs": 3.3, "fiber": 1, "sodium": 5},
-   "aliases": ["قارچ"], "defaultGrams": 80, "confidence": "high"},
-  {"id": "kalam", "nameFa": "کلم برگ", "group": "vegetable",
-   "per100": {"kcal": 25, "protein": 1.3, "fat": 0.1, "carbs": 5.8, "fiber": 2.5, "sodium": 18},
-   "aliases": ["کلم"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "kalam-gol", "nameFa": "کلم‌گل", "group": "vegetable",
-   "per100": {"kcal": 25, "protein": 1.9, "fat": 0.3, "carbs": 5, "fiber": 2, "sodium": 30},
-   "aliases": ["گل کلم"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "salgham", "nameFa": "شلغم (لبو)", "group": "vegetable",
-   "per100": {"kcal": 28, "protein": 0.9, "fat": 0.1, "carbs": 6.4, "fiber": 1.8, "sugar": 5.6, "sodium": 60},
-   "aliases": ["لبو", "شلغم"], "defaultGrams": 120, "confidence": "high"},
-  {"id": "loobia-sabz", "nameFa": "لوبیا سبز", "group": "vegetable",
-   "per100": {"kcal": 31, "protein": 1.8, "fat": 0.2, "carbs": 7, "fiber": 2.7, "sodium": 6},
-   "aliases": ["لوبیا سبز پخته"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "rivas", "nameFa": "ریواس", "group": "vegetable",
-   "per100": {"kcal": 21, "protein": 0.9, "fat": 0.2, "carbs": 4.5, "fiber": 1.8, "sodium": 5},
-   "aliases": [], "defaultGrams": 80, "confidence": "medium"},
-  {"id": "sabzijat-bokhari", "nameFa": "سبزیجات بخارایی", "group": "vegetable",
-   "per100": {"kcal": 90, "protein": 3, "fat": 4, "carbs": 10, "fiber": 3, "sodium": 250},
-   "aliases": ["سبزی بخارایی"], "defaultGrams": 150,
-   "confidence": "estimated", "isMixedDish": true, "oilSensitive": true},
-  {"id": "anar", "nameFa": "انار", "group": "fruit",
-   "per100": {"kcal": 83, "protein": 1.7, "fat": 1.2, "carbs": 18.7, "fiber": 4, "sugar": 13.7, "sodium": 3},
-   "aliases": ["انار شیرین"], "defaultGrams": 150, "confidence": "high"},
-  {"id": "holu", "nameFa": "هلو", "group": "fruit",
-   "per100": {"kcal": 39, "protein": 0.9, "fat": 0.3, "carbs": 9.5, "fiber": 1.5, "sugar": 8.4, "sodium": 0},
-   "aliases": [], "defaultGrams": 150, "confidence": "high"},
-  {"id": "golabi", "nameFa": "گلابی", "group": "fruit",
-   "per100": {"kcal": 57, "protein": 0.4, "fat": 0.1, "carbs": 15, "fiber": 3.1, "sugar": 9.8, "sodium": 1},
-   "aliases": ["گلاب"], "defaultGrams": 150, "confidence": "high"},
-  {"id": "anjir", "nameFa": "انجیر تازه", "group": "fruit",
-   "per100": {"kcal": 74, "protein": 0.8, "fat": 0.3, "carbs": 19, "fiber": 2.9, "sugar": 16, "sodium": 1},
-   "aliases": ["انجیر"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "anjir-khoshk", "nameFa": "انجیر خشک", "group": "nut",
-   "per100": {"kcal": 249, "protein": 3.3, "fat": 0.9, "carbs": 63, "fiber": 9.8, "sugar": 48, "sodium": 10},
-   "aliases": [], "defaultGrams": 30, "confidence": "high"},
-  {"id": "khormaloo", "nameFa": "خرمالو", "group": "fruit",
-   "per100": {"kcal": 70, "protein": 0.6, "fat": 0.2, "carbs": 18, "fiber": 3.6, "sugar": 13, "sodium": 1},
-   "aliases": [], "defaultGrams": 120, "confidence": "high"},
-  {"id": "erik", "nameFa": "آلوچه", "group": "fruit",
-   "per100": {"kcal": 46, "protein": 0.8, "fat": 0.3, "carbs": 11, "fiber": 1.4, "sugar": 9.9, "sodium": 0},
-   "aliases": ["آلوچه جنگلی"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "zardaloo", "nameFa": "زردآلو", "group": "fruit",
-   "per100": {"kcal": 48, "protein": 1.4, "fat": 0.4, "carbs": 11, "fiber": 2, "sugar": 9.2, "sodium": 1},
-   "aliases": [], "defaultGrams": 120, "confidence": "high"},
-  {"id": "kharbozeh", "nameFa": "خربزه", "group": "fruit",
-   "per100": {"kcal": 34, "protein": 0.8, "fat": 0.2, "carbs": 8.2, "fiber": 0.9, "sugar": 7.9, "sodium": 30},
-   "aliases": [], "defaultGrams": 200, "confidence": "high"},
-  {"id": "toot-farangi", "nameFa": "توت‌فرنگی", "group": "fruit",
-   "per100": {"kcal": 32, "protein": 0.7, "fat": 0.3, "carbs": 7.7, "fiber": 2, "sugar": 4.9, "sodium": 1},
-   "aliases": ["توت فرنگی"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "kivi", "nameFa": "کیوی", "group": "fruit",
-   "per100": {"kcal": 61, "protein": 1.1, "fat": 0.5, "carbs": 14.7, "fiber": 3, "sugar": 9, "sodium": 3},
-   "aliases": ["کیوی"], "defaultGrams": 100, "confidence": "high"},
-  {"id": "beh", "nameFa": "به", "group": "fruit",
-   "per100": {"kcal": 57, "protein": 0.4, "fat": 0.1, "carbs": 15, "fiber": 1.9, "sugar": 12, "sodium": 4},
-   "aliases": ["به بهشتی"], "defaultGrams": 120, "confidence": "high"},
-  {"id": "nargil", "nameFa": "نارگیل تازه", "group": "fruit",
-   "per100": {"kcal": 354, "protein": 3.3, "fat": 33, "carbs": 15, "fiber": 9, "sugar": 6, "sodium": 20},
-   "aliases": ["نارگیل"], "defaultGrams": 30, "confidence": "medium"},
-  {"id": "ajil", "nameFa": "آجیل مخلوط", "group": "nut",
-   "per100": {"kcal": 580, "protein": 18, "fat": 48, "carbs": 19, "fiber": 8, "sodium": 180},
-   "aliases": ["آجیل"], "defaultGrams": 30, "confidence": "medium", "ketoFriendly": true},
-  {"id": "maghz-gardoo", "nameFa": "مغز گردو", "group": "nut",
-   "per100": {"kcal": 654, "protein": 15, "fat": 65, "carbs": 14, "fiber": 6.7, "sodium": 2},
-   "aliases": [], "defaultGrams": 20, "confidence": "high", "ketoFriendly": true},
-  {"id": "loobia-sefid", "nameFa": "لوبیا سفید پخته", "group": "legume",
-   "per100": {"kcal": 140, "protein": 9.7, "fat": 0.5, "carbs": 25, "fiber": 6.3, "sodium": 15},
-   "aliases": ["لوبیا سفید"], "defaultGrams": 150, "confidence": "high"},
-  {"id": "salad-gharch", "nameFa": "سالاد قارچ", "group": "vegetable",
-   "per100": {"kcal": 85, "protein": 2, "fat": 6, "carbs": 5, "fiber": 1.2, "sodium": 280},
-   "aliases": ["سالاد قارچ و ذرت"], "defaultGrams": 150,
-   "confidence": "estimated", "isMixedDish": true, "oilSensitive": true},
-  {"id": "jafari", "nameFa": "جعفری", "group": "vegetable",
-   "per100": {"kcal": 36, "protein": 3, "fat": 0.8, "carbs": 6.3, "fiber": 3.3, "sodium": 30},
-   "aliases": ["جعفری خردشده"], "defaultGrams": 30, "confidence": "high"},
-  {"id": "geshniz", "nameFa": "گشنیز", "group": "vegetable",
-   "per100": {"kcal": 23, "protein": 2.1, "fat": 0.5, "carbs": 3.7, "fiber": 2.8, "sodium": 25},
-   "aliases": ["گشنیز تازه"], "defaultGrams": 30, "confidence": "high"},
-  {"id": "shovid", "nameFa": "شوید", "group": "vegetable",
-   "per100": {"kcal": 43, "protein": 3.5, "fat": 1.1, "carbs": 7, "fiber": 2.1, "sodium": 20},
-   "aliases": ["شوید تازه"], "defaultGrams": 30, "confidence": "high"},
-  {"id": "nana", "nameFa": "نعناع", "group": "vegetable",
-   "per100": {"kcal": 70, "protein": 3.8, "fat": 0.7, "carbs": 14.9, "fiber": 8, "sodium": 30},
-   "aliases": ["نعناع تازه"], "defaultGrams": 20, "confidence": "high"},
-  {"id": "tereh", "nameFa": "تره", "group": "vegetable",
-   "per100": {"kcal": 61, "protein": 1.5, "fat": 0.3, "carbs": 14, "fiber": 1.8, "sodium": 20},
-   "aliases": ["تره فرنگی"], "defaultGrams": 50, "confidence": "high"},
-  {"id": "limoo-shirin", "nameFa": "لیمو شیرین", "group": "fruit",
-   "per100": {"kcal": 43, "protein": 0.8, "fat": 0.2, "carbs": 9.3, "fiber": 2.8, "sugar": 7, "sodium": 5},
-   "aliases": [], "defaultGrams": 100, "confidence": "medium"},
-  {"id": "salad-olivie", "nameFa": "سالاد الویه", "group": "vegetable",
-   "per100": {"kcal": 190, "protein": 6, "fat": 14, "carbs": 9, "fiber": 1, "sugar": 1.5, "sodium": 400},
-   "aliases": ["سالاد اولویه", "الویه"], "defaultGrams": 150,
-   "confidence": "estimated", "isMixedDish": true, "oilSensitive": true}
+  {
+    "id": "havij",
+    "nameFa": "هویج",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 41,
+      "protein": 0.9,
+      "fat": 0.2,
+      "carbs": 9.6,
+      "fiber": 2.8,
+      "sugar": 4.7,
+      "sodium": 69
+    },
+    "aliases": [],
+    "defaultGrams": 80,
+    "confidence": "high",
+    "image": "food_havij"
+  },
+  {
+    "id": "sib-zamini",
+    "nameFa": "سیب‌زمینی پخته",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 87,
+      "protein": 2,
+      "fat": 0.1,
+      "carbs": 20,
+      "fiber": 1.8,
+      "sodium": 6
+    },
+    "aliases": [
+      "سیب زمینی"
+    ],
+    "defaultGrams": 150,
+    "confidence": "high",
+    "image": "food_sib_zamini"
+  },
+  {
+    "id": "sib-zamini-sokhari",
+    "nameFa": "سیب‌زمینی سرخ‌کرده",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 270,
+      "protein": 3,
+      "fat": 14,
+      "carbs": 33,
+      "fiber": 2.5,
+      "sodium": 210
+    },
+    "aliases": [
+      "سیب زمینی سرخ کرده"
+    ],
+    "defaultGrams": 120,
+    "confidence": "estimated",
+    "oilSensitive": true,
+    "image": "food_sib_zamini_sokhari"
+  },
+  {
+    "id": "piyaz",
+    "nameFa": "پیاز",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 40,
+      "protein": 1.1,
+      "fat": 0.1,
+      "carbs": 9,
+      "fiber": 1.7,
+      "sugar": 4.2,
+      "sodium": 4
+    },
+    "aliases": [],
+    "defaultGrams": 50,
+    "confidence": "high",
+    "image": "food_piyaz"
+  },
+  {
+    "id": "gharch",
+    "nameFa": "قارچ خوراکی",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 22,
+      "protein": 3.1,
+      "fat": 0.3,
+      "carbs": 3.3,
+      "fiber": 1,
+      "sodium": 5
+    },
+    "aliases": [
+      "قارچ"
+    ],
+    "defaultGrams": 80,
+    "confidence": "high",
+    "image": "food_gharch"
+  },
+  {
+    "id": "kalam",
+    "nameFa": "کلم برگ",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 25,
+      "protein": 1.3,
+      "fat": 0.1,
+      "carbs": 5.8,
+      "fiber": 2.5,
+      "sodium": 18
+    },
+    "aliases": [
+      "کلم"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_kalam"
+  },
+  {
+    "id": "kalam-gol",
+    "nameFa": "کلم‌گل",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 25,
+      "protein": 1.9,
+      "fat": 0.3,
+      "carbs": 5,
+      "fiber": 2,
+      "sodium": 30
+    },
+    "aliases": [
+      "گل کلم"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_kalam_gol"
+  },
+  {
+    "id": "salgham",
+    "nameFa": "شلغم (لبو)",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 28,
+      "protein": 0.9,
+      "fat": 0.1,
+      "carbs": 6.4,
+      "fiber": 1.8,
+      "sugar": 5.6,
+      "sodium": 60
+    },
+    "aliases": [
+      "لبو",
+      "شلغم"
+    ],
+    "defaultGrams": 120,
+    "confidence": "high",
+    "image": "food_salgham"
+  },
+  {
+    "id": "loobia-sabz",
+    "nameFa": "لوبیا سبز",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 31,
+      "protein": 1.8,
+      "fat": 0.2,
+      "carbs": 7,
+      "fiber": 2.7,
+      "sodium": 6
+    },
+    "aliases": [
+      "لوبیا سبز پخته"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_loobia_sabz"
+  },
+  {
+    "id": "rivas",
+    "nameFa": "ریواس",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 21,
+      "protein": 0.9,
+      "fat": 0.2,
+      "carbs": 4.5,
+      "fiber": 1.8,
+      "sodium": 5
+    },
+    "aliases": [],
+    "defaultGrams": 80,
+    "confidence": "medium",
+    "image": "food_rivas"
+  },
+  {
+    "id": "sabzijat-bokhari",
+    "nameFa": "سبزیجات بخارایی",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 90,
+      "protein": 3,
+      "fat": 4,
+      "carbs": 10,
+      "fiber": 3,
+      "sodium": 250
+    },
+    "aliases": [
+      "سبزی بخارایی"
+    ],
+    "defaultGrams": 150,
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_sabzijat_bokhari"
+  },
+  {
+    "id": "anar",
+    "nameFa": "انار",
+    "group": "fruit",
+    "per100": {
+      "kcal": 83,
+      "protein": 1.7,
+      "fat": 1.2,
+      "carbs": 18.7,
+      "fiber": 4,
+      "sugar": 13.7,
+      "sodium": 3
+    },
+    "aliases": [
+      "انار شیرین"
+    ],
+    "defaultGrams": 150,
+    "confidence": "high",
+    "image": "food_anar"
+  },
+  {
+    "id": "holu",
+    "nameFa": "هلو",
+    "group": "fruit",
+    "per100": {
+      "kcal": 39,
+      "protein": 0.9,
+      "fat": 0.3,
+      "carbs": 9.5,
+      "fiber": 1.5,
+      "sugar": 8.4,
+      "sodium": 0
+    },
+    "aliases": [],
+    "defaultGrams": 150,
+    "confidence": "high",
+    "image": "food_holu"
+  },
+  {
+    "id": "golabi",
+    "nameFa": "گلابی",
+    "group": "fruit",
+    "per100": {
+      "kcal": 57,
+      "protein": 0.4,
+      "fat": 0.1,
+      "carbs": 15,
+      "fiber": 3.1,
+      "sugar": 9.8,
+      "sodium": 1
+    },
+    "aliases": [
+      "گلاب"
+    ],
+    "defaultGrams": 150,
+    "confidence": "high",
+    "image": "food_golabi"
+  },
+  {
+    "id": "anjir",
+    "nameFa": "انجیر تازه",
+    "group": "fruit",
+    "per100": {
+      "kcal": 74,
+      "protein": 0.8,
+      "fat": 0.3,
+      "carbs": 19,
+      "fiber": 2.9,
+      "sugar": 16,
+      "sodium": 1
+    },
+    "aliases": [
+      "انجیر"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_anjir"
+  },
+  {
+    "id": "anjir-khoshk",
+    "nameFa": "انجیر خشک",
+    "group": "nut",
+    "per100": {
+      "kcal": 249,
+      "protein": 3.3,
+      "fat": 0.9,
+      "carbs": 63,
+      "fiber": 9.8,
+      "sugar": 48,
+      "sodium": 10
+    },
+    "aliases": [],
+    "defaultGrams": 30,
+    "confidence": "high",
+    "image": "food_anjir_khoshk"
+  },
+  {
+    "id": "khormaloo",
+    "nameFa": "خرمالو",
+    "group": "fruit",
+    "per100": {
+      "kcal": 70,
+      "protein": 0.6,
+      "fat": 0.2,
+      "carbs": 18,
+      "fiber": 3.6,
+      "sugar": 13,
+      "sodium": 1
+    },
+    "aliases": [],
+    "defaultGrams": 120,
+    "confidence": "high",
+    "image": "food_khormaloo"
+  },
+  {
+    "id": "erik",
+    "nameFa": "آلوچه",
+    "group": "fruit",
+    "per100": {
+      "kcal": 46,
+      "protein": 0.8,
+      "fat": 0.3,
+      "carbs": 11,
+      "fiber": 1.4,
+      "sugar": 9.9,
+      "sodium": 0
+    },
+    "aliases": [
+      "آلوچه جنگلی"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_erik"
+  },
+  {
+    "id": "zardaloo",
+    "nameFa": "زردآلو",
+    "group": "fruit",
+    "per100": {
+      "kcal": 48,
+      "protein": 1.4,
+      "fat": 0.4,
+      "carbs": 11,
+      "fiber": 2,
+      "sugar": 9.2,
+      "sodium": 1
+    },
+    "aliases": [],
+    "defaultGrams": 120,
+    "confidence": "high",
+    "image": "food_zardaloo"
+  },
+  {
+    "id": "kharbozeh",
+    "nameFa": "خربزه",
+    "group": "fruit",
+    "per100": {
+      "kcal": 34,
+      "protein": 0.8,
+      "fat": 0.2,
+      "carbs": 8.2,
+      "fiber": 0.9,
+      "sugar": 7.9,
+      "sodium": 30
+    },
+    "aliases": [],
+    "defaultGrams": 200,
+    "confidence": "high",
+    "image": "food_kharbozeh"
+  },
+  {
+    "id": "toot-farangi",
+    "nameFa": "توت‌فرنگی",
+    "group": "fruit",
+    "per100": {
+      "kcal": 32,
+      "protein": 0.7,
+      "fat": 0.3,
+      "carbs": 7.7,
+      "fiber": 2,
+      "sugar": 4.9,
+      "sodium": 1
+    },
+    "aliases": [
+      "توت فرنگی"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_toot_farangi"
+  },
+  {
+    "id": "kivi",
+    "nameFa": "کیوی",
+    "group": "fruit",
+    "per100": {
+      "kcal": 61,
+      "protein": 1.1,
+      "fat": 0.5,
+      "carbs": 14.7,
+      "fiber": 3,
+      "sugar": 9,
+      "sodium": 3
+    },
+    "aliases": [
+      "کیوی"
+    ],
+    "defaultGrams": 100,
+    "confidence": "high",
+    "image": "food_kivi"
+  },
+  {
+    "id": "beh",
+    "nameFa": "به",
+    "group": "fruit",
+    "per100": {
+      "kcal": 57,
+      "protein": 0.4,
+      "fat": 0.1,
+      "carbs": 15,
+      "fiber": 1.9,
+      "sugar": 12,
+      "sodium": 4
+    },
+    "aliases": [
+      "به بهشتی"
+    ],
+    "defaultGrams": 120,
+    "confidence": "high",
+    "image": "food_beh"
+  },
+  {
+    "id": "nargil",
+    "nameFa": "نارگیل تازه",
+    "group": "fruit",
+    "per100": {
+      "kcal": 354,
+      "protein": 3.3,
+      "fat": 33,
+      "carbs": 15,
+      "fiber": 9,
+      "sugar": 6,
+      "sodium": 20
+    },
+    "aliases": [
+      "نارگیل"
+    ],
+    "defaultGrams": 30,
+    "confidence": "medium",
+    "image": "food_nargil"
+  },
+  {
+    "id": "ajil",
+    "nameFa": "آجیل مخلوط",
+    "group": "nut",
+    "per100": {
+      "kcal": 580,
+      "protein": 18,
+      "fat": 48,
+      "carbs": 19,
+      "fiber": 8,
+      "sodium": 180
+    },
+    "aliases": [
+      "آجیل"
+    ],
+    "defaultGrams": 30,
+    "confidence": "medium",
+    "ketoFriendly": true,
+    "image": "food_ajil"
+  },
+  {
+    "id": "maghz-gardoo",
+    "nameFa": "مغز گردو",
+    "group": "nut",
+    "per100": {
+      "kcal": 654,
+      "protein": 15,
+      "fat": 65,
+      "carbs": 14,
+      "fiber": 6.7,
+      "sodium": 2
+    },
+    "aliases": [],
+    "defaultGrams": 20,
+    "confidence": "high",
+    "ketoFriendly": true,
+    "image": "food_maghz_gardoo"
+  },
+  {
+    "id": "loobia-sefid",
+    "nameFa": "لوبیا سفید پخته",
+    "group": "legume",
+    "per100": {
+      "kcal": 140,
+      "protein": 9.7,
+      "fat": 0.5,
+      "carbs": 25,
+      "fiber": 6.3,
+      "sodium": 15
+    },
+    "aliases": [
+      "لوبیا سفید"
+    ],
+    "defaultGrams": 150,
+    "confidence": "high",
+    "image": "food_loobia_sefid"
+  },
+  {
+    "id": "salad-gharch",
+    "nameFa": "سالاد قارچ",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 85,
+      "protein": 2,
+      "fat": 6,
+      "carbs": 5,
+      "fiber": 1.2,
+      "sodium": 280
+    },
+    "aliases": [
+      "سالاد قارچ و ذرت"
+    ],
+    "defaultGrams": 150,
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_salad_gharch"
+  },
+  {
+    "id": "jafari",
+    "nameFa": "جعفری",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 36,
+      "protein": 3,
+      "fat": 0.8,
+      "carbs": 6.3,
+      "fiber": 3.3,
+      "sodium": 30
+    },
+    "aliases": [
+      "جعفری خردشده"
+    ],
+    "defaultGrams": 30,
+    "confidence": "high",
+    "image": "food_jafari"
+  },
+  {
+    "id": "geshniz",
+    "nameFa": "گشنیز",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 23,
+      "protein": 2.1,
+      "fat": 0.5,
+      "carbs": 3.7,
+      "fiber": 2.8,
+      "sodium": 25
+    },
+    "aliases": [
+      "گشنیز تازه"
+    ],
+    "defaultGrams": 30,
+    "confidence": "high",
+    "image": "food_geshniz"
+  },
+  {
+    "id": "shovid",
+    "nameFa": "شوید",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 43,
+      "protein": 3.5,
+      "fat": 1.1,
+      "carbs": 7,
+      "fiber": 2.1,
+      "sodium": 20
+    },
+    "aliases": [
+      "شوید تازه"
+    ],
+    "defaultGrams": 30,
+    "confidence": "high",
+    "image": "food_shovid"
+  },
+  {
+    "id": "nana",
+    "nameFa": "نعناع",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 70,
+      "protein": 3.8,
+      "fat": 0.7,
+      "carbs": 14.9,
+      "fiber": 8,
+      "sodium": 30
+    },
+    "aliases": [
+      "نعناع تازه"
+    ],
+    "defaultGrams": 20,
+    "confidence": "high",
+    "image": "food_nana"
+  },
+  {
+    "id": "tereh",
+    "nameFa": "تره",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 61,
+      "protein": 1.5,
+      "fat": 0.3,
+      "carbs": 14,
+      "fiber": 1.8,
+      "sodium": 20
+    },
+    "aliases": [
+      "تره فرنگی"
+    ],
+    "defaultGrams": 50,
+    "confidence": "high",
+    "image": "food_tereh"
+  },
+  {
+    "id": "limoo-shirin",
+    "nameFa": "لیمو شیرین",
+    "group": "fruit",
+    "per100": {
+      "kcal": 43,
+      "protein": 0.8,
+      "fat": 0.2,
+      "carbs": 9.3,
+      "fiber": 2.8,
+      "sugar": 7,
+      "sodium": 5
+    },
+    "aliases": [],
+    "defaultGrams": 100,
+    "confidence": "medium",
+    "image": "food_limoo_shirin"
+  },
+  {
+    "id": "salad-olivie",
+    "nameFa": "سالاد الویه",
+    "group": "vegetable",
+    "per100": {
+      "kcal": 190,
+      "protein": 6,
+      "fat": 14,
+      "carbs": 9,
+      "fiber": 1,
+      "sugar": 1.5,
+      "sodium": 400
+    },
+    "aliases": [
+      "سالاد اولویه",
+      "الویه"
+    ],
+    "defaultGrams": 150,
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_salad_olivie"
+  }
 ]

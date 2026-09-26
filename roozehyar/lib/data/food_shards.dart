@@ -46,6 +46,7 @@ Food foodFromJson(Map<String, dynamic> j) {
     defaultUnitId: j['defaultUnitId'] as String?,
     confidence: _confidenceFrom(j['confidence'] as String? ?? 'medium'),
     ketoFriendly: j['ketoFriendly'] as bool? ?? false,
+    image: j['image'] as String?,
     isMixedDish: j['isMixedDish'] as bool? ?? false,
     oilSensitive: j['oilSensitive'] as bool? ?? false,
     region: j['region'] as String?,

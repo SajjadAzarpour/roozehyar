@@ -96,11 +96,24 @@ void main() {
       },
     );
 
-    test('every mapped image decodes from the asset bundle', () async {
-      final images = bundledFoods.map((food) => food.image).toSet();
+    test('every food image — core, shard and reward overlays — decodes',
+        () async {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final assets = manifest.listAssets().toSet();
+      // Everything the diary/add-meal/rewards screens can ever show:
+      // core hand-made keys, every food_<id> convention tile (core + shard,
+      // generated in waves), and the garden-theme overlays.
+      final images = <String>{
+        ...bundledFoods.map((food) => food.image!).map((k) => '$k.png'),
+        for (final a in assets)
+          if (a.startsWith('assets/img/food_') && a.endsWith('.png'))
+            a.substring('assets/img/'.length),
+        'garden_theme_blossom.png',
+        'garden_theme_night.png',
+      };
       expect(images, isNot(contains(null)));
       for (final image in images) {
-        final path = 'assets/img/$image.png';
+        final path = 'assets/img/$image';
         try {
           final data = await rootBundle.load(path);
           final codec = await ui.instantiateImageCodec(

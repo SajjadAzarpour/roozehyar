@@ -1,48 +1,301 @@
 [
-  {"id": "nan-shirmal", "nameFa": "نان شیرمال", "group": "bread",
-   "per100": {"kcal": 300, "protein": 8.5, "fat": 4.5, "carbs": 55, "fiber": 2, "sugar": 6, "sodium": 300},
-   "aliases": ["شیرمال"], "defaultGrams": 50, "confidence": "medium"},
-  {"id": "nan-khorma", "nameFa": "نان خرمايی", "group": "bread",
-   "per100": {"kcal": 320, "protein": 6.5, "fat": 7, "carbs": 58, "fiber": 2, "sugar": 12, "sodium": 280},
-   "aliases": ["نان خرما"], "defaultGrams": 60, "confidence": "medium"},
-  {"id": "nan-ghandi", "nameFa": "نان قندی", "group": "bread",
-   "per100": {"kcal": 320, "protein": 7, "fat": 3.5, "carbs": 62, "fiber": 1.8, "sugar": 10, "sodium": 300},
-   "aliases": [], "defaultGrams": 50, "confidence": "medium"},
-  {"id": "nan-rogani", "nameFa": "نان روغنی", "group": "bread",
-   "per100": {"kcal": 380, "protein": 7, "fat": 12, "carbs": 60, "fiber": 1.5, "sugar": 8, "sodium": 320},
-   "aliases": [], "defaultGrams": 60, "confidence": "medium"},
-  {"id": "nan-sabzi", "nameFa": "نان سبزی", "group": "bread",
-   "per100": {"kcal": 300, "protein": 8, "fat": 5, "carbs": 52, "fiber": 3, "sodium": 280},
-   "aliases": ["نان سبزی عید"], "defaultGrams": 50, "confidence": "medium"},
-  {"id": "komaj", "nameFa": "کماج", "group": "bread",
-   "per100": {"kcal": 330, "protein": 8, "fat": 8, "carbs": 56, "fiber": 2.2, "sugar": 8, "sodium": 300},
-   "aliases": ["کماج خراسان"], "defaultGrams": 50, "confidence": "medium", "region": "خراسان"},
-  {"id": "kaak", "nameFa": "کاک کرمانشاهی", "group": "sweet",
-   "per100": {"kcal": 420, "protein": 7, "fat": 14, "carbs": 66, "fiber": 2, "sugar": 18, "sodium": 150},
-   "aliases": ["کاک"], "defaultGrams": 45, "confidence": "medium", "region": "کرمانشاه"},
-  {"id": "nan-berenji", "nameFa": "نان برنجی", "group": "sweet",
-   "per100": {"kcal": 430, "protein": 6, "fat": 15, "carbs": 68, "fiber": 1.5, "sugar": 24, "sodium": 120},
-   "aliases": ["برنجی"], "defaultGrams": 30, "defaultUnitId": "number", "confidence": "medium"},
-  {"id": "nan-nokhodchi", "nameFa": "نان نخودچی", "group": "sweet",
-   "per100": {"kcal": 450, "protein": 8, "fat": 17, "carbs": 66, "fiber": 2, "sugar": 22, "sodium": 110},
-   "aliases": ["نخودچی"], "defaultGrams": 25, "defaultUnitId": "number", "confidence": "medium"},
-  {"id": "bulghur", "nameFa": "بلغور گندم پخته", "group": "bread",
-   "per100": {"kcal": 110, "protein": 4, "fat": 0.5, "carbs": 22, "fiber": 4.5, "sodium": 5},
-   "aliases": ["بلغور", "بلغور جو"], "defaultGrams": 200, "confidence": "high"},
-  {"id": "macaroni", "nameFa": "ماکارونی با خورش", "group": "bread",
-   "per100": {"kcal": 175, "protein": 7, "fat": 4.5, "carbs": 27, "fiber": 1.5, "sodium": 280},
-   "aliases": ["ماکارونی", "رشته فرنگی", "پاستا"], "defaultGrams": 250, "defaultUnitId": "b_motavasset",
-   "confidence": "estimated", "isMixedDish": true, "oilSensitive": true},
-  {"id": "lavashak", "nameFa": "لواشک", "group": "sweet",
-   "per100": {"kcal": 270, "protein": 2, "fat": 0.5, "carbs": 63, "fiber": 4, "sugar": 45, "sodium": 40},
-   "aliases": ["تیله لواشک"], "defaultGrams": 20, "confidence": "medium"},
-  {"id": "kateh-zaferani", "nameFa": "کته زعفرانی", "group": "rice",
-   "per100": {"kcal": 145, "protein": 2.8, "fat": 1.5, "carbs": 30, "fiber": 0.5, "sodium": 190},
-   "aliases": [], "defaultGrams": 150, "confidence": "medium", "oilSensitive": true},
-  {"id": "polo-morvarid", "nameFa": "پلو مرواریدی", "group": "rice",
-   "per100": {"kcal": 155, "protein": 3.5, "fat": 3, "carbs": 28, "fiber": 0.8, "sodium": 180},
-   "aliases": [], "defaultGrams": 200, "confidence": "estimated", "isMixedDish": true, "oilSensitive": true},
-  {"id": "gandom-pookht", "nameFa": "گندم پخته", "group": "bread",
-   "per100": {"kcal": 130, "protein": 5, "fat": 0.7, "carbs": 27, "fiber": 3.2, "sodium": 5},
-   "aliases": ["گندم آب‌پز"], "defaultGrams": 150, "confidence": "high"}
+  {
+    "id": "nan-shirmal",
+    "nameFa": "نان شیرمال",
+    "group": "bread",
+    "per100": {
+      "kcal": 300,
+      "protein": 8.5,
+      "fat": 4.5,
+      "carbs": 55,
+      "fiber": 2,
+      "sugar": 6,
+      "sodium": 300
+    },
+    "aliases": [
+      "شیرمال"
+    ],
+    "defaultGrams": 50,
+    "confidence": "medium",
+    "image": "food_nan_shirmal"
+  },
+  {
+    "id": "nan-khorma",
+    "nameFa": "نان خرمايی",
+    "group": "bread",
+    "per100": {
+      "kcal": 320,
+      "protein": 6.5,
+      "fat": 7,
+      "carbs": 58,
+      "fiber": 2,
+      "sugar": 12,
+      "sodium": 280
+    },
+    "aliases": [
+      "نان خرما"
+    ],
+    "defaultGrams": 60,
+    "confidence": "medium",
+    "image": "food_nan_khorma"
+  },
+  {
+    "id": "nan-ghandi",
+    "nameFa": "نان قندی",
+    "group": "bread",
+    "per100": {
+      "kcal": 320,
+      "protein": 7,
+      "fat": 3.5,
+      "carbs": 62,
+      "fiber": 1.8,
+      "sugar": 10,
+      "sodium": 300
+    },
+    "aliases": [],
+    "defaultGrams": 50,
+    "confidence": "medium",
+    "image": "food_nan_ghandi"
+  },
+  {
+    "id": "nan-rogani",
+    "nameFa": "نان روغنی",
+    "group": "bread",
+    "per100": {
+      "kcal": 380,
+      "protein": 7,
+      "fat": 12,
+      "carbs": 60,
+      "fiber": 1.5,
+      "sugar": 8,
+      "sodium": 320
+    },
+    "aliases": [],
+    "defaultGrams": 60,
+    "confidence": "medium",
+    "image": "food_nan_rogani"
+  },
+  {
+    "id": "nan-sabzi",
+    "nameFa": "نان سبزی",
+    "group": "bread",
+    "per100": {
+      "kcal": 300,
+      "protein": 8,
+      "fat": 5,
+      "carbs": 52,
+      "fiber": 3,
+      "sodium": 280
+    },
+    "aliases": [
+      "نان سبزی عید"
+    ],
+    "defaultGrams": 50,
+    "confidence": "medium",
+    "image": "food_nan_sabzi"
+  },
+  {
+    "id": "komaj",
+    "nameFa": "کماج",
+    "group": "bread",
+    "per100": {
+      "kcal": 330,
+      "protein": 8,
+      "fat": 8,
+      "carbs": 56,
+      "fiber": 2.2,
+      "sugar": 8,
+      "sodium": 300
+    },
+    "aliases": [
+      "کماج خراسان"
+    ],
+    "defaultGrams": 50,
+    "confidence": "medium",
+    "region": "خراسان",
+    "image": "food_komaj"
+  },
+  {
+    "id": "kaak",
+    "nameFa": "کاک کرمانشاهی",
+    "group": "sweet",
+    "per100": {
+      "kcal": 420,
+      "protein": 7,
+      "fat": 14,
+      "carbs": 66,
+      "fiber": 2,
+      "sugar": 18,
+      "sodium": 150
+    },
+    "aliases": [
+      "کاک"
+    ],
+    "defaultGrams": 45,
+    "confidence": "medium",
+    "region": "کرمانشاه",
+    "image": "food_kaak"
+  },
+  {
+    "id": "nan-berenji",
+    "nameFa": "نان برنجی",
+    "group": "sweet",
+    "per100": {
+      "kcal": 430,
+      "protein": 6,
+      "fat": 15,
+      "carbs": 68,
+      "fiber": 1.5,
+      "sugar": 24,
+      "sodium": 120
+    },
+    "aliases": [
+      "برنجی"
+    ],
+    "defaultGrams": 30,
+    "defaultUnitId": "number",
+    "confidence": "medium",
+    "image": "food_nan_berenji"
+  },
+  {
+    "id": "nan-nokhodchi",
+    "nameFa": "نان نخودچی",
+    "group": "sweet",
+    "per100": {
+      "kcal": 450,
+      "protein": 8,
+      "fat": 17,
+      "carbs": 66,
+      "fiber": 2,
+      "sugar": 22,
+      "sodium": 110
+    },
+    "aliases": [
+      "نخودچی"
+    ],
+    "defaultGrams": 25,
+    "defaultUnitId": "number",
+    "confidence": "medium",
+    "image": "food_nan_nokhodchi"
+  },
+  {
+    "id": "bulghur",
+    "nameFa": "بلغور گندم پخته",
+    "group": "bread",
+    "per100": {
+      "kcal": 110,
+      "protein": 4,
+      "fat": 0.5,
+      "carbs": 22,
+      "fiber": 4.5,
+      "sodium": 5
+    },
+    "aliases": [
+      "بلغور",
+      "بلغور جو"
+    ],
+    "defaultGrams": 200,
+    "confidence": "high",
+    "image": "food_bulghur"
+  },
+  {
+    "id": "macaroni",
+    "nameFa": "ماکارونی با خورش",
+    "group": "bread",
+    "per100": {
+      "kcal": 175,
+      "protein": 7,
+      "fat": 4.5,
+      "carbs": 27,
+      "fiber": 1.5,
+      "sodium": 280
+    },
+    "aliases": [
+      "ماکارونی",
+      "رشته فرنگی",
+      "پاستا"
+    ],
+    "defaultGrams": 250,
+    "defaultUnitId": "b_motavasset",
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_macaroni"
+  },
+  {
+    "id": "lavashak",
+    "nameFa": "لواشک",
+    "group": "sweet",
+    "per100": {
+      "kcal": 270,
+      "protein": 2,
+      "fat": 0.5,
+      "carbs": 63,
+      "fiber": 4,
+      "sugar": 45,
+      "sodium": 40
+    },
+    "aliases": [
+      "تیله لواشک"
+    ],
+    "defaultGrams": 20,
+    "confidence": "medium",
+    "image": "food_lavashak"
+  },
+  {
+    "id": "kateh-zaferani",
+    "nameFa": "کته زعفرانی",
+    "group": "rice",
+    "per100": {
+      "kcal": 145,
+      "protein": 2.8,
+      "fat": 1.5,
+      "carbs": 30,
+      "fiber": 0.5,
+      "sodium": 190
+    },
+    "aliases": [],
+    "defaultGrams": 150,
+    "confidence": "medium",
+    "oilSensitive": true,
+    "image": "food_kateh_zaferani"
+  },
+  {
+    "id": "polo-morvarid",
+    "nameFa": "پلو مرواریدی",
+    "group": "rice",
+    "per100": {
+      "kcal": 155,
+      "protein": 3.5,
+      "fat": 3,
+      "carbs": 28,
+      "fiber": 0.8,
+      "sodium": 180
+    },
+    "aliases": [],
+    "defaultGrams": 200,
+    "confidence": "estimated",
+    "isMixedDish": true,
+    "oilSensitive": true,
+    "image": "food_polo_morvarid"
+  },
+  {
+    "id": "gandom-pookht",
+    "nameFa": "گندم پخته",
+    "group": "bread",
+    "per100": {
+      "kcal": 130,
+      "protein": 5,
+      "fat": 0.7,
+      "carbs": 27,
+      "fiber": 3.2,
+      "sodium": 5
+    },
+    "aliases": [
+      "گندم آب‌پز"
+    ],
+    "defaultGrams": 150,
+    "confidence": "high",
+    "image": "food_gandom_pookht"
+  }
 ]
