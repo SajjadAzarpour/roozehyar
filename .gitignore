@@ -7,3 +7,6 @@ roozehyar/build/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# ZCode local session state
+.zcode/
