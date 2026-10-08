@@ -49,12 +49,13 @@ void main() {
     });
     test('daily missions are tracking-focused, exist every day', () {
       final m = dailyMissions(
-          hasLoggedMeal: false,
-          waterGoalMet: false,
-          fastCompletedOnPlan: false,
-          wellbeingLogged: false,
-          diverseFoods: false);
-      expect(m.length, 5);
+        hasLoggedMeal: false,
+        waterGoalMet: false,
+        fastCompletedOnPlan: false,
+        wellbeingLogged: false,
+        diverseFoods: false,
+      );
+      expect(m.length, 6);
       expect(m.every((e) => !e.done), isTrue);
     });
     test('one missed day does not erase XP', () {
@@ -65,11 +66,12 @@ void main() {
     });
     test('badges are habit badges (no shame copy)', () {
       final b = badgesFor(
-          totalXp: 0,
-          logsStreak7: 0,
-          fastsCompleted: 0,
-          varietyGroups: 0,
-          lessonsRead: 0);
+        totalXp: 0,
+        logsStreak7: 0,
+        fastsCompleted: 0,
+        varietyGroups: 0,
+        lessonsRead: 0,
+      );
       expect(b.any((e) => e.titleFa.contains('شکست')), isFalse);
     });
   });

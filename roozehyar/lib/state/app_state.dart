@@ -14,10 +14,12 @@ import '../core/jalali/jalali.dart';
 import '../core/notifications.dart';
 import '../core/widget_bridge.dart';
 import '../data/models.dart';
+import '../data/growth_data.dart';
 import '../data/store.dart';
 import '../domain/fasting/fasting.dart';
 import '../domain/food/food.dart';
 import '../domain/gamification/gamification.dart';
+import '../domain/gamification/growth_journey.dart';
 import '../domain/gamification/rewards.dart';
 import '../domain/hydration/hydration.dart';
 import '../domain/health/health_sync.dart';
@@ -25,9 +27,11 @@ import '../domain/nutrition/nutrition_engine.dart';
 import '../domain/ramadan/ramadan.dart';
 import '../domain/safety/safety.dart';
 import '../domain/subscription/subscription_access.dart';
+import '../domain/library/library_catalog.dart';
 
 class AppState extends ChangeNotifier {
-  AppState._(this.data, this.subscription);
+  AppState._(this.data, this.subscription, {LibraryCatalog? libraryCatalog})
+    : _libraryCatalog = libraryCatalog;
 
   final SubscriptionAccess subscription;
 
@@ -37,7 +41,10 @@ class AppState extends ChangeNotifier {
   static List<Food>? _foodByIdOwner;
   static Map<String, Food> _foodByIdMap = const {};
 
-  static Future<AppState> boot({SubscriptionAccess? subscription}) async {
+  static Future<AppState> boot({
+    SubscriptionAccess? subscription,
+    LibraryCatalog? libraryCatalog,
+  }) async {
     // Start the introductory period before onboarding or loading profile data.
     final access = subscription ?? await SubscriptionAccess.boot();
     final d = await _store.load();
@@ -46,7 +53,8 @@ class AppState extends ChangeNotifier {
       ...await Store.loadFoods(),
       for (final uf in d.userFoods) uf.asFood(),
     ];
-    final state = AppState._(d, access);
+    final state = AppState._(d, access, libraryCatalog: libraryCatalog);
+    state._initializeGrowth();
     AppSounds.instance.configure(enabled: d.soundEnabled);
     AppMusic.instance.configure(
       enabled: d.musicEnabled,
@@ -69,6 +77,11 @@ class AppState extends ChangeNotifier {
   AppData data;
   Timer? _ticker;
   DateTime now = DateTime.now();
+  LibraryCatalog? _libraryCatalog;
+  Future<void>? _libraryReadQueue;
+  bool _libraryDisposed = false;
+  int _libraryReadGeneration = 0;
+  Completer<void>? _libraryResetDone;
 
   /// Refresh time-derived UI without persistence or platform-service work.
   void refreshClock() {
@@ -128,10 +141,201 @@ class AppState extends ChangeNotifier {
 
   MacroTargets get targets => data.profile.macroTargets;
 
+  GrowthData get growth {
+    final stored = data.growth;
+    final inferredLevel = GrowthJourney.levelForXp(data.xp);
+    if (stored.highestLevel >= inferredLevel &&
+        stored.unlockedRewardIds.contains(
+          GrowthJourney.rewardForLevel(inferredLevel).id,
+        )) {
+      return stored;
+    }
+    return stored.reconcileXp(data.xp);
+  }
+
+  JourneyProgress get journeyProgress =>
+      GrowthJourney.progressForXp(data.xp, earnedLevel: growth.highestLevel);
+
+  /// Seed receipts for imported activity without replaying rewards or inventing
+  /// past level-up times. XP and the original records remain authoritative.
+  void _initializeGrowth() {
+    var value = growth;
+    if (!value.xpClaimKeys.contains('migration:xp:v1')) {
+      final claims = {...value.xpClaimKeys, 'migration:xp:v1'};
+      final mealCounts = {...value.dailyMealXpCounts};
+      final days = <String>{};
+      for (final meal in data.meals) {
+        if (!claims.add('meal:${meal.uid}')) continue;
+        mealCounts.update(
+          meal.dateKey,
+          (n) => min(n + 1, 6),
+          ifAbsent: () => 1,
+        );
+        days.add(meal.dateKey);
+      }
+      for (final day in days) {
+        final totals = data.totalsFor(day);
+        if (totals.protein >= targets.protein) claims.add('protein_goal:$day');
+        if (totals.fiber >= targets.fiber) claims.add('fibre_goal:$day');
+        final ids = data
+            .mealsFor(day)
+            .expand((m) => m.items)
+            .map((i) => i.foodId.split(':').first)
+            .toSet();
+        if (_groupCount(ids) >= 3) claims.add('variety:$day');
+        claims.add('comeback:$day');
+      }
+      claims.addAll(data.waterGoalClaimedDays.map((day) => 'water_goal:$day'));
+      claims.addAll(
+        data.wellbeing.map((entry) => 'wellbeing:${entry.dateKey}'),
+      );
+      claims.addAll(
+        data.history
+            .where((h) => h.completed)
+            .map((h) => 'fast:${h.sessionId}'),
+      );
+      for (var index = 1; index <= data.lessonsRead; index++) {
+        claims.add('lesson:$index');
+      }
+      value = value.copyWith(
+        xpClaimKeys: claims,
+        dailyMealXpCounts: mealCounts,
+      );
+    }
+    if (!value.xpClaimKeys.contains('migration:library-xp:v1')) {
+      value = value.copyWith(
+        xpClaimKeys: {
+          ...value.xpClaimKeys,
+          'migration:library-xp:v1',
+          ...data.libraryReadDates.keys.map((id) => 'article:$id'),
+        },
+      );
+    }
+    data = data.copyWith(growth: value);
+  }
+
+  int _awardGrowthXp({
+    required String key,
+    required String rule,
+    required String kind,
+    required String dateKey,
+    DateTime? occurredAtUtc,
+    bool dailyMealLimit = false,
+  }) {
+    _initializeGrowth();
+    final at = occurredAtUtc ?? DateTime.now().toUtc();
+    final event = xpRules[rule];
+    if (event == null) return 0;
+    final claim = data.growth.claimXp(
+      key: key,
+      kind: kind,
+      dateKey: dateKey,
+      occurredAtUtc: at,
+      titleFa: event.kindFa,
+      xp: event.xp,
+      dailyMealLimit: dailyMealLimit,
+    );
+    final total = data.xp + claim.awardedXp;
+    data = data.copyWith(
+      xp: total,
+      growth: claim.data.reconcileXp(
+        total,
+        occurredAtUtc: at,
+        dateKey: JalaliDate.fromDateTime(at.toLocal()).key,
+        recordEvents: claim.awarded,
+      ),
+    );
+    return claim.awardedXp;
+  }
+
+  /// Roll back only a failed write's receipt, retaining simultaneous unrelated
+  /// awards and all unlocks that were earned before the failed operation.
+  void _rollbackGrowthClaim(GrowthData before, String key) {
+    final level = max(before.highestLevel, GrowthJourney.levelForXp(data.xp));
+    final value = data.growth;
+    final priorIds = before.events.map((event) => event.id).toSet();
+    final remainingEvents = value.events
+        .where((event) => event.id != 'xp:$key')
+        .toList();
+    final newAwards = remainingEvents
+        .where((event) => event.xp > 0 && !priorIds.contains(event.id))
+        .toList();
+    var replayXp =
+        data.xp - newAwards.fold<int>(0, (sum, event) => sum + event.xp);
+    var replay = before.reconcileXp(replayXp);
+    for (final event in newAwards) {
+      replayXp += event.xp;
+      replay = replay.reconcileXp(
+        replayXp,
+        occurredAtUtc: event.occurredAtUtc,
+        dateKey: event.occurredAtUtc == null
+            ? null
+            : JalaliDate.fromDateTime(event.occurredAtUtc!.toLocal()).key,
+        recordEvents: true,
+      );
+    }
+    final correctedLevels = {
+      for (final event in replay.events)
+        if (event.kind == 'level') event.id: event,
+    };
+    data = data.copyWith(
+      growth: value.copyWith(
+        highestLevel: level,
+        activeAvatarId:
+            GrowthJourney.avatarById(value.activeAvatarId).unlockLevel <= level
+            ? value.activeAvatarId
+            : before.activeAvatarId,
+        equippedRewardIds: {
+          for (final entry in value.equippedRewardIds.entries)
+            if ((GrowthJourney.rewardById(entry.value)?.level ?? 111) <= level)
+              entry.key: entry.value,
+        },
+        xpClaimKeys: {...value.xpClaimKeys}..remove(key),
+        unlockedRewardIds: value.unlockedRewardIds
+            .where(
+              (id) =>
+                  before.unlockedRewardIds.contains(id) ||
+                  (GrowthJourney.rewardById(id)?.level ?? 111) <= level,
+            )
+            .toSet(),
+        events: [
+          for (final event in remainingEvents)
+            if (event.kind != 'level' || priorIds.contains(event.id))
+              event
+            else if (correctedLevels.containsKey(event.id))
+              correctedLevels[event.id]!,
+        ],
+      ),
+    );
+  }
+
   double get kcalLeft => targets.kcal - todayTotals.kcal;
 
-  Future<void> _persist() async {
+  Future<void> _persist({
+    bool hydrationMutation = false,
+    bool growthMutation = false,
+  }) async {
+    // Do not capture unconfirmed reading/hydration in another whole-data save.
+    // Reading writes use Store directly, so waiting here cannot deadlock them.
+    // Hydration already waits for earlier reading/reset requests. Waiting for
+    // a later reading here would create a cycle between the two queues.
+    // A growth write also waits before mutating; later activity waits for its
+    // completion, so the growth save must not wait for that later activity.
+    while (!hydrationMutation &&
+        !growthMutation &&
+        (_libraryReadQueue != null ||
+            _libraryResetDone != null ||
+            _waterQueue != null ||
+            _growthWriteDone != null)) {
+      final reset = _libraryResetDone;
+      if (reset != null) {
+        await reset.future;
+      } else {
+        await (_libraryReadQueue ?? _waterQueue ?? _growthWriteDone!.future);
+      }
+    }
     await _store.save(data);
+    if (_libraryDisposed) return;
     unawaited(_syncWidget());
     notifyListeners();
   }
@@ -154,6 +358,181 @@ class AppState extends ChangeNotifier {
   Future<void> completeOnboarding(UserProfileData profile) async {
     data = data.copyWith(profile: profile, onboarded: true);
     await _persist();
+  }
+
+  Future<void> _growthPreferenceQueue = Future<void>.value();
+  // Only an active write is shared with activity/reset, never the queued
+  // preference tail that may itself be waiting for activity/reset.
+  Completer<void>? _growthWriteDone;
+
+  /// Serialize identity/equipment changes so a failed save cannot roll back a
+  /// later selection. Only confirmed activity can unlock a selection.
+  Future<void> _growthPreferenceMutation(Future<void> Function() action) {
+    final generation = _libraryReadGeneration;
+    final operation = _growthPreferenceQueue.then((_) async {
+      if (_libraryDisposed || generation != _libraryReadGeneration) return;
+      while (_libraryReadQueue != null ||
+          _libraryResetDone != null ||
+          _waterQueue != null) {
+        await (_libraryResetDone?.future ?? _libraryReadQueue ?? _waterQueue!);
+        if (_libraryDisposed || generation != _libraryReadGeneration) return;
+      }
+      final writeDone = Completer<void>();
+      _growthWriteDone = writeDone;
+      try {
+        await action();
+      } finally {
+        if (identical(_growthWriteDone, writeDone)) _growthWriteDone = null;
+        writeDone.complete();
+      }
+    });
+    _growthPreferenceQueue = operation.then<void>((_) {}, onError: (_) {});
+    return operation;
+  }
+
+  Future<void> setDisplayName(String name) =>
+      _growthPreferenceMutation(() async {
+        final value = name.trim();
+        if (value.runes.length > 40) {
+          throw ArgumentError('نام حداکثر ۴۰ نویسه است');
+        }
+        final previous = growth.displayName;
+        if (value == previous) return;
+        data = data.copyWith(growth: growth.copyWith(displayName: value));
+        try {
+          await _persist(growthMutation: true);
+        } catch (_) {
+          data = data.copyWith(growth: growth.copyWith(displayName: previous));
+          notifyListeners();
+          rethrow;
+        }
+      });
+
+  Future<void> selectGrowthAvatar(String id) => _growthPreferenceMutation(
+    () async {
+      final previous = growth.activeAvatarId;
+      final selected = growth.selectAvatar(id);
+      if (selected.activeAvatarId == previous) return;
+      data = data.copyWith(growth: selected);
+      try {
+        await _persist(growthMutation: true);
+      } catch (_) {
+        data = data.copyWith(growth: growth.copyWith(activeAvatarId: previous));
+        notifyListeners();
+        rethrow;
+      }
+      unawaited(AppSounds.instance.play(UiSound.favorite));
+    },
+  );
+
+  Future<void> equipGrowthReward(String id) =>
+      _growthPreferenceMutation(() async {
+        final previous = growth;
+        final selected = previous.equipReward(id);
+        if (identical(previous, selected)) return;
+        data = data.copyWith(growth: selected);
+        try {
+          await _persist(growthMutation: true);
+        } catch (_) {
+          data = data.copyWith(
+            growth: growth.copyWith(
+              activeAvatarId: previous.activeAvatarId,
+              equippedRewardIds: previous.equippedRewardIds,
+            ),
+          );
+          notifyListeners();
+          rethrow;
+        }
+        unawaited(AppSounds.instance.play(UiSound.favorite));
+      });
+
+  Future<void> updateBodyProfile({
+    int? age,
+    Sex? sex,
+    double? heightCm,
+    double? weightKg,
+    double? targetWeightKg,
+    bool clearTargetWeight = false,
+    ActivityLevel? activity,
+  }) async {
+    if (age != null && (age < 13 || age > 120) ||
+        heightCm != null &&
+            (!heightCm.isFinite || heightCm < 100 || heightCm > 250) ||
+        weightKg != null &&
+            (!weightKg.isFinite || weightKg < 25 || weightKg > 400) ||
+        targetWeightKg != null &&
+            (!targetWeightKg.isFinite ||
+                targetWeightKg < 25 ||
+                targetWeightKg > 400)) {
+      throw ArgumentError('مشخصات واردشده معتبر نیست');
+    }
+    final previous = data.profile;
+    final previousWeights = data.weights;
+    final old = previous.body;
+    final body = BodyProfile(
+      age: age ?? old.age,
+      sex: sex ?? old.sex,
+      heightCm: heightCm ?? old.heightCm,
+      weightKg: weightKg ?? old.weightKg,
+      targetWeightKg: clearTargetWeight
+          ? null
+          : targetWeightKg ?? old.targetWeightKg,
+      activity: activity ?? old.activity,
+    );
+    final changedWeight = weightKg != null && weightKg != old.weightKg;
+    final day = todayKey();
+    final weights = changedWeight
+        ? ([
+            for (final entry in previousWeights)
+              if (entry.dateKey != day) entry,
+            WeightEntry(dateKey: day, kg: weightKg),
+          ]..sort((a, b) => a.dateKey.compareTo(b.dateKey)))
+        : previousWeights;
+    final profile = _profileForEditedBody(previous, body);
+    data = data.copyWith(profile: profile, weights: weights);
+    try {
+      await _persist();
+    } catch (_) {
+      data = data.copyWith(profile: previous, weights: previousWeights);
+      notifyListeners();
+      rethrow;
+    }
+    unawaited(_syncHydrationNotifications());
+  }
+
+  UserProfileData _profileForEditedBody(
+    UserProfileData previous,
+    BodyProfile body,
+  ) {
+    // Keep the automatic age/BMI checks from onboarding when editing the body,
+    // while retaining the user's other screening answers.
+    final screening = ScreeningAnswers(
+      flags: {
+        ...previous.screening.flags,
+        if (body.age < 18) HealthFlag.under18,
+        if (isUnderweight(body)) HealthFlag.underweight,
+      },
+    );
+    final mode = screening.allowsMode(previous.mode)
+        ? previous.mode
+        : AppMode.caloriesOnly;
+    var profile = previous.copyWith(
+      body: body,
+      screening: screening,
+      mode: mode,
+    );
+    if (mode != AppMode.custom) {
+      final plan = computePlan(
+        profile: body,
+        mode: mode,
+        targetWeightKg: screening.hasRisk ? null : body.targetWeightKg,
+      );
+      profile = profile.copyWith(
+        goalKcal: plan.targets.kcal,
+        macroTargets: plan.targets,
+      );
+    }
+    return profile;
   }
 
   Future<void> setMode(AppMode mode) async {
@@ -242,19 +621,9 @@ class AppState extends ChangeNotifier {
       targetWeightKg: body.targetWeightKg,
       activity: body.activity,
     );
-    var profile = data.profile.copyWith(body: updatedBody);
-    if (data.profile.mode != AppMode.custom) {
-      final plan = computePlan(
-        profile: updatedBody,
-        mode: data.profile.mode,
-        targetWeightKg: updatedBody.targetWeightKg,
-      );
-      profile = profile.copyWith(
-        goalKcal: plan.targets.kcal,
-        macroTargets: plan.targets,
-      );
-    }
-    data = data.copyWith(profile: profile);
+    data = data.copyWith(
+      profile: _profileForEditedBody(data.profile, updatedBody),
+    );
   }
 
   Future<void> addMeasurement(BodyMeasurement m) async {
@@ -478,17 +847,35 @@ class AppState extends ChangeNotifier {
 
   // ── Meals ────────────────────────────────────────────────────────────
   Future<void> logMeal(Meal meal) async {
+    if (data.meals.any((m) => m.uid == meal.uid)) return;
     final before = data.totalsFor(meal.dateKey);
     final meals = [...data.meals, meal];
-    var xp = data.xp + (xpRules['meal_logged']?.xp ?? 0);
+    _awardGrowthXp(
+      key: 'meal:${meal.uid}',
+      rule: 'meal_logged',
+      kind: 'meal',
+      dateKey: meal.dateKey,
+      occurredAtUtc: meal.loggedAtUtc,
+      dailyMealLimit: true,
+    );
     final after = before + meal.total;
     // Goal rewards are earned when the day crosses the threshold, once per
     // day. Repeated meal entries after the threshold must not farm XP.
     if (before.protein < targets.protein && after.protein >= targets.protein) {
-      xp += xpRules['protein_goal']!.xp;
+      _awardGrowthXp(
+        key: 'protein_goal:${meal.dateKey}',
+        rule: 'protein_goal',
+        kind: 'nutrition',
+        dateKey: meal.dateKey,
+      );
     }
     if (before.fiber < targets.fiber && after.fiber >= targets.fiber) {
-      xp += xpRules['fibre_goal']!.xp;
+      _awardGrowthXp(
+        key: 'fibre_goal:${meal.dateKey}',
+        rule: 'fibre_goal',
+        kind: 'nutrition',
+        dateKey: meal.dateKey,
+      );
     }
     // Variety reward: crossing 3 distinct food groups today, same threshold
     // as the daily 'diverse' mission, once per day by construction.
@@ -499,7 +886,12 @@ class AppState extends ChangeNotifier {
         .toSet();
     if (_groupCount(groupIds(data.meals)) < 3 &&
         _groupCount(groupIds(meals)) >= 3) {
-      xp += xpRules['variety']!.xp;
+      _awardGrowthXp(
+        key: 'variety:${meal.dateKey}',
+        rule: 'variety',
+        kind: 'nutrition',
+        dateKey: meal.dateKey,
+      );
     }
     // Comeback reward: first log after at least one fully missed day. The
     // first-log-of-the-day guard keeps it to once per return.
@@ -507,9 +899,14 @@ class AppState extends ChangeNotifier {
     if (gapDays != null &&
         gapDays >= 2 &&
         data.mealsFor(meal.dateKey).isEmpty) {
-      xp += xpRules['comeback']!.xp;
+      _awardGrowthXp(
+        key: 'comeback:${meal.dateKey}',
+        rule: 'comeback',
+        kind: 'habit',
+        dateKey: meal.dateKey,
+      );
     }
-    data = data.copyWith(meals: meals, xp: xp);
+    data = data.copyWith(meals: meals);
     await _persist();
     unawaited(AppSounds.instance.play(UiSound.success));
   }
@@ -640,13 +1037,34 @@ class AppState extends ChangeNotifier {
   }
 
   // ── Water & wellbeing ────────────────────────────────────────────────
-  Future<void> _waterQueue = Future<void>.value();
+  Future<void>? _waterQueue;
 
   /// Keep an undo/retry from racing another hydration write. Other state
   /// changes remain intact if a failed write needs its own delta rolled back.
   Future<T> _waterMutation<T>(Future<T> Function() action) {
-    final result = _waterQueue.then((_) => action());
-    _waterQueue = result.then<void>((_) {}, onError: (_) {});
+    // Capture only earlier requests so reading and hydration cannot include
+    // each other's unconfirmed changes or wait on a later request in a cycle.
+    final previous = _waterQueue;
+    final earlierReading = _libraryReadQueue;
+    final earlierReset = _libraryResetDone?.future;
+    final earlierGrowth = _growthWriteDone?.future;
+    Future<T> run() async {
+      if (earlierGrowth != null) await earlierGrowth;
+      if (earlierReading != null) await earlierReading;
+      if (earlierReset != null) await earlierReset;
+      return action();
+    }
+
+    final result = previous == null
+        ? Future<T>.sync(run)
+        : previous.then((_) => run());
+    final tail = result.then<void>((_) {}, onError: (_) {});
+    _waterQueue = tail;
+    unawaited(
+      tail.then((_) {
+        if (identical(_waterQueue, tail)) _waterQueue = null;
+      }),
+    );
     return result;
   }
 
@@ -664,19 +1082,24 @@ class AppState extends ChangeNotifier {
       final entry = WaterEntry(dateKey: wk, ml: ml);
       final reachedGoal = before + ml >= targets.waterMl;
       final alreadyClaimed = data.waterGoalClaimedDays.contains(wk);
+      final previousGrowth = growth;
       final award = reachedGoal && before < targets.waterMl && !alreadyClaimed
-          ? xpRules['water_goal']!.xp
+          ? _awardGrowthXp(
+              key: 'water_goal:$wk',
+              rule: 'water_goal',
+              kind: 'water',
+              dateKey: wk,
+            )
           : 0;
       data = data.copyWith(
         water: [...data.water, entry],
-        xp: data.xp + award,
         waterGoalClaimedDays: {
           ...data.waterGoalClaimedDays,
           if (reachedGoal) wk,
         },
       );
       try {
-        await _persist();
+        await _persist(hydrationMutation: true);
       } catch (_) {
         data = data.copyWith(
           water: [
@@ -689,6 +1112,7 @@ class AppState extends ChangeNotifier {
               if (day != wk || alreadyClaimed) day,
           },
         );
+        if (award > 0) _rollbackGrowthClaim(previousGrowth, 'water_goal:$wk');
         notifyListeners();
         rethrow;
       }
@@ -714,7 +1138,7 @@ class AppState extends ChangeNotifier {
       },
     );
     try {
-      await _persist();
+      await _persist(hydrationMutation: true);
     } catch (_) {
       final restored = [...data.water]
         ..insert(min(index, data.water.length), entry);
@@ -739,20 +1163,135 @@ class AppState extends ChangeNotifier {
         if (e.dateKey != w.dateKey) e,
       w,
     ];
-    final xp =
-        data.xp + (alreadyLogged ? 0 : (xpRules['wellbeing_logged']?.xp ?? 0));
-    data = data.copyWith(wellbeing: list, xp: xp);
+    if (!alreadyLogged) {
+      _awardGrowthXp(
+        key: 'wellbeing:${w.dateKey}',
+        rule: 'wellbeing_logged',
+        kind: 'wellbeing',
+        dateKey: w.dateKey,
+      );
+    }
+    data = data.copyWith(wellbeing: list);
     await _persist();
   }
 
   Future<void> markLessonRead(int index1Based) async {
     if (data.lessonsRead >= index1Based) return;
-    data = data.copyWith(
-      lessonsRead: index1Based,
-      xp: data.xp + (xpRules['lesson_done']?.xp ?? 0),
+    _awardGrowthXp(
+      key: 'lesson:$index1Based',
+      rule: 'lesson_done',
+      kind: 'learning',
+      dateKey: todayKey(),
     );
+    data = data.copyWith(lessonsRead: index1Based);
     await _persist();
     unawaited(AppSounds.instance.play(UiSound.success));
+  }
+
+  int get libraryReadCount => data.libraryReadDates.length;
+  int get totalLearningRead => data.lessonsRead + libraryReadCount;
+  bool get hasLibraryReadingToday =>
+      data.libraryReadDates.values.contains(todayKey());
+  bool hasReadLibraryArticle(String id) =>
+      data.libraryReadDates.containsKey(id);
+  bool hasReadLibraryArticleToday(String id) =>
+      data.libraryReadDates[id] == todayKey();
+
+  Future<void> flushLibraryReading() =>
+      _libraryReadQueue ?? Future<void>.value();
+
+  /// Track each article independently. Re-reading on another day can complete
+  /// that day's mission, but only the first reading earns experience points.
+  Future<bool> markLibraryArticleRead(String id) {
+    if (_libraryDisposed || _libraryResetDone != null) {
+      return Future<bool>.value(false);
+    }
+    final generation = _libraryReadGeneration;
+    final earlierHydration = _waterQueue;
+    final earlierGrowth = _growthWriteDone?.future;
+    final previous = _libraryReadQueue;
+    final operation = previous == null
+        ? Future<bool>.sync(
+            () => _recordLibraryReading(
+              id,
+              generation,
+              earlierHydration,
+              earlierGrowth,
+            ),
+          )
+        : previous.then(
+            (_) => _recordLibraryReading(
+              id,
+              generation,
+              earlierHydration,
+              earlierGrowth,
+            ),
+          );
+    final tail = operation.then<void>((_) {}, onError: (_) {});
+    _libraryReadQueue = tail;
+    unawaited(
+      tail.then((_) {
+        if (identical(_libraryReadQueue, tail)) _libraryReadQueue = null;
+      }),
+    );
+    return operation;
+  }
+
+  Future<bool> _recordLibraryReading(
+    String id,
+    int generation,
+    Future<void>? earlierHydration,
+    Future<void>? earlierGrowth,
+  ) async {
+    if (_libraryDisposed || generation != _libraryReadGeneration) return false;
+    if (earlierGrowth != null) await earlierGrowth;
+    if (earlierHydration != null) await earlierHydration;
+    if (_libraryDisposed || generation != _libraryReadGeneration) return false;
+    final catalog = _libraryCatalog ??= await LibraryCatalog.load();
+    if (_libraryDisposed ||
+        generation != _libraryReadGeneration ||
+        catalog.byId(id) == null) {
+      return false;
+    }
+    final day = todayKey();
+    final previousDay = data.libraryReadDates[id];
+    if (previousDay == day) return false;
+    final previousGrowth = growth;
+    final awardedXp = previousDay == null
+        ? _awardGrowthXp(
+            key: 'article:$id',
+            rule: 'article_read',
+            kind: 'learning',
+            dateKey: day,
+          )
+        : 0;
+    data = data.copyWith(
+      libraryReadDates: Map.unmodifiable({...data.libraryReadDates, id: day}),
+    );
+    try {
+      await _store.save(data);
+    } catch (_) {
+      final dates = {...data.libraryReadDates};
+      if (previousDay == null) {
+        dates.remove(id);
+      } else {
+        dates[id] = previousDay;
+      }
+      data = data.copyWith(
+        libraryReadDates: Map.unmodifiable(dates),
+        xp: data.xp - awardedXp,
+      );
+      if (awardedXp > 0) _rollbackGrowthClaim(previousGrowth, 'article:$id');
+      if (!_libraryDisposed) notifyListeners();
+      rethrow;
+    }
+    if (generation != _libraryReadGeneration) return false;
+    if (!_libraryDisposed) {
+      unawaited(_syncWidget());
+      notifyListeners();
+      unawaited(AppSounds.instance.play(UiSound.success));
+    }
+    return true;
   }
 
   WellbeingEntry? wellbeingFor(String key) {
@@ -886,11 +1425,24 @@ class AppState extends ChangeNotifier {
         actualHours: actual,
         completed: completed,
         hadSymptoms: checkIn?.concerning ?? false,
+        startedAtUtc: s.startedAtUtc,
+        stoppedAtUtc: stoppedAt,
+        pausedSeconds: s.pausedTotal.inSeconds,
+        scheduleId: s.scheduleId,
+        endedEarly: endedEarly,
+        endReasonFa: endReasonFa,
       ),
     ];
-    var xp = data.xp;
-    if (completed) xp += xpRules['fast_completed']!.xp;
-    data = data.copyWith(history: hist, clearSession: true, xp: xp);
+    if (completed) {
+      _awardGrowthXp(
+        key: 'fast:${s.id}',
+        rule: 'fast_completed',
+        kind: 'fast',
+        dateKey: JalaliDate.fromDateTime(stoppedAt.toLocal()).key,
+        occurredAtUtc: stoppedAt,
+      );
+    }
+    data = data.copyWith(history: hist, clearSession: true);
     _stopTicker();
     await Notifier.instance.cancelFastGoal();
     await Notifier.instance.cancelWindowClose();
@@ -923,6 +1475,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _libraryDisposed = true;
     _stopTicker();
     subscription.dispose();
     super.dispose();
@@ -947,6 +1500,7 @@ class AppState extends ChangeNotifier {
       fastCompletedOnPlan: fastDone,
       wellbeingLogged: wellbeing,
       diverseFoods: diverse,
+      libraryArticleReadToday: hasLibraryReadingToday,
     );
   }
 
@@ -1076,6 +1630,29 @@ class AppState extends ChangeNotifier {
 
   // ── Local data erase ────────────────────────────────────────────────
   Future<void> eraseEverything() async {
+    final pendingReset = _libraryResetDone;
+    if (pendingReset != null) {
+      await pendingReset.future;
+      return;
+    }
+    final reset = Completer<void>();
+    final earlierHydration = _waterQueue;
+    final earlierGrowth = _growthWriteDone?.future;
+    _libraryResetDone = reset;
+    _libraryReadGeneration++;
+    try {
+      // Invalidate queued requests and finish any in-flight write before erase.
+      await flushLibraryReading();
+      if (earlierHydration != null) await earlierHydration;
+      if (earlierGrowth != null) await earlierGrowth;
+      await _eraseLocalData();
+    } finally {
+      _libraryResetDone = null;
+      reset.complete();
+    }
+  }
+
+  Future<void> _eraseLocalData() async {
     final shouldRestartTicker =
         data.sessions != null && data.sessions!.status != SessionStatus.stopped;
     _stopTicker();
@@ -1204,6 +1781,13 @@ class AppState extends ChangeNotifier {
   /// Activate an unlocked cosmetic reward; unknown or locked ids are ignored
   /// so a stale UI can never persist an invalid selection.
   Future<void> setTimerTheme(String id) async {
+    // Unlocks depend on confirmed XP and learning progress.
+    while (_libraryReadQueue != null ||
+        _libraryResetDone != null ||
+        _waterQueue != null) {
+      await (_libraryResetDone?.future ?? _libraryReadQueue ?? _waterQueue!);
+    }
+    if (_libraryDisposed) return;
     if (data.activeTimerThemeId == id) return;
     final r = rewardById(id);
     if (r == null ||
@@ -1211,7 +1795,7 @@ class AppState extends ChangeNotifier {
         !r.unlocked(
           totalXp: data.xp,
           fastsCompleted: completedFastCount,
-          lessonsRead: data.lessonsRead,
+          lessonsRead: totalLearningRead,
         )) {
       return;
     }
@@ -1221,6 +1805,12 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> setGardenTheme(String id) async {
+    while (_libraryReadQueue != null ||
+        _libraryResetDone != null ||
+        _waterQueue != null) {
+      await (_libraryResetDone?.future ?? _libraryReadQueue ?? _waterQueue!);
+    }
+    if (_libraryDisposed) return;
     if (data.activeGardenThemeId == id) return;
     final r = rewardById(id);
     if (r == null ||
@@ -1228,7 +1818,7 @@ class AppState extends ChangeNotifier {
         !r.unlocked(
           totalXp: data.xp,
           fastsCompleted: completedFastCount,
-          lessonsRead: data.lessonsRead,
+          lessonsRead: totalLearningRead,
         )) {
       return;
     }

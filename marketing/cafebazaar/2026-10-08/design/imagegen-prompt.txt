@@ -1,0 +1,9 @@
+Use case: ads-marketing
+Asset type: shared background illustration for five portrait app-store screenshot graphics for a Persian fasting and wellness app.
+Primary request: Create a restrained, elegant, warm-ivory botanical Persian-garden backdrop in portrait orientation, 1080x2400-like tall composition. The background will sit BEHIND real app screenshots and typeset Persian headings later; do not include any text or interface.
+Scene/backdrop: soft warm cream parchment with an almost invisible luminous pale mint wash, fine delicate jasmine leaves and small white jasmine flowers in the extreme top-left and bottom-right corners, a very faint gold arabesque edging. Muted teal Persian tile fragments may appear only at the far bottom edges.
+Style/medium: sophisticated painterly botanical product art, refined tactile watercolor-like detail, not cartoonish or busy.
+Composition/framing: huge clean blank negative space covering the central 85% of width and the upper 75% of height. All leaves, flowers and tile detail hug the outside edges; no dominant objects, no bowls, no people. Corners must feel airy and subtle. Portrait full bleed.
+Lighting/mood: gentle daylight, quiet and calming.
+Color palette: ivory #FBF7ED, pale mint #E5EFE7, emerald #0D554B, subtle warm gold #D7B85B.
+Constraints: no text, no letters, no numbers, no app UI, no phone device, no mock screenshot, no logos, no watermark. Preserve very large clear blank center and headline space.

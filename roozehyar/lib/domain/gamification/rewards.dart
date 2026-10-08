@@ -27,8 +27,10 @@ class RewardDef {
   final int requiredXp;
   final int requiredFasts;
   final int requiredLessons;
+
   /// ARGB accent for timer ring themes (null → app default).
   final int? colorValue;
+
   /// Overlay asset key for garden themes (null → plain garden card).
   final String? asset;
 
@@ -122,7 +124,7 @@ const List<RewardDef> gardenThemes = [
     id: 'garden-night',
     titleFa: 'باغ شبانه',
     kind: RewardKind.gardenTheme,
-    hintFa: 'با ۷۵۰ امتیاز تجربه و ۵ درس یادگیری باز می‌شود',
+    hintFa: 'با ۷۵۰ امتیاز تجربه و مطالعه ۵ مطلب یا درس باز می‌شود',
     requiredXp: 750,
     requiredLessons: 5,
     asset: 'garden_theme_night',

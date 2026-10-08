@@ -10,6 +10,7 @@ import '../../domain/gamification/rewards.dart';
 import '../motion.dart';
 import '../widgets/common.dart';
 import '../widgets/garden_stage_artwork.dart';
+import 'library_screen.dart';
 
 class MissionsScreen extends StatelessWidget {
   const MissionsScreen({super.key});
@@ -26,13 +27,13 @@ class MissionsScreen extends StatelessWidget {
       logsStreak7: s.logsStreak7,
       fastsCompleted: fasts,
       varietyGroups: s.varietyGroups,
-      lessonsRead: s.data.lessonsRead,
+      lessonsRead: s.totalLearningRead,
     );
     final stage = s.gardenStage;
     final rewards = rewardsFor(
       totalXp: totalXp,
       fastsCompleted: fasts,
-      lessonsRead: s.data.lessonsRead,
+      lessonsRead: s.totalLearningRead,
     );
     final gardenAsset = rewardById(s.data.activeGardenThemeId)?.asset;
     return Scaffold(
@@ -60,6 +61,18 @@ class MissionsScreen extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: _DailyMissionCard(mission: m),
               ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const ValueKey('missions-open-library'),
+              onPressed: () => pushScoped(context, const LibraryScreen()),
+              icon: const Icon(Icons.local_library_outlined, size: 21),
+              label: Text(
+                s.hasLibraryReadingToday
+                    ? 'مطالعه بیشتر در کتابخانه'
+                    : 'برای ماموریت امروز یک مطلب بخوان',
+                textAlign: TextAlign.center,
+              ),
+            ),
             const WalkingHabitHint(),
             const SizedBox(height: 12),
             const DecorDivider(label: 'ماموریت هفتگی'),

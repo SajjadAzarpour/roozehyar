@@ -3,11 +3,12 @@
 /// JSON file in the app documents directory (device-local only).
 library;
 
-import '../../core/jalali/jalali.dart';
-import '../../domain/food/food.dart';
-import '../../domain/fasting/fasting.dart';
-import '../../domain/nutrition/nutrition_engine.dart';
-import '../../domain/safety/safety.dart';
+import '../core/jalali/jalali.dart';
+import '../domain/food/food.dart';
+import '../domain/fasting/fasting.dart';
+import '../domain/nutrition/nutrition_engine.dart';
+import '../domain/safety/safety.dart';
+import 'growth_data.dart';
 
 class MealItem {
   MealItem({
@@ -570,7 +571,9 @@ class AppData {
     required this.userFoods,
     required this.recipes,
     required this.xp,
+    this.growth = GrowthData.empty,
     required this.lessonsRead,
+    this.libraryReadDates = const {},
     required this.barcodeProducts,
     required this.shoppingChecked,
     required this.darkMode,
@@ -601,7 +604,11 @@ class AppData {
   final List<UserFood> userFoods;
   final List<UserRecipe> recipes;
   final int xp;
+  final GrowthData growth;
   final int lessonsRead;
+
+  /// The last Jalali reading day for each library article; bounded to400 IDs.
+  final Map<String, String> libraryReadDates;
   final Map<String, UserFood> barcodeProducts; // barcode -> user-added product
   /// Checked shopping items keyed by week and item name.
   final Map<String, bool> shoppingChecked;
@@ -667,7 +674,9 @@ class AppData {
     List<UserFood>? userFoods,
     List<UserRecipe>? recipes,
     int? xp,
+    GrowthData? growth,
     int? lessonsRead,
+    Map<String, String>? libraryReadDates,
     Map<String, UserFood>? barcodeProducts,
     Map<String, bool>? shoppingChecked,
     bool? darkMode,
@@ -698,7 +707,9 @@ class AppData {
     userFoods: userFoods ?? this.userFoods,
     recipes: recipes ?? this.recipes,
     xp: xp ?? this.xp,
+    growth: growth ?? this.growth,
     lessonsRead: lessonsRead ?? this.lessonsRead,
+    libraryReadDates: libraryReadDates ?? this.libraryReadDates,
     barcodeProducts: barcodeProducts ?? this.barcodeProducts,
     shoppingChecked: shoppingChecked ?? this.shoppingChecked,
     darkMode: darkMode ?? this.darkMode,
@@ -749,7 +760,9 @@ class AppData {
     'userFoods': userFoods.map((e) => e.toJson()).toList(),
     'recipes': recipes.map((e) => e.toJson()).toList(),
     'xp': xp,
+    'growth': growth.toJson(),
     'lessonsRead': lessonsRead,
+    'libraryReadDates': libraryReadDates,
     'barcodeProducts': barcodeProducts.map((k, v) => MapEntry(k, v.toJson())),
     'shoppingChecked': shoppingChecked,
     'darkMode': darkMode,
@@ -801,7 +814,15 @@ class AppData {
         .map((e) => UserRecipe.fromJson(e as Map<String, dynamic>))
         .toList(),
     xp: j['xp'] as int? ?? 0,
+    growth:
+        (j['growth'] is Map
+                ? GrowthData.fromJson(
+                    Map<String, dynamic>.from(j['growth'] as Map),
+                  )
+                : GrowthData.empty)
+            .reconcileXp(j['xp'] as int? ?? 0),
     lessonsRead: j['lessonsRead'] as int? ?? 0,
+    libraryReadDates: _libraryReadDatesFromJson(j['libraryReadDates']),
     barcodeProducts: (j['barcodeProducts'] as Map? ?? {}).map(
       (k, v) =>
           MapEntry(k as String, UserFood.fromJson(v as Map<String, dynamic>)),
@@ -843,6 +864,35 @@ class AppData {
     final configuredVolume =
         volume is num && volume.isFinite && volume.toDouble() != 0.12;
     return !configuredTrack && !configuredVolume;
+  }
+
+  static Map<String, String> _libraryReadDatesFromJson(Object? value) {
+    if (value is! Map) return const {};
+    final dates = <String, String>{};
+    final idPattern = RegExp(r'^article_([0-9]{3})$');
+    final datePattern = RegExp(r'^([0-9]{4})-([0-9]{2})-([0-9]{2})$');
+    for (final entry in value.entries) {
+      if (entry.key is! String || entry.value is! String) continue;
+      final id = idPattern.firstMatch(entry.key as String);
+      final date = datePattern.firstMatch(entry.value as String);
+      if (id == null || date == null) continue;
+      final number = int.parse(id[1]!);
+      final year = int.parse(date[1]!);
+      final month = int.parse(date[2]!);
+      final day = int.parse(date[3]!);
+      if (number < 1 ||
+          number > 400 ||
+          year < 1 ||
+          year > 3177 ||
+          month < 1 ||
+          month > 12 ||
+          day < 1 ||
+          day > JalaliDate.daysInMonth(year, month)) {
+        continue;
+      }
+      dates[entry.key as String] = entry.value as String;
+    }
+    return Map.unmodifiable(dates);
   }
 }
 

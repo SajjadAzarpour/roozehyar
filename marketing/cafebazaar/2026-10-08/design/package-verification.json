@@ -1,0 +1,35 @@
+{
+  "createdAt": "2026-10-08T17:11:56.008Z",
+  "zipPath": "F:\\Keto_Fasting\\marketing\\cafebazaar\\2026-10-08\\Fastino-CafeBazaar-FA-5shots.zip",
+  "zipBytes": 2919772,
+  "zipSha256": "21186e0ca90ec3b2b9110d2c87ba9257a4f3b442e628e9a46616505a6fa807bf",
+  "crcIntegrityPassed": true,
+  "exactlyFiveJpgs": true,
+  "entries": [
+    {
+      "name": "01-home.jpg",
+      "bytes": 630603,
+      "sha256": "12957eb4827f40b6a139224f23b46f519b2c91a0fa71b4ed887c3b27bec4c7b5"
+    },
+    {
+      "name": "02-fasting.jpg",
+      "bytes": 598809,
+      "sha256": "eb3de35af7fe6a9d6f3a5c5bd776ea59c08ec489a397a5a05523ea80a15c60d4"
+    },
+    {
+      "name": "03-food.jpg",
+      "bytes": 469433,
+      "sha256": "356068d516901cc74528507576ea4b3ae9f9701d85676b72ef745bcd7d382aab"
+    },
+    {
+      "name": "04-library.jpg",
+      "bytes": 632819,
+      "sha256": "71c2c0e9ce1cee482709dc97b87a6e4d8eeb762b23453b09f6333c6676960bb6"
+    },
+    {
+      "name": "05-garden.jpg",
+      "bytes": 686663,
+      "sha256": "b7caa8b225259e1de3aa6d66b67a18f1bfcd2a90f736f68d65c1d4ad826f5328"
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+[
+  {
+    "id": "library_a_source_va",
+    "titleFa": "NIH: ویتامین آ و کاروتنوئیدها",
+    "url": "https://ods.od.nih.gov/pdf/factsheets/VitaminA-Consumer.pdf"
+  },
+  {
+    "id": "library_a_source_ve",
+    "titleFa": "NIH: ویتامین ای",
+    "url": "https://ods.od.nih.gov/pdf/factsheets/vitamine-Consumer.pdf"
+  },
+  {
+    "id": "library_a_source_vk",
+    "titleFa": "NIH: ویتامین کا",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminK-Consumer/"
+  },
+  {
+    "id": "library_a_source_b1",
+    "titleFa": "NIH: تیامین",
+    "url": "https://ods.od.nih.gov/factsheets/Thiamin-Consumer/"
+  },
+  {
+    "id": "library_a_source_b2",
+    "titleFa": "NIH: ریبوفلاوین",
+    "url": "https://ods.od.nih.gov/factsheets/Riboflavin-Consumer/"
+  },
+  {
+    "id": "library_a_source_b3",
+    "titleFa": "NIH: نیاسین",
+    "url": "https://ods.od.nih.gov/factsheets/Niacin-Consumer/"
+  },
+  {
+    "id": "library_a_source_b6",
+    "titleFa": "NIH: ویتامین ب۶",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminB6-Consumer/"
+  },
+  {
+    "id": "library_a_source_biotin",
+    "titleFa": "NIH: بیوتین",
+    "url": "https://ods.od.nih.gov/factsheets/Biotin-Consumer/"
+  },
+  {
+    "id": "library_a_source_choline",
+    "titleFa": "NIH: کولین",
+    "url": "https://ods.od.nih.gov/factsheets/Choline-Consumer/"
+  },
+  {
+    "id": "library_a_source_selenium",
+    "titleFa": "NIH: سلنیوم",
+    "url": "https://ods.od.nih.gov/factsheets/Selenium-Consumer/"
+  },
+  {
+    "id": "library_a_source_copper",
+    "titleFa": "NIH: مس",
+    "url": "https://ods.od.nih.gov/factsheets/Copper-Consumer/"
+  },
+  {
+    "id": "library_a_source_manganese",
+    "titleFa": "NIH: منگنز",
+    "url": "https://ods.od.nih.gov/factsheets/Manganese-Consumer/"
+  },
+  {
+    "id": "library_a_source_phosphorus",
+    "titleFa": "NIH: فسفر",
+    "url": "https://ods.od.nih.gov/factsheets/Phosphorus-Consumer/"
+  },
+  {
+    "id": "library_a_source_balanced",
+    "titleFa": "NHS: رژیم متعادل",
+    "url": "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/eating-a-balanced-diet/"
+  },
+  {
+    "id": "library_a_source_eatwell",
+    "titleFa": "NHS: راهنمای بشقاب غذایی",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/the-eatwell-guide/"
+  },
+  {
+    "id": "library_a_source_eight",
+    "titleFa": "NHS: نکته‌های تغذیه سالم",
+    "url": "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/eight-tips-for-healthy-eating/"
+  },
+  {
+    "id": "library_a_source_labels",
+    "titleFa": "NHS: خواندن برچسب غذا",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/"
+  },
+  {
+    "id": "library_a_source_lesssat",
+    "titleFa": "NHS: کاهش چربی اشباع",
+    "url": "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/eat-less-saturated-fat/"
+  },
+  {
+    "id": "library_a_source_sweeteners",
+    "titleFa": "NHS: شیرین‌کننده‌ها",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/are-sweeteners-safe/"
+  },
+  {
+    "id": "library_a_source_older",
+    "titleFa": "NIDDK: تغذیه سالم سالمندان",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life/health-tips-for-older-adults"
+  },
+  {
+    "id": "library_a_source_parents",
+    "titleFa": "NIDDK: راهنمای تغذیه کودکان",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life/helping-your-child-tips-for-parents"
+  },
+  {
+    "id": "library_a_source_lesssugar",
+    "titleFa": "NHS: کاهش شکر غذایی",
+    "url": "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/how-to-cut-down-on-sugar-in-your-diet/"
+  },
+  {
+    "id": "library_a_source_weightfactors",
+    "titleFa": "NIDDK: عوامل مؤثر بر وزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/factors-affecting-weight-health"
+  },
+  {
+    "id": "library_a_source_program",
+    "titleFa": "NIDDK: انتخاب برنامه کاهش وزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/choosing-a-safe-successful-weight-loss-program"
+  },
+  {
+    "id": "library_a_source_weighttreatment",
+    "titleFa": "NIDDK: درمان چاقی",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/treatment"
+  },
+  {
+    "id": "library_a_source_portions",
+    "titleFa": "NIDDK: اندازه سهم غذا",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/just-enough-food-portions"
+  },
+  {
+    "id": "library_a_source_maintain",
+    "titleFa": "NIDDK: حفظ کاهش وزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/eating-physical-activity"
+  },
+  {
+    "id": "library_a_source_adults",
+    "titleFa": "NIDDK: عادت‌های سالم بزرگسالان",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/healthy-eating-physical-activity-for-life/health-tips-for-adults"
+  },
+  {
+    "id": "library_a_source_myths",
+    "titleFa": "NIDDK: باورهای تغذیه و وزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/myths-nutrition-physical-activity"
+  },
+  {
+    "id": "library_a_source_gain",
+    "titleFa": "NHS: افزایش وزن سالم",
+    "url": "https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/healthy-ways-to-gain-weight/"
+  },
+  {
+    "id": "library_a_source_weightdef",
+    "titleFa": "NIDDK: تعریف اضافه وزن",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/definition-facts"
+  },
+  {
+    "id": "library_a_source_weightrisk",
+    "titleFa": "NIDDK: خطرهای مرتبط با چاقی",
+    "url": "https://www.niddk.nih.gov/health-information/weight-management/adult-overweight-obesity/health-risks"
+  },
+  {
+    "id": "library_a_source_ketotype1",
+    "titleFa": "NHS Sussex: کم‌کربوهیدرات و دیابت نوع یک",
+    "url": "https://www.uhsussex.nhs.uk/resources/low-and-very-low-carbohydrate-diets-in-type-1-diabetes/"
+  },
+  {
+    "id": "library_a_source_ketomedicine",
+    "titleFa": "NHS SPS: دارو در کتوی درمانی",
+    "url": "https://sps.nhs.uk/articles/assessing-suitability-of-medicines-in-a-ketogenic-diet/"
+  },
+  {
+    "id": "library_a_source_ketoldl",
+    "titleFa": "پژوهش: کتو و کلسترول زنان جوان",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33801247/"
+  },
+  {
+    "id": "library_a_source_ketolab",
+    "titleFa": "NIH: مقایسه رژیم کم‌چرب و کتو",
+    "url": "https://www.nih.gov/news-events/news-releases/nih-study-compares-low-fat-plant-based-diet-low-carb-animal-based-diet"
+  },
+  {
+    "id": "library_a_source_ketoadherence",
+    "titleFa": "پژوهش: پایبندی به کتو و مدیترانه‌ای",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8002540/"
+  },
+  {
+    "id": "library_a_source_ketocuh",
+    "titleFa": "NHS کمبریج: کتوی درمانی کودکان",
+    "url": "https://www.cuh.nhs.uk/patient-information/modified-ketogenic-diet-mkd-information-for-children-and-their-carers/"
+  },
+  {
+    "id": "library_a_source_ketoepilepsy",
+    "titleFa": "NHS چلسی: کتو برای صرع کودکان",
+    "url": "https://www.chelwest.nhs.uk/services/childrens-services/childrens-medicine/ketogenic-diet-for-epilepsy-children"
+  },
+  {
+    "id": "library_a_source_dkanhs",
+    "titleFa": "NHS: کتواسیدوز دیابتی",
+    "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"
+  },
+  {
+    "id": "library_a_source_ketoimmune",
+    "titleFa": "NIH: تغییرهای ایمنی پس از رژیم",
+    "url": "https://www.nih.gov/news-events/news-releases/switching-vegan-or-ketogenic-diet-rapidly-impacts-immune-system"
+  },
+  {
+    "id": "library_a_source_ketomedtrial",
+    "titleFa": "پژوهش: مقایسه کتو و رژیم مدیترانه‌ای",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35641199/"
+  },
+  {
+    "id": "library_a_source_fastdiab",
+    "titleFa": "روزه‌داری ایمن با دیابت؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/fasting-safely-with-diabetes"
+  },
+  {
+    "id": "library_a_source_fasttest",
+    "titleFa": "ناشتایی برای آزمایش خون؛ NHS",
+    "url": "https://leaflets.ekhuft.nhs.uk/fasting-for-your-blood-test/html/"
+  },
+  {
+    "id": "library_a_source_fastpreg",
+    "titleFa": "روزه‌داری در بارداری؛ NHS",
+    "url": "https://yourhealth.leicestershospitals.nhs.uk/library/women-s-children-s/obstetrics/135-ramadan-fasting-in-pregnancy/file"
+  },
+  {
+    "id": "library_a_source_fastrenal",
+    "titleFa": "NHS گلاسگو: روزه‌داری با بیماری کلیه",
+    "url": "https://rightdecisions.scot.nhs.uk/glasgow-kidney-unit/renal-dietary-advice/multicultural/"
+  },
+  {
+    "id": "library_a_source_fastmed",
+    "titleFa": "داروها هنگام روزه‌داری؛ NHS",
+    "url": "https://www.guysandstthomas.nhs.uk/health-information/taking-medicines-during-ramadan"
+  },
+  {
+    "id": "library_a_source_fastyear",
+    "titleFa": "کارآزمایی یک‌ساله محدودیت زمان غذا",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/35443107/"
+  },
+  {
+    "id": "library_a_source_fasttreat",
+    "titleFa": "کارآزمایی TREAT و زمان غذاخوردن",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/32986097/"
+  },
+  {
+    "id": "library_a_source_fastearly",
+    "titleFa": "کارآزمایی روزه‌داری زودهنگام و تحمل گلوکز",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/37024596/"
+  },
+  {
+    "id": "library_a_source_fasttimet",
+    "titleFa": "کارآزمایی TIMET در سندرم متابولیک",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/39348690/"
+  },
+  {
+    "id": "library_a_source_fastnihdiab",
+    "titleFa": "روزه‌داری و کاهش وزن در دیابت؛ NIH",
+    "url": "https://www.nih.gov/news-events/nih-research-matters/intermittent-fasting-weight-loss-people-type-2-diabetes"
+  },
+  {
+    "id": "library_a_source_watercdc",
+    "titleFa": "آب و نوشیدنی‌های سالم‌تر؛ CDC",
+    "url": "https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/"
+  },
+  {
+    "id": "library_a_source_waterdiet",
+    "titleFa": "آب در تغذیه؛ مدلاین‌پلاس",
+    "url": "https://medlineplus.gov/ency/article/002471.htm"
+  },
+  {
+    "id": "library_a_source_dehydration",
+    "titleFa": "کم‌آبی بدن؛ NHS",
+    "url": "https://www.nhs.uk/conditions/dehydration/"
+  },
+  {
+    "id": "library_a_source_fluidlimit",
+    "titleFa": "محدودیت دریافت مایعات؛ NHS",
+    "url": "https://www.cuh.nhs.uk/patient-information/restricting-your-fluid-intake/"
+  },
+  {
+    "id": "library_a_source_diarrheafluid",
+    "titleFa": "درمان اسهال و جایگزینی مایعات؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/diarrhea/treatment"
+  },
+  {
+    "id": "library_a_source_heatolder",
+    "titleFa": "گرما و سالمندان؛ CDC",
+    "url": "https://www.cdc.gov/heat-health/risk-factors/heat-and-older-adults-aged-65.html"
+  },
+  {
+    "id": "library_a_source_heatathlete",
+    "titleFa": "گرما و ورزشکاران؛ CDC",
+    "url": "https://www.cdc.gov/heat-health/risk-factors/heat-and-athletes.html"
+  },
+  {
+    "id": "library_a_source_stonefluid",
+    "titleFa": "تغذیه برای پیشگیری از سنگ کلیه؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/urologic-diseases/kidney-stones/eating-diet-nutrition"
+  },
+  {
+    "id": "library_a_source_electrolyte",
+    "titleFa": "تعادل مایعات و الکترولیت‌ها؛ مدلاین‌پلاس",
+    "url": "https://www.medlineplus.gov/fluidandelectrolytebalance.html"
+  },
+  {
+    "id": "library_a_source_watersafe",
+    "titleFa": "پیشگیری از بیماری مرتبط با آب؛ CDC",
+    "url": "https://www.cdc.gov/drinking-water/prevention/index.html"
+  },
+  {
+    "id": "library_a_source_foodthermo",
+    "titleFa": "دماسنج غذا؛ USDA",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/food-thermometers"
+  },
+  {
+    "id": "library_a_source_sprouts",
+    "titleFa": "جوانه‌ها و آلودگی لیستریا؛ CDC",
+    "url": "https://www.cdc.gov/listeria/causes/fruits-vegetables.html"
+  },
+  {
+    "id": "library_a_source_flour",
+    "titleFa": "کار با آرد خام؛ FDA",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/handling-flour-safely-what-you-need-know"
+  },
+  {
+    "id": "library_a_source_rawmilk",
+    "titleFa": "پرسش‌های شیر خام؛ FDA",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/raw-milk-questions-answers"
+  },
+  {
+    "id": "library_a_source_cutboard",
+    "titleFa": "ایمنی تخته برش؛ USDA",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/cutting-boards"
+  },
+  {
+    "id": "library_a_source_marinade",
+    "titleFa": "مزه‌دار کردن ایمن مرغ؛ USDA",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/poultry/poultry-basting-brining-and-marinating"
+  },
+  {
+    "id": "library_a_source_freeze",
+    "titleFa": "انجماد و ایمنی غذا؛ USDA",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/freezing-and-food-safety"
+  },
+  {
+    "id": "library_a_source_norovirus",
+    "titleFa": "پیشگیری از نوروویروس؛ CDC",
+    "url": "https://cdc.gov/norovirus/prevention/index.html"
+  },
+  {
+    "id": "library_a_source_fridge",
+    "titleFa": "یخچال و ایمنی غذا؛ USDA",
+    "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/refrigeration"
+  },
+  {
+    "id": "library_a_source_irradiation",
+    "titleFa": "پرتودهی مواد غذایی؛ FDA",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/food-irradiation-what-you-need-know"
+  },
+  {
+    "id": "library_a_source_prediabetes",
+    "titleFa": "مقاومت به انسولین و پیش‌دیابت؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/prediabetes-insulin-resistance"
+  },
+  {
+    "id": "library_a_source_type2",
+    "titleFa": "دیابت نوع دو؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes"
+  },
+  {
+    "id": "library_a_source_a1c",
+    "titleFa": "آزمایش هموگلوبین A1C؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test"
+  },
+  {
+    "id": "library_a_source_cgm",
+    "titleFa": "پایش پیوسته گلوکز؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes/continuous-glucose-monitoring"
+  },
+  {
+    "id": "library_a_source_hypoglycemia",
+    "titleFa": "افت قند خون؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/preventing-problems/low-blood-glucose-hypoglycemia"
+  },
+  {
+    "id": "library_a_source_metabolic",
+    "titleFa": "آشنایی با سندرم متابولیک؛ NHLBI",
+    "url": "https://www.nhlbi.nih.gov/health/metabolic-syndrome"
+  },
+  {
+    "id": "library_a_source_fattyliver",
+    "titleFa": "تغذیه در کبد چرب؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/liver-disease/nafld-nash/eating-diet-nutrition"
+  },
+  {
+    "id": "library_a_source_pcos",
+    "titleFa": "سندرم تخمدان پلی‌کیستیک؛ سازمان جهانی بهداشت",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"
+  },
+  {
+    "id": "library_a_source_gestational",
+    "titleFa": "دیابت بارداری؛ NIDDK",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/gestational"
+  },
+  {
+    "id": "library_a_source_metdiagnosis",
+    "titleFa": "بررسی سندرم متابولیک؛ NHLBI",
+    "url": "https://www.nhlbi.nih.gov/health/metabolic-syndrome/diagnosis"
+  }
+]

@@ -48,6 +48,7 @@ so no merged dependency can ever add network access back.
 | Read-only Health Connect activity (7-day steps, distance, active calories, exercise minutes); dashboard/missions show real steps once access is granted in Settings | `lib/domain/health/health_sync.dart`, Settings health card |
 | Health & safety screening that blocks aggressive keto/fasting for flagged users | `lib/domain/safety/safety.dart` |
 | Safe gamification (XP incl. variety/comeback, daily/weekly missions, garden, badges) + reward unlocks (timer/garden themes on an XP ladder) + derived streak freeze bridging missed days | `lib/domain/gamification/` |
+| Offline personal reading library: 400 short sourced Persian articles across 16 health topics, search, read/unread filters and daily reading mission | `lib/domain/library/`, `lib/ui/screens/library_screen.dart`, `tool/README_library.md` |
 | Offline recommendation engine (remaining-budget ranking with Persian reasons) | `lib/domain/recommendation/` |
 | Ramadan mode — local astronomical اذان/طلوع/غروب, manual adjust, سحری/افطاری | `lib/domain/ramadan/`, `lib/ui/screens/ramadan_screen.dart` |
 | Photo food recognition (§5.8) — camera/gallery → top-3 candidates → user confirm → portion + oil level → kcal range → draft. On-device TFLite classifier bundled (`assets/ml/1.tflite`, generic food labels); an Iranian-specific model remains future work (see `assets/ml/README.md`) | `lib/domain/vision/tflite_food_classifier.dart`, photo flow in `add_meal_screen.dart` |
@@ -92,6 +93,12 @@ the 300 foods has an illustrated tile.
 * `rewards_test.dart` — unlock thresholds, timer-theme colors, streak-freeze
   earning (fasts + logged weeks) and gap bridging.
 * `xp_events_test.dart` — variety/comeback XP awarded once, never farmable.
+* `library_catalog_test.dart`, `library_reading_test.dart`,
+  `library_water_recheck_test.dart`, `library_growth_integration_test.dart`,
+  `library_screen_test.dart` — all 400 articles, source/schema integrity,
+  reading history, daily missions, reading/hydration failure/reset races, confirmed
+  XP unlocks, real menu routes, search/filtering, lazy cards, clipboard retries and
+  narrow large-text light/dark layouts.
 * `hydration_test.dart` — waking-hours grid, Ramadan maghrib→fajr gating,
   multi-day horizon, dry-fast skip helper, settings round-trip.
 

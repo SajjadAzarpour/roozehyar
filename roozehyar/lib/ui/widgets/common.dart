@@ -820,6 +820,7 @@ class MissionMarker extends StatelessWidget {
     final image = switch (id) {
       'log_one' => 'mission_checkin_bell',
       'water' => 'mission_water_drop',
+      'read_article' => 'learning_open_book_keto',
       _ => null,
     };
     final icon = Icon(

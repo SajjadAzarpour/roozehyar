@@ -2,6 +2,11 @@
 roozehyar/build/
 **/.dart_tool/
 **/node_modules/
+/*.apk
+/*.aab
+
+# Downloaded local screenshot-control tools (keep the capture script).
+/marketing/**/tools/scrcpy-*
 
 # OS / editor
 Thumbs.db

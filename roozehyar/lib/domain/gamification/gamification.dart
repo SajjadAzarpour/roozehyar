@@ -21,6 +21,7 @@ const Map<String, XpEvent> xpRules = {
   'variety': XpEvent('تنوع غذایی روز', 8),
   'water_goal': XpEvent('رسیدن به هدف آب', 6),
   'lesson_done': XpEvent('خواندن یک درس یادگیری', 12),
+  'article_read': XpEvent('مطالعه یک مطلب تازه از کتابخانه', 12),
   'comeback': XpEvent('بازگشت بعد از غیبت', 10),
 };
 
@@ -43,18 +44,49 @@ List<DailyMission> dailyMissions({
   required bool fastCompletedOnPlan,
   required bool wellbeingLogged,
   required bool diverseFoods,
+  bool libraryArticleReadToday = false,
 }) {
   return [
-    DailyMission(id: 'log_one', titleFa: 'حداقل یک وعده رو ثبت کن', done: hasLoggedMeal),
-    DailyMission(id: 'water', titleFa: 'هدف آب روزت رو کامل کن', done: waterGoalMet),
-    DailyMission(id: 'fast_plan', titleFa: 'فست رو طبق برنامه تموم کن (نه بیشتر)', done: fastCompletedOnPlan),
-    DailyMission(id: 'wellbeing', titleFa: 'حال امروزت رو بنویس', done: wellbeingLogged),
-    DailyMission(id: 'diverse', titleFa: '۳ گروه غذایی مختلف بخور', done: diverseFoods),
+    DailyMission(
+      id: 'log_one',
+      titleFa: 'حداقل یک وعده رو ثبت کن',
+      done: hasLoggedMeal,
+    ),
+    DailyMission(
+      id: 'water',
+      titleFa: 'هدف آب روزت رو کامل کن',
+      done: waterGoalMet,
+    ),
+    DailyMission(
+      id: 'fast_plan',
+      titleFa: 'فست رو طبق برنامه تموم کن (نه بیشتر)',
+      done: fastCompletedOnPlan,
+    ),
+    DailyMission(
+      id: 'wellbeing',
+      titleFa: 'حال امروزت رو بنویس',
+      done: wellbeingLogged,
+    ),
+    DailyMission(
+      id: 'diverse',
+      titleFa: '۳ گروه غذایی مختلف بخور',
+      done: diverseFoods,
+    ),
+    DailyMission(
+      id: 'read_article',
+      titleFa: 'یک مطلب کوتاه از کتابخانه بخوان',
+      done: libraryArticleReadToday,
+    ),
   ];
 }
 
 class WeeklyMission {
-  const WeeklyMission({required this.id, required this.titleFa, required this.progress, required this.target});
+  const WeeklyMission({
+    required this.id,
+    required this.titleFa,
+    required this.progress,
+    required this.target,
+  });
   final String id;
   final String titleFa;
   final int progress;
@@ -69,9 +101,24 @@ List<WeeklyMission> weeklyMissions({
   required int vegServings,
 }) {
   return [
-    WeeklyMission(id: 'w_log', titleFa: '۵ روز ثبت غذا در هفته', progress: daysLogged, target: 5),
-    WeeklyMission(id: 'w_fast', titleFa: '۳ فست کامل طبق برنامه', progress: fastsCompleted, target: 3),
-    WeeklyMission(id: 'w_veg', titleFa: '۱۰ وعده سبزی/سالاد', progress: vegServings, target: 10),
+    WeeklyMission(
+      id: 'w_log',
+      titleFa: '۵ روز ثبت غذا در هفته',
+      progress: daysLogged,
+      target: 5,
+    ),
+    WeeklyMission(
+      id: 'w_fast',
+      titleFa: '۳ فست کامل طبق برنامه',
+      progress: fastsCompleted,
+      target: 3,
+    ),
+    WeeklyMission(
+      id: 'w_veg',
+      titleFa: '۱۰ وعده سبزی/سالاد',
+      progress: vegServings,
+      target: 10,
+    ),
   ];
 }
 

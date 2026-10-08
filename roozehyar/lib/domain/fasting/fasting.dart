@@ -251,6 +251,12 @@ class FastHistory {
     required this.actualHours,
     required this.completed,
     this.hadSymptoms = false,
+    this.startedAtUtc,
+    this.stoppedAtUtc,
+    this.pausedSeconds,
+    this.scheduleId,
+    this.endedEarly,
+    this.endReasonFa,
   });
   final String sessionId;
   final String dateKey; // Jalali key of start date
@@ -259,6 +265,14 @@ class FastHistory {
   final bool completed;
   final bool hadSymptoms;
 
+  /// Legacy history keeps these null because only its day was recorded.
+  final DateTime? startedAtUtc;
+  final DateTime? stoppedAtUtc;
+  final int? pausedSeconds;
+  final String? scheduleId;
+  final bool? endedEarly;
+  final String? endReasonFa;
+
   Map<String, dynamic> toJson() => {
     'sessionId': sessionId,
     'dateKey': dateKey,
@@ -266,6 +280,12 @@ class FastHistory {
     'actualHours': actualHours,
     'completed': completed,
     'hadSymptoms': hadSymptoms,
+    'startedAtUtc': startedAtUtc?.toUtc().toIso8601String(),
+    'stoppedAtUtc': stoppedAtUtc?.toUtc().toIso8601String(),
+    'pausedSeconds': pausedSeconds,
+    'scheduleId': scheduleId,
+    'endedEarly': endedEarly,
+    'endReasonFa': endReasonFa,
   };
 
   factory FastHistory.fromJson(Map<String, dynamic> j) => FastHistory(
@@ -275,5 +295,17 @@ class FastHistory {
     actualHours: (j['actualHours'] as num).toDouble(),
     completed: j['completed'] as bool,
     hadSymptoms: j['hadSymptoms'] as bool? ?? false,
+    startedAtUtc: j['startedAtUtc'] is String
+        ? DateTime.tryParse(j['startedAtUtc'] as String)?.toUtc()
+        : null,
+    stoppedAtUtc: j['stoppedAtUtc'] is String
+        ? DateTime.tryParse(j['stoppedAtUtc'] as String)?.toUtc()
+        : null,
+    pausedSeconds: j['pausedSeconds'] is int
+        ? (j['pausedSeconds'] as int).clamp(0, 1 << 31)
+        : null,
+    scheduleId: j['scheduleId'] is String ? j['scheduleId'] as String : null,
+    endedEarly: j['endedEarly'] is bool ? j['endedEarly'] as bool : null,
+    endReasonFa: j['endReasonFa'] is String ? j['endReasonFa'] as String : null,
   );
 }

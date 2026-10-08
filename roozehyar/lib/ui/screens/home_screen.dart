@@ -15,10 +15,12 @@ import '../motion.dart';
 import '../widgets/common.dart';
 import '../widgets/food_artwork.dart';
 import '../widgets/garden_stage_artwork.dart';
+import '../widgets/growth_artwork.dart';
 import 'add_meal_screen.dart';
 import 'diary_screen.dart';
 import 'fasting_screen.dart';
 import 'missions_screen.dart';
+import 'profile_screen.dart';
 import 'suggestion_screen.dart';
 import 'wellbeing_screen.dart';
 
@@ -40,9 +42,49 @@ class HomeScreen extends StatelessWidget {
       appBar: PersianAppBar(
         title: 'امروز',
         subtitle: JalaliDate.fromDateTime(state.now).longFa,
-        lead: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 12),
-          child: AppImage('leaf_brand_emblem', height: 34, width: 34),
+        lead: IconButton(
+          key: const ValueKey('home-profile-button'),
+          tooltip: 'پروفایل من · سطح ${Fmt.n(state.journeyProgress.level)}',
+          onPressed: () => pushScoped(context, const ProfileScreen()),
+          icon: SizedBox.square(
+            dimension: 44,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                GameAvatar(
+                  avatarId: state.growth.activeAvatarId,
+                  frameId: state.growth.equippedFrame?.id,
+                  size: 42,
+                  semanticsLabel: 'پروفایل من',
+                ),
+                Positioned(
+                  bottom: -1,
+                  right: -1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: gardenEmerald,
+                      border: Border.all(color: gardenGold),
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 5,
+                        vertical: 1,
+                      ),
+                      child: Text(
+                        Fmt.n(state.journeyProgress.level),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: gardenCream,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
         actions: [
           IconButton(

@@ -1,0 +1,48 @@
+{
+  "createdAt": "2026-10-08T16:55:19.472Z",
+  "pipeline": "built-in image_gen background + native HTML/CSS Playwright headless renderer + Sharp export",
+  "generatedBackground": {
+    "file": "garden-backdrop.png",
+    "sha256": "cabf83d28c4c0b49b023d5d3b720c40d40be1f0bdeddc4a50688d5bc658ad9e2",
+    "width": 841,
+    "height": 1870,
+    "prompt": "imagegen-prompt.txt",
+    "source": "C:/Users/PC/.codex/generated_images/01a11c61-ce06-7a93-913f-3f2b2e97ba3d/exec-9304d41c-f305-4e6b-8b22-3948e0f613fb.png"
+  },
+  "allOriginalsPreserved": true,
+  "rendered": [
+    {
+      "slug": "04-library",
+      "dimensions": {
+        "width": 1080,
+        "height": 2400
+      },
+      "rawSha256": "cd314c956605fe63f20b36b9cd5f03d38d8ce2fc554981d23a85f32ad0d3b39c",
+      "rawUnchangedDuringRender": true,
+      "pngSha256": "9c0899315a08d28d412c852846ea4cafaa4b56b81529a84b3101ce17b2ecbd46",
+      "jpgSha256": "71c2c0e9ce1cee482709dc97b87a6e4d8eeb762b23453b09f6333c6676960bb6",
+      "jpgBytes": 632819,
+      "jpgQuality": 92,
+      "layout": {
+        "fontsLoaded": true,
+        "text": [
+          {
+            "text": "هر روز، کمی بیشتر بدان",
+            "left": 244.046875,
+            "right": 835.953125,
+            "top": 164,
+            "bottom": 264
+          },
+          {
+            "text": "۴۰۰ مطلب کوتاه درباره تغذیه، ورزش و سلامت",
+            "left": 255.078125,
+            "right": 824.921875,
+            "top": 276.796875,
+            "bottom": 326.796875
+          }
+        ]
+      },
+      "composition": "Original capture embedded unchanged with CSS clip of top 110px and bottom 130px system bars. Native HTML headlines outside app capture."
+    }
+  ]
+}

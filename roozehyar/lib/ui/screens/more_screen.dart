@@ -11,7 +11,10 @@ import '../widgets/common.dart';
 import 'custom_food_screen.dart';
 import 'diary_screen.dart';
 import 'learning_screen.dart';
+import 'library_screen.dart';
 import 'missions_screen.dart';
+import 'profile_screen.dart';
+import 'growth_journey_screen.dart';
 import 'plan_screen.dart';
 import 'ramadan_screen.dart';
 import 'recipes_screen.dart';
@@ -76,6 +79,24 @@ class _MoreScreenState extends State<MoreScreen> {
             keywords: 'باغ امتیاز پیشرفت پاداش',
             page: const MissionsScreen(),
           ),
+          const _MenuEntry(
+            asset: 'growth_avatar_atlas',
+            icon: Icons.account_circle_outlined,
+            title: 'پروفایل من',
+            subtitle: 'آمار، تقویم فعالیت و همراه باغت',
+            detail: 'مسیر تو در یک نگاه',
+            keywords: 'پروفایل مشخصات آواتار وزن آمار تاریخچه تقویم',
+            page: ProfileScreen(),
+          ),
+          _MenuEntry(
+            asset: 'growth_world_day',
+            icon: Icons.explore_outlined,
+            title: 'باغ‌های آسمانی',
+            subtitle: 'سطح ${Fmt.n(state.journeyProgress.level)} از ${Fmt.n(110)}',
+            detail: '۱۱ باغ و جایزه‌های تازه',
+            keywords: 'باغ سطح لول تجربه امتیاز جایزه مهارت مسیر پیشرفت',
+            page: const GrowthJourneyScreen(),
+          ),
         ],
       ),
       _MenuGroup(
@@ -122,6 +143,16 @@ class _MoreScreenState extends State<MoreScreen> {
             status: state.data.profile.ramadanActive ? 'فعال' : null,
             keywords: 'روزه ماه رمضان سحر افطار اذان فست',
             page: const RamadanScreen(),
+          ),
+          const _MenuEntry(
+            asset: 'persian_learning_library_v1',
+            icon: Icons.local_library_outlined,
+            title: 'کتابخانه سلامت',
+            subtitle: 'مطالب کوتاه تغذیه، ورزش و زندگی سالم',
+            detail: 'یک صفحه مطالعه، یک ماموریت روزانه',
+            keywords:
+                'کتاب مقاله مطالعه تغذیه رژیم کتو فستینگ عضله ورزش بیماری سلامت',
+            page: LibraryScreen(),
           ),
           const _MenuEntry(
             asset: 'learning_open_book_keto',
