@@ -15,7 +15,7 @@
         android:fontFamily="sans"
         android:gravity="right"
         android:maxLines="1"
-        android:text="روزیار"
+        android:text="فستینو"
         android:textColor="#F7F1E3"
         android:textSize="18sp"
         android:textStyle="bold" />

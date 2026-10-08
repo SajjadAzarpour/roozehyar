@@ -1,5 +1,5 @@
 name: roozehyar
-description: "روزیار — دستیار آفلاین فستینگ و کیتو با غذاهای ایرانی. 100% offline Iranian fasting & keto assistant."
+description: "فستینو — دستیار آفلاین فستینگ و کیتو با غذاهای ایرانی. 100% offline Iranian fasting & keto assistant."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -39,6 +39,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/img/
+    - assets/audio/
+    - assets/audio/music/
     - assets/data/
     - assets/data/foods/
     - assets/ml/

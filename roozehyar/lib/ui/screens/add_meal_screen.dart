@@ -14,15 +14,18 @@ import '../../core/format.dart';
 import '../../core/ui/theme.dart';
 import '../../core/persian/fa.dart';
 import '../../data/food_db.dart';
+import '../../data/food_recipes.dart';
 import '../../data/models.dart';
 import '../../domain/barcode/barcode_decoder.dart';
 import '../../domain/food/food.dart';
 import '../../domain/nutrition/nutrition_engine.dart';
 import '../../domain/parser/food_parser.dart';
+import '../../domain/parser/food_suggestions.dart';
 import '../../domain/vision/food_classifier.dart';
 import '../../state/app_state.dart';
 import '../motion.dart';
 import '../widgets/common.dart';
+import '../widgets/food_artwork.dart';
 import 'barcode_scanner_screen.dart';
 import 'custom_food_screen.dart';
 
@@ -93,9 +96,18 @@ class AddMealScreen extends StatefulWidget {
   State<AddMealScreen> createState() => _AddMealScreenState();
 }
 
-class _AddMealScreenState extends State<AddMealScreen> {
+class _AddMealScreenState extends State<AddMealScreen>
+    with WidgetsBindingObserver {
   final _textCtrl = TextEditingController();
   final _searchCtrl = TextEditingController();
+  final _textFocus = FocusNode();
+  final _searchFocus = FocusNode();
+  final _smartEntryKey = GlobalKey();
+  final _searchEntryKey = GlobalKey();
+  final _latestDraftKey = GlobalKey();
+  final _mealScroll = ScrollController();
+  List<Food>? _indexedFoods;
+  FoodSuggestionIndex? _suggestionIndex;
   final _speech = SpeechToText();
   late MealType _type =
       widget.initialType ?? widget.editingMeal?.type ?? MealType.lunch;
@@ -108,6 +120,9 @@ class _AddMealScreenState extends State<AddMealScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _textFocus.addListener(_entryFocusChanged);
+    _searchFocus.addListener(_entryFocusChanged);
     final meal = widget.editingMeal;
     if (meal != null) {
       _draft.addAll(meal.items.map(_DraftItem.new));
@@ -116,13 +131,129 @@ class _AddMealScreenState extends State<AddMealScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (_speech.isListening) unawaited(_speech.stop());
+    _textFocus
+      ..removeListener(_entryFocusChanged)
+      ..dispose();
+    _searchFocus
+      ..removeListener(_entryFocusChanged)
+      ..dispose();
     _textCtrl.dispose();
     _searchCtrl.dispose();
+    _mealScroll.dispose();
     super.dispose();
   }
 
   AppState get s => AppScope.of(context);
+
+  bool get _entryHasFocus => _textFocus.hasFocus || _searchFocus.hasFocus;
+
+  FoodSuggestionIndex get _foodIndex {
+    final foods = AppState.foods;
+    if (!identical(_indexedFoods, foods)) {
+      _indexedFoods = foods;
+      _suggestionIndex = FoodSuggestionIndex(foods);
+    }
+    return _suggestionIndex!;
+  }
+
+  void _entryFocusChanged() {
+    if (!mounted) return;
+    setState(() {});
+    _revealEntry();
+  }
+
+  void _typingChanged(String _) {
+    setState(() {});
+    _revealEntry();
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (mounted) _revealEntry();
+  }
+
+  void _revealEntry() {
+    if (!_entryHasFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_entryHasFocus) return;
+      final entryContext =
+          (_searchFocus.hasFocus ? _searchEntryKey : _smartEntryKey)
+              .currentContext;
+      if (entryContext != null) {
+        Scrollable.ensureVisible(entryContext, alignment: 0.05);
+      }
+    });
+  }
+
+  Future<void> _chooseFood(Food food, {bool fromSmartEntry = false}) async {
+    final precedingText = fromSmartEntry
+        ? smartFoodTextBeforeCurrentSuggestion(_textCtrl.text)
+        : '';
+    final parsed = fromSmartEntry
+        ? parseFoodText(
+            _textCtrl.text,
+            [food],
+            servingUnits,
+            calibration: s.data.profile.calibration,
+          )
+        : null;
+    final suggested = parsed?.matches.lastOrNull?.grams ?? food.defaultGrams;
+    final grams = await _portionEditor(food, suggested);
+    if (grams == null || !mounted) return;
+    // A modal can restore its former field focus on dismissal. Keep the newly
+    // added draft visible; the remaining-text action explicitly resumes entry.
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _draft.add(_draftItemFromFood(food, grams));
+      if (fromSmartEntry) {
+        _textCtrl.value = TextEditingValue(
+          text: precedingText,
+          selection: TextSelection.collapsed(offset: precedingText.length),
+        );
+      }
+    });
+    _revealDraft();
+    if (precedingText.isNotEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 6),
+            content: const Text(
+              'غذای انتخاب‌شده اضافه شد؛ بخش اول نوشته‌ات هنوز ثبت نشده است.',
+            ),
+            action: SnackBarAction(
+              label: 'ادامه ثبت',
+              onPressed: () {
+                if (!mounted || !_mealScroll.hasClients) return;
+                _mealScroll.jumpTo(0);
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _textFocus.requestFocus();
+                });
+              },
+            ),
+          ),
+        );
+    }
+  }
+
+  void _revealDraft({int attempt = 0}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _draft.isEmpty || !_mealScroll.hasClients) return;
+      final draftContext = _latestDraftKey.currentContext;
+      if (draftContext != null) {
+        Scrollable.ensureVisible(draftContext, alignment: 0.05);
+      } else if (attempt < 3) {
+        _mealScroll.jumpTo(_mealScroll.position.maxScrollExtent);
+        _revealDraft(attempt: attempt + 1);
+        // When an estimated extent hasn't changed, jumpTo emits no scroll
+        // update. Still build the next lazy child before trying its key again.
+        WidgetsBinding.instance.scheduleFrame();
+      }
+    });
+  }
 
   Future<void> _parseSmart() async {
     final raw = _textCtrl.text.trim();
@@ -140,6 +271,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       _showSearchFor(raw);
       return;
     }
+    final previousCount = _draft.length;
     for (final m in parsed.matches) {
       if (m.needsClarification) {
         final grams = await _portionEditor(m.food, m.grams);
@@ -152,19 +284,33 @@ class _AddMealScreenState extends State<AddMealScreen> {
     }
     if (parsed.unmatchedWords.isNotEmpty) {
       _showSearchFor(parsed.unmatchedWords.join(' '));
+    } else {
+      FocusScope.of(context).unfocus();
     }
     setState(() => _textCtrl.clear());
+    if (_draft.length > previousCount && parsed.unmatchedWords.isEmpty) {
+      _revealDraft();
+    }
   }
 
   void _showSearchFor(String q) {
+    _textFocus.unfocus();
     _searchCtrl.text = q;
     setState(() => _searching = true);
   }
 
   Future<double?> _portionEditor(Food food, double suggestedGrams) async {
+    FocusScope.of(context).unfocus();
+    Motion.reveal();
     final g = await showModalBottomSheet<double>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      constraints: BoxConstraints(
+        maxWidth: 640,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      ),
       // Modal routes live above the app's AppScope in the root Overlay, so
       // re-wrap with the same state (same pattern as pushScoped).
       builder: (ctx) => AppScope(
@@ -203,7 +349,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       await s.updateMeal(meal);
     }
     if (!mounted) return;
-    Celebration.burst(context, count: 70);
+    Celebration.burst(context, count: 70, sound: false);
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -215,214 +361,298 @@ class _AddMealScreenState extends State<AddMealScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final results = _searching ? _searchResults() : const <Food>[];
+    final smartQuery = smartFoodSuggestionQuery(_textCtrl.text, servingUnits);
+    final suggestions = _foodIndex.search(smartQuery, limit: 5);
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: PersianAppBar(
         title: widget.editingMeal == null ? 'ثبت غذا' : 'ویرایش وعده',
-        subtitle: 'جست‌وجو، بارکد، عکس یا صدا',
-        actions: [
-          IconButton(
-            tooltip: 'بارکد',
-            onPressed: _showBarcode,
-            icon: const AppImage(
-              'barcode_scanner_yogurt_cup',
-              height: 32,
-              width: 32,
-              cacheWidth: 96,
-              fallback: Icon(Icons.qr_code_scanner),
-            ),
-          ),
-          IconButton(
-            tooltip: 'عکس غذا',
-            onPressed: _pickPhoto,
-            icon: const AppImage(
-              'photo_food_recognition_camera',
-              height: 32,
-              width: 32,
-              cacheWidth: 96,
-              fallback: Icon(Icons.photo_camera_outlined),
-            ),
-          ),
-        ],
+        subtitle: 'غذا را بنویس، عکس بگیر یا بارکد را بخوان',
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-        children: [
-          // Smart text entry
-          SoftCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+      body: ConceptBackdrop(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
+        child: ListView(
+          key: const ValueKey('add-meal-list'),
+          controller: _mealScroll,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final stack =
+                    constraints.maxWidth < 300 ||
+                    MediaQuery.textScalerOf(context).scale(14) > 21;
+                final camera = _MealEntryAction(
+                  key: const ValueKey('add-meal-photo-action'),
+                  tooltip: 'عکس غذا',
+                  title: 'عکس غذا',
+                  subtitle: 'دوربین یا گالری',
+                  asset: 'photo_food_recognition_camera',
+                  icon: Icons.photo_camera_outlined,
+                  color: colors.primary,
+                  onTap: _pickPhoto,
+                  compact: !stack,
+                );
+                final barcode = _MealEntryAction(
+                  key: const ValueKey('add-meal-barcode-action'),
+                  tooltip: 'بارکد',
+                  title: 'اسکن بارکد',
+                  subtitle: 'محصولات بسته‌بندی',
+                  asset: 'barcode_scanner_yogurt_cup',
+                  icon: Icons.qr_code_scanner,
+                  color: colors.secondary,
+                  onTap: _showBarcode,
+                  compact: !stack,
+                );
+                if (stack) {
+                  return Column(
+                    children: [camera, const SizedBox(height: 10), barcode],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
-                      Icons.auto_awesome,
-                      color: AppTheme.gold,
-                      size: 18,
+                    Expanded(child: camera),
+                    const SizedBox(width: 12),
+                    Expanded(child: barcode),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 14),
+            if (!_searching)
+              SoftCard(
+                key: _smartEntryKey,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.auto_awesome,
+                          color: colors.secondary,
+                          size: 19,
+                        ),
+                        const SizedBox(width: 7),
+                        const Expanded(
+                          child: Text(
+                            'هوشمند بنویس',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        TextButton.icon(
+                          onPressed: _speechStarting ? null : _toggleVoice,
+                          icon: const AppImage(
+                            'voice_microphone_herbs',
+                            height: 30,
+                            width: 30,
+                            cacheWidth: 90,
+                            fallback: Icon(Icons.mic, size: 20),
+                          ),
+                          label: Text(_speech.isListening ? 'توقف' : 'صدا'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    const Expanded(
-                      child: Text(
-                        'هوشمند بنویس',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                    const SizedBox(height: 6),
+                    TextField(
+                      key: const ValueKey('smart-food-input'),
+                      controller: _textCtrl,
+                      focusNode: _textFocus,
+                      minLines: 1,
+                      maxLines: 2,
+                      textInputAction: TextInputAction.search,
+                      keyboardType: TextInputType.text,
+                      keyboardAppearance: Theme.of(context).brightness,
+                      enableSuggestions: true,
+                      autocorrect: false,
+                      scrollPadding: const EdgeInsets.only(bottom: 160),
+                      onChanged: _typingChanged,
+                      onSubmitted: (_) => _parseSmart(),
+                      decoration: _foodInputDecoration(
+                        context,
+                        hint: 'مثلاً: یه بشقاب قورمه سبزی با ۱۰ قاشق برنج',
+                        label: 'نام غذا و مقدار',
+                        onClear: _textCtrl.text.isEmpty
+                            ? null
+                            : () => setState(() => _textCtrl.clear()),
                       ),
                     ),
-                    TextButton.icon(
-                      onPressed: _toggleVoice,
-                      icon: const AppImage(
-                        'voice_microphone_herbs',
-                        height: 28,
-                        width: 28,
-                        cacheWidth: 84,
-                        fallback: Icon(Icons.mic, size: 16),
+                    if (smartQuery.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        'پیشنهاد برای «$smartQuery»',
+                        style: TextStyle(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
                       ),
-                      label: Text(_speech.isListening ? 'توقف' : 'صدا'),
+                      const SizedBox(height: 6),
+                      if (suggestions.isEmpty)
+                        _noResultRow(smartQuery)
+                      else
+                        for (final food in suggestions)
+                          _FoodSuggestionRow(
+                            key: ValueKey('food-suggestion-${food.id}'),
+                            food: food,
+                            onTap: () =>
+                                _chooseFood(food, fromSmartEntry: true),
+                          ),
+                    ] else ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'با اولین حرف، غذاهای مشابه را همین‌جا می‌بینی.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.secondaryText(context),
+                          height: 1.7,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    FilledButton.tonalIcon(
+                      key: const ValueKey('smart-food-submit'),
+                      onPressed: _textCtrl.text.trim().isEmpty
+                          ? null
+                          : _parseSmart,
+                      icon: const Icon(Icons.playlist_add_check_rounded),
+                      label: const Text('بررسی مقدار و افزودن'),
                     ),
                   ],
                 ),
-                TextField(
-                  controller: _textCtrl,
-                  onSubmitted: (_) => _parseSmart(),
-                  decoration: InputDecoration(
-                    hintText: 'مثلاً: یه بشقاب قورمه سبزی با ۱۰ قاشق برنج',
-                    suffixIcon: IconButton(
-                      icon: const Icon(Icons.arrow_left),
-                      onPressed: _parseSmart,
-                    ),
+              ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                for (final t in MealType.values)
+                  ChoiceChip(
+                    label: Text(t.labelFa),
+                    selected: _type == t,
+                    onSelected: (_) => setState(() => _type = t),
                   ),
-                ),
               ],
             ),
-          ),
-          const SizedBox(height: 10),
-          // Meal type
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final t in MealType.values)
-                ChoiceChip(
-                  label: Text(t.labelFa),
-                  selected: _type == t,
-                  onSelected: (_) => setState(() => _type = t),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          // Search
-          if (_searching)
-            SoftCard(
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _searchCtrl,
-                    autofocus: true,
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'جست‌وجوی غذای ایرانی',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() {
-                          _searching = false;
-                          _searchCtrl.clear();
-                        }),
+            const SizedBox(height: 10),
+            if (_searching) ...[
+              SoftCard(
+                key: _searchEntryKey,
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      key: const ValueKey('food-search-input'),
+                      controller: _searchCtrl,
+                      focusNode: _searchFocus,
+                      autofocus: true,
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.search,
+                      keyboardAppearance: Theme.of(context).brightness,
+                      enableSuggestions: true,
+                      autocorrect: false,
+                      scrollPadding: const EdgeInsets.only(bottom: 160),
+                      onChanged: _typingChanged,
+                      onSubmitted: (_) => _searchFocus.unfocus(),
+                      decoration: _foodInputDecoration(
+                        context,
+                        hint: 'جست‌وجوی غذای ایرانی',
+                        label: 'جست‌وجوی غذا',
+                        onClear: () {
+                          _searchFocus.unfocus();
+                          setState(() {
+                            _searching = false;
+                            _searchCtrl.clear();
+                          });
+                        },
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  ..._searchResults()
-                      .take(8)
-                      .map(
-                        (f) => ListTile(
-                          leading: f.image != null
-                              ? AppImage(f.image!, height: 36)
-                              : const Icon(Icons.restaurant),
-                          title: Text(f.nameFa),
-                          subtitle: Text(
-                            '${Fmt.n(f.per100.kcal.round())} کیلوکالری در ۱۰۰ گرم',
-                          ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.add_circle_outline),
-                            onPressed: () async {
-                              final g = await _portionEditor(f, f.defaultGrams);
-                              if (g != null && mounted) {
-                                setState(
-                                  () => _draft.add(_draftItemFromFood(f, g)),
-                                );
-                              }
-                            },
-                          ),
-                        ),
+                    const SizedBox(height: 8),
+                    Text(
+                      results.isNotEmpty
+                          ? 'غذایت را انتخاب کن، مقدارش را خودت تعیین کن'
+                          : 'یک حرف بنویس تا پیشنهادها را ببینی.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.7,
+                        color: AppTheme.secondaryText(context),
                       ),
-                  if (_searchResults().isEmpty && _searchCtrl.text.length > 1)
-                    _noResultRow(_searchCtrl.text),
-                ],
+                    ),
+                    if (results.isEmpty && _searchCtrl.text.trim().isNotEmpty)
+                      _noResultRow(_searchCtrl.text),
+                    if (_searchFocus.hasFocus)
+                      for (final food in results.take(8))
+                        _FoodSuggestionRow(
+                          key: ValueKey('search-food-${food.id}'),
+                          food: food,
+                          onTap: () => _chooseFood(food),
+                        ),
+                  ],
+                ),
               ),
-            ),
-          if (!_searching)
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => setState(() => _searching = true),
+              if (!_searchFocus.hasFocus)
+                for (final food in results.take(8))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: _FoodSearchCard(
+                      food: food,
+                      onAdd: () => _chooseFood(food),
+                    ),
+                  ),
+            ],
+            if (!_searching)
+              Wrap(
+                spacing: 10,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () => _showSearchFor(''),
                     icon: const Icon(Icons.search),
                     label: const Text('جست‌وجوی غذای ایرانی'),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton.icon(
+                  OutlinedButton.icon(
                     onPressed: _addCustomFood,
                     icon: const Icon(Icons.add),
                     label: const Text('غذای من'),
                   ),
-                ),
-              ],
-            ),
-          const SizedBox(height: 14),
-          if (_draft.isNotEmpty) ...[
-            const DecorDivider(label: 'وعده در حال ثبت'),
-            for (var index = 0; index < _draft.length; index++)
-              SoftCard(
-                onTap: () => _editDraftItem(index),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _draft[index].item.nameFa,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          Text(
-                            '${Fmt.n(_draft[index].item.grams.round())} گرم · '
-                            '${Fmt.n(_draft[index].item.nutrients.kcal.round())} kcal',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppTheme.secondaryText(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    ConfidenceChip(level: _draft[index].item.confidence),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.remove_circle_outline,
-                        color: AppTheme.saffron,
-                      ),
-                      onPressed: () => setState(() => _draft.removeAt(index)),
-                    ),
-                  ],
+                ],
+              ),
+            if (!_searching && _draft.isEmpty && !_entryHasFocus) ...[
+              const SizedBox(height: 18),
+              FoodArtwork(
+                food: s.foodById('ghormeh-sabzi'),
+                asset: 'ghormeh_sabzi_bowl',
+                label: 'قورمه‌سبزی؛ نمونه‌ای از غذاهای سفره ایرانی',
+                height: 164,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'سفره‌ات را با خیال راحت ثبت کن',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17,
                 ),
               ),
-            const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 14),
+            if (_draft.isNotEmpty) ...[
+              const DecorDivider(label: 'وعده در حال ثبت'),
+              for (var index = 0; index < _draft.length; index++)
+                Padding(
+                  key: index == _draft.length - 1 ? _latestDraftKey : null,
+                  padding: const EdgeInsets.only(top: 10),
+                  child: _draftCard(index),
+                ),
+              const SizedBox(height: 10),
+            ],
           ],
-        ],
+        ),
       ),
       bottomNavigationBar: _draft.isEmpty
           ? null
@@ -438,24 +668,44 @@ class _AddMealScreenState extends State<AddMealScreen> {
     );
   }
 
-  List<Food> _searchResults() {
-    final q = _searchCtrl.text.trim();
-    if (q.isEmpty) return const [];
-    final db = AppState.foods;
-    return searchFoods(Fa.normalize(q), db);
+  List<Food> _searchResults() => _foodIndex.search(_searchCtrl.text);
+
+  Widget _draftCard(int index) {
+    final item = _draft[index].item;
+    final food = s.foodById(item.foodId);
+    final recipe = s.data.recipes
+        .where((candidate) => item.foodId == 'recipe:${candidate.uid}')
+        .firstOrNull;
+    return _DraftFoodCard(
+      item: item,
+      food: food,
+      asset: food?.image ?? recipe?.image,
+      preparation: recipe == null
+          ? null
+          : FoodPreparation.fromUserRecipe(recipe, s.foodById),
+      onEdit: () => _editDraftItem(index),
+      onRemove: () => setState(() => _draft.removeAt(index)),
+    );
   }
 
   Widget _noResultRow(String q) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Expanded(
-          child: Text(
-            'موردی پیدا نشد؛ می‌تونی غذای دلخواهت رو بسازی.',
-            style: TextStyle(fontSize: 13),
+        Text(
+          'غذایی با این نام پیدا نشد؛ می‌توانی غذای خودت را اضافه کنی.',
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.7,
+            color: AppTheme.secondaryText(context),
           ),
         ),
-        TextButton(onPressed: _addCustomFood, child: const Text('ساخت غذا')),
+        TextButton.icon(
+          onPressed: _addCustomFood,
+          icon: const Icon(Icons.add_circle_outline),
+          label: const Text('ساخت غذا'),
+        ),
       ],
     ),
   );
@@ -557,37 +807,49 @@ class _AddMealScreenState extends State<AddMealScreen> {
   }
 
   Future<void> _showBarcode() async {
+    FocusScope.of(context).unfocus();
+    Motion.reveal();
     final mode = await showModalBottomSheet<_BarcodeInputMode>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      constraints: BoxConstraints(
+        maxWidth: 640,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+      ),
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text(
-                'بارکد محصول',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+        child: SingleChildScrollView(
+          key: const ValueKey('barcode-options-scroll'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'بارکد محصول',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.qr_code_scanner_outlined),
-              title: const Text('اسکن زنده بارکد'),
-              subtitle: const Text('خواندن مداوم و آفلاین با دوربین'),
-              onTap: () => Navigator.pop(ctx, _BarcodeInputMode.live),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('گرفتن عکس از بارکد'),
-              subtitle: const Text('اسکن آفلاین EAN، UPC، Code 128 و QR'),
-              onTap: () => Navigator.pop(ctx, _BarcodeInputMode.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.keyboard_outlined),
-              title: const Text('ورود دستی کد'),
-              onTap: () => Navigator.pop(ctx, _BarcodeInputMode.manual),
-            ),
-          ],
+              ListTile(
+                leading: const Icon(Icons.qr_code_scanner_outlined),
+                title: const Text('اسکن زنده بارکد'),
+                subtitle: const Text('خواندن مداوم و آفلاین با دوربین'),
+                onTap: () => Navigator.pop(ctx, _BarcodeInputMode.live),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text('گرفتن عکس از بارکد'),
+                subtitle: const Text('اسکن آفلاین EAN، UPC، Code 128 و QR'),
+                onTap: () => Navigator.pop(ctx, _BarcodeInputMode.camera),
+              ),
+              ListTile(
+                leading: const Icon(Icons.keyboard_outlined),
+                title: const Text('ورود دستی کد'),
+                onTap: () => Navigator.pop(ctx, _BarcodeInputMode.manual),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -604,6 +866,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
   }
 
   Future<String?> _showManualBarcodeDialog() async {
+    Motion.reveal();
     return showDialog<String>(
       context: context,
       builder: (ctx) {
@@ -621,7 +884,10 @@ class _AddMealScreenState extends State<AddMealScreen> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx),
+                onPressed: () {
+                  Motion.dismiss();
+                  Navigator.pop(ctx);
+                },
                 child: const Text('انصراف'),
               ),
               FilledButton(
@@ -645,6 +911,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       );
       if (file == null) return null;
       final bytes = await file.readAsBytes();
+      if (mounted) Motion.capture();
       final code = decodeFoodBarcode(bytes);
       if (code == null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -702,6 +969,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       final g = await _portionEditor(food, food.defaultGrams);
       if (g != null && mounted) {
         setState(() => _draft.add(_draftItemFromFood(food!, g)));
+        _revealDraft();
       }
     } else if (mounted) {
       // unknown code → editable & savable locally
@@ -722,6 +990,8 @@ class _AddMealScreenState extends State<AddMealScreen> {
   /// Photo recognition flow (spec §5.8): acquire → classify → confirm
   /// candidate → portion editor → draft. The photo never persists on disk.
   Future<void> _pickPhoto() async {
+    FocusScope.of(context).unfocus();
+    Motion.reveal();
     final bytes = await photoAcquirer(context);
     if (bytes == null) {
       if (mounted) {
@@ -734,6 +1004,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       return;
     }
     if (!mounted) return;
+    Motion.capture();
     final result = await _classifyWithProgress(bytes);
     if (!mounted || result == null) return; // cancelled while processing
     if (result.lowConfidence) {
@@ -919,6 +1190,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
         final g = await _portionEditor(c.food, c.food.defaultGrams);
         if (g != null && mounted) {
           setState(() => _draft.add(_draftItemFromFood(c.food, g)));
+          _revealDraft();
         }
       case 'next':
         await _showCandidates(result, picked: picked + 1);
@@ -930,6 +1202,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
   }
 
   Future<void> _addCustomFood() async {
+    FocusScope.of(context).unfocus();
     await pushScoped<bool>(context, const CustomFoodScreen());
     if (mounted) setState(() {});
   }
@@ -958,9 +1231,462 @@ class _AddMealScreenState extends State<AddMealScreen> {
   }
 }
 
+InputDecoration _foodInputDecoration(
+  BuildContext context, {
+  required String hint,
+  required String label,
+  VoidCallback? onClear,
+}) {
+  final colors = Theme.of(context).colorScheme;
+  return InputDecoration(
+    labelText: label,
+    hintText: hint,
+    hintMaxLines: 2,
+    hintStyle: TextStyle(
+      fontSize: 13,
+      color: AppTheme.tertiaryText(context),
+      height: 1.6,
+    ),
+    filled: true,
+    fillColor: colors.primary.withValues(alpha: 0.045),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+    prefixIcon: Icon(Icons.search_rounded, color: colors.primary),
+    suffixIcon: onClear == null
+        ? null
+        : IconButton(
+            tooltip: 'پاک کردن متن',
+            onPressed: onClear,
+            icon: const Icon(Icons.close_rounded, size: 20),
+          ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: colors.primary.withValues(alpha: 0.18)),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: colors.primary, width: 1.8),
+    ),
+  );
+}
+
+class _MealEntryAction extends StatelessWidget {
+  const _MealEntryAction({
+    super.key,
+    required this.tooltip,
+    required this.title,
+    required this.subtitle,
+    required this.asset,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+    required this.compact,
+  });
+
+  final String tooltip;
+  final String title;
+  final String subtitle;
+  final String asset;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final illustration = ExcludeSemantics(
+      child: AppImage(
+        asset,
+        height: 64,
+        width: 64,
+        cacheWidth: 192,
+        fallback: Icon(icon, size: 38, color: color),
+      ),
+    );
+    final text = Column(
+      crossAxisAlignment: compact
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          textAlign: compact ? TextAlign.center : TextAlign.start,
+          style: TextStyle(
+            color: color,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          subtitle,
+          textAlign: compact ? TextAlign.center : TextAlign.start,
+          style: TextStyle(
+            color: AppTheme.secondaryText(context),
+            fontSize: 11,
+            height: 1.6,
+          ),
+        ),
+      ],
+    );
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Ink(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                border: Border.all(color: color.withValues(alpha: 0.22)),
+                borderRadius: BorderRadius.circular(22),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    color.withValues(alpha: 0.09),
+                    color.withValues(alpha: 0.025),
+                  ],
+                ),
+              ),
+              child: compact
+                  ? Column(
+                      children: [illustration, const SizedBox(height: 6), text],
+                    )
+                  : Row(
+                      children: [
+                        illustration,
+                        const SizedBox(width: 14),
+                        Expanded(child: text),
+                        Icon(Icons.chevron_left_rounded, color: color),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FoodSuggestionRow extends StatelessWidget {
+  const _FoodSuggestionRow({
+    super.key,
+    required this.food,
+    required this.onTap,
+  });
+  final Food food;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Material(
+        color: colors.primary.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(14),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              children: [
+                ExcludeSemantics(
+                  child: food.image == null
+                      ? SizedBox(
+                          width: 46,
+                          height: 46,
+                          child: Icon(
+                            Icons.restaurant_rounded,
+                            color: colors.primary,
+                          ),
+                        )
+                      : AppImage(
+                          food.image!,
+                          width: 46,
+                          height: 46,
+                          cacheWidth: 138,
+                          fallback: const Icon(Icons.restaurant_rounded),
+                        ),
+                ),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        food.nameFa,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          height: 1.5,
+                          color: colors.primary,
+                        ),
+                      ),
+                      Text(
+                        food.group.labelFa,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: AppTheme.secondaryText(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Icon(Icons.add_circle_outline_rounded, color: colors.primary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _DraftItem {
   _DraftItem(this.item);
   final MealItem item;
+}
+
+class _FoodSearchCard extends StatelessWidget {
+  const _FoodSearchCard({required this.food, required this.onAdd});
+  final Food food;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          food.nameFa,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.primary,
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            height: 1.5,
+          ),
+        ),
+        const SizedBox(height: 7),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _FoodMetaBadge(label: food.group.labelFa),
+            ConfidenceChip(level: food.confidence),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          '${Fmt.n(food.per100.kcal.round())} کیلوکالری در ۱۰۰ گرم',
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _FoodMetaBadge(
+              label: 'پروتئین ${Fmt.macroGrams(food.per100.protein)}',
+              icon: Icons.egg_outlined,
+            ),
+            _FoodMetaBadge(
+              label: 'چربی ${Fmt.macroGrams(food.per100.fat)}',
+              icon: Icons.water_drop_outlined,
+            ),
+            _FoodMetaBadge(
+              label: 'کربو خالص ${Fmt.macroGrams(food.per100.netCarbs)}',
+              icon: Icons.grain_outlined,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        FilledButton.tonalIcon(
+          key: ValueKey('choose-food-${food.id}'),
+          onPressed: onAdd,
+          icon: const Icon(Icons.add_circle_outline, size: 19),
+          label: const Text('انتخاب مقدار'),
+        ),
+      ],
+    );
+    return SoftCard(
+      key: ValueKey('search-food-${food.id}'),
+      padding: const EdgeInsets.all(14),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final sideBySide =
+              constraints.maxWidth >= 520 &&
+              MediaQuery.textScalerOf(context).scale(14) < 20;
+          if (sideBySide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FoodArtwork(
+                  food: food,
+                  asset: food.image,
+                  label: food.nameFa,
+                  width: 220,
+                  height: 190,
+                ),
+                const SizedBox(width: 18),
+                Expanded(child: details),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FoodArtwork(
+                food: food,
+                asset: food.image,
+                label: food.nameFa,
+                height: 176,
+              ),
+              const SizedBox(height: 14),
+              details,
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DraftFoodCard extends StatelessWidget {
+  const _DraftFoodCard({
+    required this.item,
+    required this.food,
+    required this.preparation,
+    required this.asset,
+    required this.onEdit,
+    required this.onRemove,
+  });
+  final MealItem item;
+  final Food? food;
+  final FoodPreparation? preparation;
+  final String? asset;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => SoftCard(
+    key: ValueKey('draft-food-${item.uid}'),
+    onTap: onEdit,
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FoodArtwork(
+          food: food,
+          preparation: preparation,
+          asset: asset,
+          label: item.nameFa,
+          height: 150,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          item.nameFa,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
+        const SizedBox(height: 7),
+        if (food != null || preparation != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: () => showFoodDetail(
+                context,
+                label: item.nameFa,
+                asset: asset,
+                food: food,
+                preparation: preparation,
+              ),
+              icon: const Icon(Icons.menu_book_outlined, size: 18),
+              label: const Text('مواد اولیه و دستور تهیه'),
+            ),
+          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _FoodMetaBadge(
+              label: '${Fmt.n(item.grams.round())} گرم',
+              icon: Icons.scale_outlined,
+            ),
+            _FoodMetaBadge(
+              label: '${Fmt.n(item.nutrients.kcal.round())} کیلوکالری',
+            ),
+            ConfidenceChip(level: item.confidence),
+          ],
+        ),
+        const SizedBox(height: 7),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton.icon(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('تغییر مقدار'),
+            ),
+            IconButton(
+              tooltip: 'حذف ${item.nameFa}',
+              icon: const Icon(
+                Icons.remove_circle_outline,
+                color: AppTheme.saffron,
+              ),
+              onPressed: onRemove,
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _FoodMetaBadge extends StatelessWidget {
+  const _FoodMetaBadge({required this.label, this.icon});
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = Theme.of(context).colorScheme.secondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 15, color: tint),
+            const SizedBox(width: 5),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 11, color: tint, height: 1.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Portion editor (screen 16): grams + household units + oil level, showing
@@ -1005,7 +1731,26 @@ class _PortionSheetState extends State<_PortionSheet> {
           children: [
             Text(
               'مقدار مصرف — ${widget.food.nameFa}',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(height: 14),
+            FoodArtwork(
+              food: widget.food,
+              asset: widget.food.image,
+              label: widget.food.nameFa,
+              height: 210,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'اندازه وعده‌ات را انتخاب کن',
+              style: TextStyle(
+                fontSize: 12,
+                color: AppTheme.secondaryText(context),
+              ),
             ),
             const SizedBox(height: 12),
             Text(
@@ -1047,94 +1792,104 @@ class _PortionSheetState extends State<_PortionSheet> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
               ),
               const SizedBox(height: 6),
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final o in OilLevel.values)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: ChoiceChip(
-                        label: Text(switch (o) {
-                          OilLevel.low => 'کم‌روغن',
-                          OilLevel.normal => 'معمولی',
-                          OilLevel.high => 'پرروغن',
-                        }),
-                        selected: _oil == o,
-                        onSelected: (_) => setState(() => _oil = o),
-                      ),
+                    ChoiceChip(
+                      avatar: const Icon(Icons.water_drop_outlined, size: 18),
+                      label: Text(switch (o) {
+                        OilLevel.low => 'کم‌روغن',
+                        OilLevel.normal => 'معمولی',
+                        OilLevel.high => 'پرروغن',
+                      }),
+                      selected: _oil == o,
+                      onSelected: (_) => setState(() => _oil = o),
                     ),
                 ],
               ),
             ],
             const SizedBox(height: 14),
             SoftCard(
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'کالری تخمینی: ${est.displayFa} کیلوکالری',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 4,
-                          children: [
-                            Text(
-                              'پروتئین ${Fmt.macroGrams(nutrients.protein)}',
-                            ),
-                            Text(
-                              'کربوهیدرات ${Fmt.macroGrams(nutrients.carbs)}',
-                            ),
-                            Text('چربی ${Fmt.macroGrams(nutrients.fat)}'),
-                          ],
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'برآورد از جدول غذایی داخل برنامه؛ مقدار واقعی می‌تواند فرق کند.',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.tertiaryText(context),
-                          ),
-                        ),
-                        if (est.isRange)
-                          Text(
-                            'بازه به‌دلیل نامعلوم بودن مقدار/روغن',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.tertiaryText(context),
-                            ),
-                          ),
-                      ],
+                  Text(
+                    'کالری تخمینی: ${est.displayFa} کیلوکالری',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    children: [
+                      _FoodMetaBadge(
+                        label: 'پروتئین ${Fmt.macroGrams(nutrients.protein)}',
+                        icon: Icons.egg_outlined,
+                      ),
+                      _FoodMetaBadge(
+                        label: 'کربوهیدرات ${Fmt.macroGrams(nutrients.carbs)}',
+                        icon: Icons.grain_outlined,
+                      ),
+                      _FoodMetaBadge(
+                        label: 'چربی ${Fmt.macroGrams(nutrients.fat)}',
+                        icon: Icons.water_drop_outlined,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'برآورد از جدول غذایی داخل برنامه؛ مقدار واقعی می‌تواند فرق کند.',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppTheme.tertiaryText(context),
+                    ),
+                  ),
+                  if (est.isRange)
+                    Text(
+                      'بازه به‌دلیل نامعلوم بودن مقدار/روغن',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.tertiaryText(context),
+                      ),
+                    ),
                   if (est.confidence != null)
-                    ConfidenceChip(level: est.confidence),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: ConfidenceChip(level: est.confidence),
+                    ),
                 ],
               ),
             ),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('انصراف'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, _effective),
-                    child: const Text('افزودن'),
-                  ),
-                ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cancel = OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('انصراف'),
+                );
+                final add = FilledButton(
+                  onPressed: () => Navigator.pop(context, _effective),
+                  child: const Text('افزودن'),
+                );
+                if (MediaQuery.textScalerOf(context).scale(14) > 19) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [add, const SizedBox(height: 8), cancel],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: cancel),
+                    const SizedBox(width: 10),
+                    Expanded(child: add),
+                  ],
+                );
+              },
             ),
           ],
         ),

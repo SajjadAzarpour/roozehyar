@@ -1,0 +1,72 @@
+[
+  {
+    "id": "calm_01",
+    "titleFa": "درخت زندگی",
+    "asset": "assets/audio/music/calm_01.ogg",
+    "durationSeconds": 144.223515,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Ω_Bonus_Music_16bit44kOnly\\music_calm_tree_of_life.wav"
+  },
+  {
+    "id": "calm_02",
+    "titleFa": "نغمه دریاچه آرام",
+    "asset": "assets/audio/music/calm_02.ogg",
+    "durationSeconds": 92.171361,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Ω_Bonus_Music_16bit44kOnly\\music_calm_green_lake_serenade.wav"
+  },
+  {
+    "id": "calm_03",
+    "titleFa": "چنگ آرام",
+    "asset": "assets/audio/music/calm_03.ogg",
+    "durationSeconds": 21.325578,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Ω_Bonus_Music_16bit44kOnly\\music_harp_peaceful_loop.wav"
+  },
+  {
+    "id": "calm_04",
+    "titleFa": "نسیم شرقی",
+    "asset": "assets/audio/music/calm_04.ogg",
+    "durationSeconds": 131.612902,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Winds Of Japan (Loopable).wav"
+  },
+  {
+    "id": "calm_05",
+    "titleFa": "آرامش درون",
+    "asset": "assets/audio/music/calm_05.ogg",
+    "durationSeconds": 115.862086,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Spirit Within (Loopable).wav"
+  },
+  {
+    "id": "calm_06",
+    "titleFa": "امید آرام",
+    "asset": "assets/audio/music/calm_06.ogg",
+    "durationSeconds": 121.263152,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Hoping (Loopable).wav"
+  },
+  {
+    "id": "calm_07",
+    "titleFa": "صبح نو",
+    "asset": "assets/audio/music/calm_07.ogg",
+    "durationSeconds": 144.0,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\First Of The Year (Loopable).wav"
+  },
+  {
+    "id": "calm_08",
+    "titleFa": "لحظه آسودگی",
+    "asset": "assets/audio/music/calm_08.ogg",
+    "durationSeconds": 117.73585,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Finally (Loopable).wav"
+  },
+  {
+    "id": "calm_09",
+    "titleFa": "شب‌های آرام",
+    "asset": "assets/audio/music/calm_09.ogg",
+    "durationSeconds": 118.588231,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Nights Of Paris (Loopable).wav"
+  },
+  {
+    "id": "calm_10",
+    "titleFa": "آغاز دوباره",
+    "asset": "assets/audio/music/calm_10.ogg",
+    "durationSeconds": 128.0,
+    "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\New Begginings (Loopable).wav"
+  }
+]

@@ -25,6 +25,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
   final _name = TextEditingController();
   final _weight = TextEditingController(text: '1200');
   final _servings = TextEditingController(text: '4');
+  final _steps = TextEditingController();
   final _ingredients = <({Food food, double grams})>[];
   bool _hydrated = false;
 
@@ -38,6 +39,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
     _name.text = recipe.nameFa;
     _weight.text = '${recipe.finalCookedWeight}';
     _servings.text = '${recipe.servings}';
+    _steps.text = recipe.preparationSteps.join('\n');
     for (final ingredient in recipe.ingredients) {
       final food = s.foodById(ingredient.foodId);
       if (food != null) {
@@ -58,6 +60,7 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
     _name.dispose();
     _weight.dispose();
     _servings.dispose();
+    _steps.dispose();
     super.dispose();
   }
 
@@ -105,6 +108,12 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
         ],
         finalCookedWeight: finalCookedWeight,
         servings: servings,
+        image: widget.initialRecipe?.image,
+        preparationSteps: _steps.text
+            .split(RegExp(r'\r?\n'))
+            .map((step) => step.trim())
+            .where((step) => step.isNotEmpty)
+            .toList(),
       ),
     );
     if (!mounted) return;
@@ -128,127 +137,157 @@ class _RecipeEditorScreenState extends State<RecipeEditorScreen> {
         title: 'دستور غذای من',
         subtitle: 'غذای ترکیبی خانگی با محاسبه پرس',
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Center(
-            child: AppImage('custom_recipe_persian_pot', height: 120),
-          ),
-          TextField(
-            controller: _name,
-            decoration: const InputDecoration(labelText: 'نام دستور'),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _weight,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: const InputDecoration(
-                    labelText: 'وزن نهایی پخته (گرم)',
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _servings,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'تعداد پرس'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          const DecorDivider(label: 'مواد اولیه'),
-          if (_ingredients.isEmpty)
-            Padding(
-              padding: EdgeInsets.all(10),
-              child: Text(
-                'هنوز ماده‌ای اضافه نشده.',
-                style: TextStyle(color: AppTheme.tertiaryText(context)),
-              ),
+      body: ConceptBackdrop(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Center(
+              child: AppImage('custom_recipe_persian_pot', height: 120),
             ),
-          for (final i in _ingredients)
-            SoftCard(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${i.food.nameFa} — ${Fmt.n(i.grams.round())} گرم',
-                      style: const TextStyle(fontSize: 14),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'نام دستور'),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _weight,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'وزن نهایی پخته (گرم)',
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.remove_circle_outline,
-                      size: 20,
-                      color: AppTheme.saffron,
-                    ),
-                    onPressed: () => setState(() => _ingredients.remove(i)),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _servings,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'تعداد پرس'),
                   ),
-                ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            const DecorDivider(label: 'مواد اولیه'),
+            if (_ingredients.isEmpty)
+              Padding(
+                padding: EdgeInsets.all(10),
+                child: Text(
+                  'هنوز ماده‌ای اضافه نشده.',
+                  style: TextStyle(color: AppTheme.tertiaryText(context)),
+                ),
+              ),
+            for (final i in _ingredients)
+              SoftCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${i.food.nameFa} — ${Fmt.n(i.grams.round())} گرم',
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.remove_circle_outline,
+                        size: 20,
+                        color: AppTheme.saffron,
+                      ),
+                      onPressed: () => setState(() => _ingredients.remove(i)),
+                    ),
+                  ],
+                ),
+              ),
+            OutlinedButton.icon(
+              onPressed: _addIngredient,
+              icon: const Icon(Icons.add),
+              label: const Text('افزودن ماده'),
+            ),
+            const SizedBox(height: 14),
+            const DecorDivider(label: 'مراحل تهیه'),
+            TextField(
+              key: const ValueKey('recipe-preparation-steps'),
+              controller: _steps,
+              minLines: 3,
+              maxLines: 8,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+              textDirection: TextDirection.rtl,
+              decoration: const InputDecoration(
+                labelText: 'طرز تهیه (اختیاری)',
+                hintText:
+                    'هر مرحله را در یک خط بنویس.\n'
+                    'مواد را آماده کن.\n'
+                    'بپز و در ظرف سرو بریز.',
+                alignLabelWithHint: true,
               ),
             ),
-          OutlinedButton.icon(
-            onPressed: _addIngredient,
-            icon: const Icon(Icons.add),
-            label: const Text('افزودن ماده'),
-          ),
-          const SizedBox(height: 14),
-          if (_ingredients.isNotEmpty)
-            SoftCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'هر پرس:',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${Fmt.n(t.perServing.kcal.round())} کیلوکالری · '
-                        'پروتئین ${Fmt.n(t.perServing.protein.round())} · '
-                        'چربی ${Fmt.n(t.perServing.fat.round())} · '
-                        'کربو ${Fmt.n(t.perServing.netCarbs.round())} گرم',
-                        style: const TextStyle(fontSize: 13),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(
-                        'کالری هر پرس تقریباً '
-                        '${t.perServing.kcal.round()}'
-                        ' (تخمینی؛ به روغن و دستور بستگی دارد)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.secondaryText(context),
+            const SizedBox(height: 14),
+            if (_ingredients.isNotEmpty)
+              SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text(
+                          'هر پرس:',
+                          style: TextStyle(fontWeight: FontWeight.w700),
                         ),
-                      ),
-                      const Spacer(),
-                      ConfidenceChip(level: t.confidence),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${Fmt.n(t.perServing.kcal.round())} کیلوکالری · '
+                            'پروتئین ${Fmt.n(t.perServing.protein.round())} · '
+                            'چربی ${Fmt.n(t.perServing.fat.round())} · '
+                            'کربو ${Fmt.n(t.perServing.netCarbs.round())} گرم',
+                            style: const TextStyle(fontSize: 13, height: 1.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          'کالری هر پرس تقریباً '
+                          '${t.perServing.kcal.round()}'
+                          ' (تخمینی؛ به روغن و دستور بستگی دارد)',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.secondaryText(context),
+                          ),
+                        ),
+                        ConfidenceChip(level: t.confidence),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _save,
+              child: Text(
+                widget.initialRecipe == null ? 'ذخیره دستور' : 'ذخیره ویرایش',
               ),
             ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _save,
-            child: Text(
-              widget.initialRecipe == null ? 'ذخیره دستور' : 'ذخیره ویرایش',
-            ),
-          ),
-          const SizedBox(height: 30),
-        ],
+            const SizedBox(height: 30),
+          ],
+        ),
       ),
     );
   }

@@ -1,0 +1,6 @@
+{
+  "status": "superseded",
+  "authoritativeManifest": "assets/audio-source-manifest.json",
+  "prototypeGenerator": "tool/generate_ui_sounds.py",
+  "prototypeUsedForShippedAudio": false
+}

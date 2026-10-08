@@ -190,7 +190,7 @@ const List<Food> bundledFoods = [
       per100: Nutrients(kcal: 178, protein: 25, fat: 8.0, carbs: 1.5, fiber: 0.2),
       aliases: ['جوجه کباب', 'کباب تابه‌ای مرغ', 'جوجه'],
       defaultGrams: 130, defaultUnitId: 'sekh', confidence: Confidence.medium,
-      ketoFriendly: true, image: 'joojeh_kabab_plate'),
+      ketoFriendly: true, image: 'joojeh_kabab_plate_v2'),
   Food(id: 'koobideh', image: 'food_koobideh', nameFa: 'کوبیده', group: FoodGroup.kebab,
       per100: Nutrients(kcal: 222, protein: 18, fat: 16, carbs: 3.0, fiber: 0.3),
       aliases: ['کباب کوبیده', 'کوبیده'], defaultGrams: 130, defaultUnitId: 'sekh',

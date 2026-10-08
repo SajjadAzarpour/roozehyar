@@ -1,0 +1,257 @@
+[
+  {
+    "id": "who_diet",
+    "titleFa": "سازمان جهانی بهداشت: تغذیه سالم",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"
+  },
+  {
+    "id": "nhs_fruit",
+    "titleFa": "NHS: چرا میوه و سبزی مهم‌اند",
+    "url": "https://www.nhs.uk/live-well/eat-well/5-a-day/why-5-a-day/"
+  },
+  {
+    "id": "nhs_fruit_portions",
+    "titleFa": "NHS: سهم میوه و سبزی",
+    "url": "https://www.nhs.uk/live-well/eat-well/5-a-day/5-a-day-what-counts/"
+  },
+  {
+    "id": "nhs_fibre",
+    "titleFa": "NHS: فیبر بیشتر در غذا",
+    "url": "https://www.nhs.uk/live-well/eat-well/digestive-health/how-to-get-more-fibre-into-your-diet/"
+  },
+  {
+    "id": "nhs_starch",
+    "titleFa": "NHS: غذاهای نشاسته‌ای",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/starchy-foods-and-carbohydrates/"
+  },
+  {
+    "id": "nhs_meat",
+    "titleFa": "NHS: گوشت در رژیم غذایی",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/meat-nutrition/"
+  },
+  {
+    "id": "nhs_fish",
+    "titleFa": "NHS: ماهی و غذاهای دریایی",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/fish-and-shellfish-nutrition/"
+  },
+  {
+    "id": "nhs_dairy",
+    "titleFa": "NHS: لبنیات و جایگزین‌ها",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/milk-and-dairy-nutrition/"
+  },
+  {
+    "id": "nhs_fat",
+    "titleFa": "NHS: واقعیت‌های چربی غذایی",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/different-fats-nutrition/"
+  },
+  {
+    "id": "nhs_sugar",
+    "titleFa": "NHS: قند در تغذیه",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/"
+  },
+  {
+    "id": "nhs_salt",
+    "titleFa": "NHS: نمک در رژیم غذایی",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-types/salt-in-your-diet/"
+  },
+  {
+    "id": "nhs_water",
+    "titleFa": "NHS: آب و نوشیدنی‌ها",
+    "url": "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/"
+  },
+  {
+    "id": "nhs_vegan",
+    "titleFa": "NHS: تغذیه وگان متعادل",
+    "url": "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/the-vegan-diet/"
+  },
+  {
+    "id": "nhs_vegetarian",
+    "titleFa": "NHS: تغذیه گیاه‌خواری",
+    "url": "https://www.nhs.uk/live-well/eat-well/how-to-eat-a-balanced-diet/the-vegetarian-diet/"
+  },
+  {
+    "id": "fda_labels",
+    "titleFa": "FDA: خواندن برچسب تغذیه",
+    "url": "https://www.fda.gov/food/nutrition-facts-label/how-understand-and-use-nutrition-facts-label"
+  },
+  {
+    "id": "fda_serving",
+    "titleFa": "FDA: اندازه هر سهم",
+    "url": "https://www.fda.gov/food/nutrition-facts-label/serving-size-nutrition-facts-label"
+  },
+  {
+    "id": "fda_calories",
+    "titleFa": "FDA: کالری روی برچسب",
+    "url": "https://www.fda.gov/food/nutrition-facts-label/calories-nutrition-facts-label"
+  },
+  {
+    "id": "fda_added_sugars",
+    "titleFa": "FDA: قند افزوده",
+    "url": "https://www.fda.gov/food/nutrition-facts-label/added-sugars-nutrition-facts-label"
+  },
+  {
+    "id": "fda_daily_value",
+    "titleFa": "FDA: درصد نیاز روزانه",
+    "url": "https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels"
+  },
+  {
+    "id": "fda_sodium",
+    "titleFa": "FDA: سدیم در غذا",
+    "url": "https://www.fda.gov/food/nutrition-education-resources-materials/sodium-your-diet"
+  },
+  {
+    "id": "nih_iron",
+    "titleFa": "NIH: آهن و تغذیه",
+    "url": "https://ods.od.nih.gov/factsheets/Iron-Consumer/"
+  },
+  {
+    "id": "nih_calcium",
+    "titleFa": "NIH: کلسیم",
+    "url": "https://ods.od.nih.gov/factsheets/Calcium-Consumer/"
+  },
+  {
+    "id": "nih_vitd",
+    "titleFa": "NIH: ویتامین دی",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminD-Consumer/"
+  },
+  {
+    "id": "nih_b12",
+    "titleFa": "NIH: ویتامین ب۱۲",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminB12-Consumer/"
+  },
+  {
+    "id": "nih_folate",
+    "titleFa": "NIH: فولات",
+    "url": "https://ods.od.nih.gov/factsheets/Folate-Consumer/"
+  },
+  {
+    "id": "nih_magnesium",
+    "titleFa": "NIH: منیزیم",
+    "url": "https://ods.od.nih.gov/factsheets/Magnesium-Consumer/"
+  },
+  {
+    "id": "nih_potassium",
+    "titleFa": "NIH: پتاسیم",
+    "url": "https://ods.od.nih.gov/factsheets/potassium-Consumer/"
+  },
+  {
+    "id": "nih_zinc",
+    "titleFa": "NIH: روی",
+    "url": "https://ods.od.nih.gov/factsheets/Zinc-Consumer/"
+  },
+  {
+    "id": "nih_vitc",
+    "titleFa": "NIH: ویتامین سی",
+    "url": "https://ods.od.nih.gov/factsheets/VitaminC-Consumer/"
+  },
+  {
+    "id": "nih_iodine",
+    "titleFa": "NIH: ید",
+    "url": "https://ods.od.nih.gov/factsheets/Iodine-Consumer/"
+  },
+  {
+    "id": "fda_food_handling",
+    "titleFa": "FDA: آماده‌سازی ایمن غذا",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling"
+  },
+  {
+    "id": "cdc_chicken",
+    "titleFa": "CDC: ایمنی مرغ",
+    "url": "https://www.cdc.gov/food-safety/foods/chicken.html"
+  },
+  {
+    "id": "usda_leftovers",
+    "titleFa": "USDA: نگهداری غذای باقی‌مانده",
+    "url": "https://ask.fsis.usda.gov/article/How-do-I-handle-leftovers-safely"
+  },
+  {
+    "id": "usda_reheating",
+    "titleFa": "USDA: گرم‌کردن غذای باقی‌مانده",
+    "url": "https://ask.fsis.usda.gov/article/How-do-I-reheat-leftovers-safely"
+  },
+  {
+    "id": "fda_eggs",
+    "titleFa": "FDA: ایمنی تخم‌مرغ",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety"
+  },
+  {
+    "id": "fda_produce",
+    "titleFa": "FDA: شست‌وشوی میوه و سبزی",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/selecting-and-serving-produce-safely"
+  },
+  {
+    "id": "fda_fish_mercury",
+    "titleFa": "FDA: انتخاب ماهی و جیوه",
+    "url": "https://www.fda.gov/food/consumers/advice-about-eating-fish"
+  },
+  {
+    "id": "fda_allergy",
+    "titleFa": "FDA: حساسیت غذایی",
+    "url": "https://www.fda.gov/food/buy-store-serve-safe-food/food-allergies-what-you-need-know"
+  },
+  {
+    "id": "nih_lactose",
+    "titleFa": "NIDDK: تغذیه در عدم تحمل لاکتوز",
+    "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/lactose-intolerance/eating-diet-nutrition"
+  },
+  {
+    "id": "nih_coeliac",
+    "titleFa": "NIDDK: تغذیه در سلیاک",
+    "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition"
+  },
+  {
+    "id": "nih_constipation",
+    "titleFa": "NIDDK: تغذیه و یبوست",
+    "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/eating-diet-nutrition"
+  },
+  {
+    "id": "nhs_pregnancy",
+    "titleFa": "NHS: ایمنی غذا در بارداری",
+    "url": "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/"
+  },
+  {
+    "id": "nih_diabetes",
+    "titleFa": "NIDDK: زندگی سالم با دیابت",
+    "url": "https://www.niddk.nih.gov/health-information/diabetes/overview/healthy-living-with-diabetes"
+  },
+  {
+    "id": "nih_dash",
+    "titleFa": "NHLBI: الگوی غذایی دش",
+    "url": "https://www.nhlbi.nih.gov/health/dash-eating-plan"
+  },
+  {
+    "id": "nih_kidney",
+    "titleFa": "NIDDK: تغذیه در بیماری کلیه",
+    "url": "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/healthy-eating-adults-chronic-kidney-disease"
+  },
+  {
+    "id": "nih_fasting",
+    "titleFa": "NIH: شواهد و احتیاط‌های فستینگ",
+    "url": "https://newsinhealth.nih.gov/2019/12/fast-or-not-fast"
+  },
+  {
+    "id": "cdc_sleep",
+    "titleFa": "CDC: خواب و سلامت",
+    "url": "https://www.cdc.gov/sleep/about/index.html"
+  },
+  {
+    "id": "who_activity",
+    "titleFa": "سازمان جهانی بهداشت: فعالیت بدنی",
+    "url": "https://www.who.int/news-room/fact-sheets/detail/physical-activity"
+  },
+  {
+    "id": "nih_supplements",
+    "titleFa": "NIH: شناخت مکمل‌های غذایی",
+    "url": "https://ods.od.nih.gov/factsheets/WYNTK-Consumer/"
+  },
+  {
+    "id": "cdc_food_poison",
+    "titleFa": "CDC: نشانه‌های مسمومیت غذایی",
+    "url": "https://www.cdc.gov/food-safety/signs-symptoms/index.html"
+  },
+  {
+    "id": "fda_caffeine",
+    "titleFa": "FDA: کافئین و حساسیت فردی",
+    "url": "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"
+  }
+]

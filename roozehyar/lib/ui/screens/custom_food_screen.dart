@@ -113,52 +113,59 @@ class _CustomFoodScreenState extends State<CustomFoodScreen> {
         subtitle: 'قابل ویرایش و ذخیره روی همین گوشی',
         height: 96,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          if (widget.barcode != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                'بارکد ${Fmt.n(widget.barcode!)} در کاتالوگ آفلاین نبود. '
-                'می‌توانی اطلاعاتش را وارد و ذخیره کنی.',
-                style: const TextStyle(fontSize: 13, height: 1.7),
-              ),
-            ),
-          const AppImage('custom_recipe_persian_pot', height: 110),
-          _tf('نام غذا', _name, icon: Icons.edit_outlined),
-          _tf('کالری (هر ۱۰۰ گرم)', _kcal, num: true),
-          Row(
-            children: [
-              Expanded(child: _tf('پروتئین g', _p, num: true)),
-              const SizedBox(width: 8),
-              Expanded(child: _tf('چربی g', _f, num: true)),
-            ],
-          ),
-          Row(
-            children: [
-              Expanded(child: _tf('کربوهیدرات g', _c, num: true)),
-              const SizedBox(width: 8),
-              Expanded(child: _tf('فیبر g', _fb, num: true)),
-            ],
-          ),
-          _tf('مقدار پیش‌فرض (گرم)', _g, num: true),
-          const SizedBox(height: 10),
-          Text('دقت داده', style: const TextStyle(fontWeight: FontWeight.w600)),
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final cf in Confidence.values)
-                ChoiceChip(
-                  label: Text(cf.labelFa),
-                  selected: _conf == cf,
-                  onSelected: (_) => setState(() => _conf = cf),
+      body: ConceptBackdrop(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            if (widget.barcode != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'بارکد ${Fmt.n(widget.barcode!)} در کاتالوگ آفلاین نبود. '
+                  'می‌توانی اطلاعاتش را وارد و ذخیره کنی.',
+                  style: const TextStyle(fontSize: 13, height: 1.7),
                 ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: _save, child: const Text('ذخیره غذا')),
-        ],
+              ),
+            const AppImage('custom_recipe_persian_pot', height: 110),
+            _tf('نام غذا', _name, icon: Icons.edit_outlined),
+            _tf('کالری (هر ۱۰۰ گرم)', _kcal, num: true),
+            Row(
+              children: [
+                Expanded(child: _tf('پروتئین g', _p, num: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _tf('چربی g', _f, num: true)),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(child: _tf('کربوهیدرات g', _c, num: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _tf('فیبر g', _fb, num: true)),
+              ],
+            ),
+            _tf('مقدار پیش‌فرض (گرم)', _g, num: true),
+            const SizedBox(height: 10),
+            Text(
+              'دقت داده',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final cf in Confidence.values)
+                  ChoiceChip(
+                    label: Text(cf.labelFa),
+                    selected: _conf == cf,
+                    onSelected: (_) => setState(() => _conf = cf),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            FilledButton(onPressed: _save, child: const Text('ذخیره غذا')),
+          ],
+        ),
       ),
     );
   }
@@ -210,66 +217,73 @@ class FoodDetailScreen extends StatelessWidget {
         subtitle: f.group.labelFa,
         height: 96,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: AppImage(f.image ?? 'macro_nutrition_symbols', height: 140),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                '${Fmt.n(n.kcal.round())} کیلوکالری در ۱۰۰ گرم',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
+      body: ConceptBackdrop(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Center(
+              child: AppImage(
+                f.image ?? 'macro_nutrition_symbols',
+                height: 140,
               ),
-              const SizedBox(width: 8),
-              ConfidenceChip(level: f.confidence),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SoftCard(
-            child: Column(
-              children: [
-                _r('پروتئین', '${Fmt.n(n.protein.round())} g'),
-                _r('چربی', '${Fmt.n(n.fat.round())} g'),
-                _r('کربوهیدرات کل', '${Fmt.n(n.carbs.round())} g'),
-                _r('فیبر', '${Fmt.n(n.fiber.round())} g'),
-                _r('کربوهیدرات خالص', '${Fmt.n(n.netCarbs.round())} g'),
-                if (n.sugar > 0) _r('قند', '${Fmt.n(n.sugar.round())} g'),
-                if (n.sodium > 0) _r('سدیم', '${Fmt.n(n.sodium.round())} mg'),
-              ],
             ),
-          ),
-          const SizedBox(height: 12),
-          const DecorDivider(label: 'واحدهای رایج'),
-          SoftCard(
-            child: Column(
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _r(
-                  '۱ واحد پیش‌فرض',
-                  '${Fmt.n(f.defaultGrams)} گرم · ${Fmt.n(f.forGrams(f.defaultGrams).kcal.round())} کیلوکالری',
+                Text(
+                  '${Fmt.n(n.kcal.round())} کیلوکالری در ۱۰۰ گرم',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                _r('یک قاشق غذاخوری', '≈ ${Fmt.n(12 * n.kcal / 100)} kcal'),
-                _r('یک کفگیر', '≈ ${Fmt.n(60 * n.kcal / 100)} kcal'),
-                _r('یک کاسه', '≈ ${Fmt.n(250 * n.kcal / 100)} kcal'),
+                const SizedBox(width: 8),
+                ConfidenceChip(level: f.confidence),
               ],
             ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'منبع: دیتاست آفلاین نسخه $foodDatasetVersion — داده‌ها '
-            'تخمینی/مرورشده‌اند و قابل ویرایش‌اند.',
-            style: TextStyle(
-              fontSize: 11,
-              color: AppTheme.tertiaryText(context),
+            const SizedBox(height: 12),
+            SoftCard(
+              child: Column(
+                children: [
+                  _r('پروتئین', '${Fmt.n(n.protein.round())} g'),
+                  _r('چربی', '${Fmt.n(n.fat.round())} g'),
+                  _r('کربوهیدرات کل', '${Fmt.n(n.carbs.round())} g'),
+                  _r('فیبر', '${Fmt.n(n.fiber.round())} g'),
+                  _r('کربوهیدرات خالص', '${Fmt.n(n.netCarbs.round())} g'),
+                  if (n.sugar > 0) _r('قند', '${Fmt.n(n.sugar.round())} g'),
+                  if (n.sodium > 0) _r('سدیم', '${Fmt.n(n.sodium.round())} mg'),
+                ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            const DecorDivider(label: 'واحدهای رایج'),
+            SoftCard(
+              child: Column(
+                children: [
+                  _r(
+                    '۱ واحد پیش‌فرض',
+                    '${Fmt.n(f.defaultGrams)} گرم · ${Fmt.n(f.forGrams(f.defaultGrams).kcal.round())} کیلوکالری',
+                  ),
+                  _r('یک قاشق غذاخوری', '≈ ${Fmt.n(12 * n.kcal / 100)} kcal'),
+                  _r('یک کفگیر', '≈ ${Fmt.n(60 * n.kcal / 100)} kcal'),
+                  _r('یک کاسه', '≈ ${Fmt.n(250 * n.kcal / 100)} kcal'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'منبع: دیتاست آفلاین نسخه $foodDatasetVersion — داده‌ها '
+              'تخمینی/مرورشده‌اند و قابل ویرایش‌اند.',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppTheme.tertiaryText(context),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -306,74 +320,82 @@ class UserFoodsScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('غذای جدید'),
       ),
-      body: foods.isEmpty
-          ? EmptyState(
-              image: 'custom_recipe_persian_pot',
-              text: 'هنوز غذای سفارشی نساخته‌ای.',
-              action: FilledButton.icon(
-                onPressed: () => pushScoped(context, const CustomFoodScreen()),
-                icon: const Icon(Icons.add),
-                label: const Text('ساخت غذا'),
+      body: ConceptBackdrop(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
+        child: foods.isEmpty
+            ? EmptyState(
+                image: 'custom_recipe_persian_pot',
+                text: 'هنوز غذای سفارشی نساخته‌ای.',
+                action: FilledButton.icon(
+                  onPressed: () =>
+                      pushScoped(context, const CustomFoodScreen()),
+                  icon: const Icon(Icons.add),
+                  label: const Text('ساخت غذا'),
+                ),
+              )
+            : ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: foods.length,
+                itemBuilder: (context, index) {
+                  final food = foods[index];
+                  final n = food.per100;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SoftCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      child: Row(
+                        children: [
+                          const AppImage(
+                            'custom_recipe_persian_pot',
+                            height: 44,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  food.nameFa,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                                Text(
+                                  '${Fmt.n(n.kcal.round())} kcal · '
+                                  '${Fmt.n(n.protein.round())}g پروتئین در ۱۰۰ گرم',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppTheme.secondaryText(context),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'ویرایش',
+                            icon: const Icon(Icons.edit_outlined),
+                            onPressed: () => pushScoped(
+                              context,
+                              CustomFoodScreen(initialFood: food),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'حذف',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => _delete(context, s, food),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: foods.length,
-              itemBuilder: (context, index) {
-                final food = foods[index];
-                final n = food.per100;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: SoftCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        const AppImage('custom_recipe_persian_pot', height: 44),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                food.nameFa,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              Text(
-                                '${Fmt.n(n.kcal.round())} kcal · '
-                                '${Fmt.n(n.protein.round())}g پروتئین در ۱۰۰ گرم',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: AppTheme.secondaryText(context),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'ویرایش',
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () => pushScoped(
-                            context,
-                            CustomFoodScreen(initialFood: food),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'حذف',
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _delete(context, s, food),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+      ),
     );
   }
 

@@ -134,47 +134,53 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            if (_page > 0)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: IconButton(
-                  onPressed: _back,
-                  icon: const Icon(Icons.arrow_forward),
+      body: ConceptBackdrop(
+        sceneAsset: switch (_page) {
+          2 || 3 => 'page_scene_features',
+          _ => 'page_scene_dashboard',
+        },
+        child: SafeArea(
+          child: Column(
+            children: [
+              if (_page > 0)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: IconButton(
+                    onPressed: _back,
+                    icon: const Icon(Icons.arrow_forward),
+                  ),
+                ),
+              Expanded(
+                child: PageView(
+                  controller: _pageCtrl,
+                  physics: const NeverScrollableScrollPhysics(),
+                  onPageChanged: (i) => setState(() => _page = i),
+                  children: [
+                    _welcome(),
+                    _goal(),
+                    _safety(),
+                    _details(),
+                    _planSummary(),
+                  ],
                 ),
               ),
-            Expanded(
-              child: PageView(
-                controller: _pageCtrl,
-                physics: const NeverScrollableScrollPhysics(),
-                onPageChanged: (i) => setState(() => _page = i),
-                children: [
-                  _welcome(),
-                  _goal(),
-                  _safety(),
-                  _details(),
-                  _planSummary(),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _canFinish
-                      ? () {
-                          Celebration.burst(context, count: 120);
-                          _finish();
-                        }
-                      : _next,
-                  child: Text(_canFinish ? 'شروع روزیار' : 'ادامه'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _canFinish
+                        ? () {
+                            Celebration.burst(context, count: 120);
+                            _finish();
+                          }
+                        : _next,
+                    child: Text(_canFinish ? 'شروع فستینو' : 'ادامه'),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -185,11 +191,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          Assets.img('persian_garden_archway_background'),
-          fit: BoxFit.cover,
-          opacity: const AlwaysStoppedAnimation(0.18),
-        ),
         Positioned.fill(
           child: ClipPath(
             clipper: ArchClipper(),
@@ -208,7 +209,13 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   const SizedBox(height: 20),
                   const Floaty(
                     amplitude: 7,
-                    child: AppImage('welcome_keto_feast_hero', height: 220),
+                    child: AppImage(
+                      'welcome_keto_feast_hero',
+                      height: 300,
+                      width: double.infinity,
+                      fit: BoxFit.contain,
+                      cacheWidth: 900,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const AppImage('leaf_brand_emblem', height: 44),
@@ -216,8 +223,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                     'خوش آمدید',
                     style: TextStyle(
                       fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.emerald,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.emeraldDark,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -285,7 +292,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
       ),
       child: Row(
         children: [
-          AppImage(image, height: 56),
+          AppImage(image, height: 76, width: 80, fit: BoxFit.contain),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

@@ -56,7 +56,7 @@ class RoozehyarWidgetProvider : AppWidgetProvider() {
                     .apply()
             }
             val views = RemoteViews(context.packageName, R.layout.roozehyar_widget).apply {
-                setTextViewText(R.id.widget_title, values.getString(TITLE, "روزیار"))
+                setTextViewText(R.id.widget_title, values.getString(TITLE, "فستینو"))
                 setTextViewText(
                     R.id.widget_status,
                     values.getString(STATUS, "آماده شروع فست"),

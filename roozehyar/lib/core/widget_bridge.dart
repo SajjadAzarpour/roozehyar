@@ -18,7 +18,7 @@ class WidgetBridge {
     if (!Platform.isAndroid) return;
     try {
       await _channel.invokeMethod<void>('updateWidget', {
-        'title': 'روزیار',
+        'title': 'فستینو',
         'status': status,
         'details': details,
       });

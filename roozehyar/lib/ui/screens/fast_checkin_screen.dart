@@ -32,39 +32,46 @@ class _FastCheckinScreenState extends State<FastCheckinScreen> {
         title: 'حال آخر فست',
         subtitle: 'بدون قضاوت — فقط برای خودت',
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Center(
-              child: AppImage('hunger_bowl_slider', height: 110)),
-          const SizedBox(height: 8),
-          _slider('hunger', 5, hunger, (v) => setState(() => hunger = v)),
-          _slider('energy', 5, energy, (v) => setState(() => energy = v)),
-          _slider('mood', 5, mood, (v) => setState(() => mood = v)),
-          _slider('sleep', 5, sleep, (v) => setState(() => sleep = v)),
-          const SizedBox(height: 8),
-          const Text('علائم', style: TextStyle(fontWeight: FontWeight.w600)),
-          SwitchListTile(
+      body: ConceptBackdrop(
+        sceneAsset: 'page_scene_fasting',
+        decorationAsset: 'page_decor_fasting',
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const Center(child: AppImage('hunger_bowl_slider', height: 110)),
+            const SizedBox(height: 8),
+            _slider('hunger', 5, hunger, (v) => setState(() => hunger = v)),
+            _slider('energy', 5, energy, (v) => setState(() => energy = v)),
+            _slider('mood', 5, mood, (v) => setState(() => mood = v)),
+            _slider('sleep', 5, sleep, (v) => setState(() => sleep = v)),
+            const SizedBox(height: 8),
+            const Text('علائم', style: TextStyle(fontWeight: FontWeight.w600)),
+            SwitchListTile(
               value: headache,
               onChanged: (v) => setState(() => headache = v),
               title: const Text('سردرد'),
-              dense: true),
-          SwitchListTile(
+              dense: true,
+            ),
+            SwitchListTile(
               value: dizziness,
               onChanged: (v) => setState(() => dizziness = v),
               title: const Text('سرگیجه'),
-              dense: true),
-          SwitchListTile(
+              dense: true,
+            ),
+            SwitchListTile(
               value: weakness,
               onChanged: (v) => setState(() => weakness = v),
               title: const Text('ضعف'),
-              dense: true),
-          const SizedBox(height: 6),
-          Text(CheckIn.safetyMessageFa,
-              style: const TextStyle(fontSize: 12, height: 1.6)),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => Navigator.pop(
+              dense: true,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              CheckIn.safetyMessageFa,
+              style: const TextStyle(fontSize: 12, height: 1.6),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => Navigator.pop(
                 context,
                 CheckIn(
                   hunger: hunger,
@@ -74,10 +81,12 @@ class _FastCheckinScreenState extends State<FastCheckinScreen> {
                   headache: headache,
                   dizziness: dizziness,
                   weakness: weakness,
-                )),
-            child: const Text('ثبت و پایان'),
-          ),
-        ],
+                ),
+              ),
+              child: const Text('ثبت و پایان'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -99,8 +108,10 @@ class _FastCheckinScreenState extends State<FastCheckinScreen> {
                 onChanged: (v) => on(v.round()),
               ),
             ),
-            Text('${Fmt.n(value)} از ${Fmt.n(max)}',
-                style: const TextStyle(fontSize: 12)),
+            Text(
+              '${Fmt.n(value)} از ${Fmt.n(max)}',
+              style: const TextStyle(fontSize: 12),
+            ),
           ],
         ),
       ],

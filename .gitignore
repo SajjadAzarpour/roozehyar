@@ -10,3 +10,7 @@ desktop.ini
 
 # ZCode local session state
 .zcode/
+
+# Local Fastino release signing material. Keep private copies outside Git.
+/fastino-release.jks
+/fastino-release.credentials.txt

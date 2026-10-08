@@ -65,6 +65,8 @@ class ReportScreen extends StatelessWidget {
         subtitle: 'جمع‌بندی روزانه کالری و ماکروها',
       ),
       body: ConceptBackdrop(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
@@ -72,11 +74,13 @@ class ReportScreen extends StatelessWidget {
               asset: 'report_macro_ring_scene',
               title: 'گزارش امروز',
               subtitle: 'جمع‌بندی روزانه کالری و ماکروها',
-              height: 220,
+              height: 290,
               center: Text(
                 '${Fmt.n(meals.length.toString())} وعده ثبت شده',
-                style: const TextStyle(
-                  color: AppTheme.emeraldDark,
+                style: TextStyle(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppTheme.goldLight
+                      : AppTheme.emeraldDark,
                   fontWeight: FontWeight.w700,
                 ),
               ),

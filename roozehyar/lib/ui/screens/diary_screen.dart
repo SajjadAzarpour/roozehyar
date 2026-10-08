@@ -1,4 +1,4 @@
-/// «دفترچه غذایی» — day picker + meals for the selected day (spec screen 9).
+/// «دفترچه غذایی» — an illustrated journal for the selected day.
 library;
 
 import 'package:flutter/material.dart';
@@ -7,10 +7,12 @@ import '../../core/format.dart';
 import '../../core/jalali/jalali.dart';
 import '../../core/ui/theme.dart';
 import '../../data/models.dart';
+import '../../data/food_recipes.dart';
 import '../../domain/food/food.dart';
 import '../../state/app_state.dart';
 import '../motion.dart';
 import '../widgets/common.dart';
+import '../widgets/food_artwork.dart';
 import 'add_meal_screen.dart';
 
 class DiaryScreen extends StatefulWidget {
@@ -38,343 +40,355 @@ class _DiaryScreenState extends State<DiaryScreen> {
     );
   }
 
-  Widget _mealThumb(BuildContext context, AppState s, String foodId) {
-    final image = s.foodById(foodId)?.image;
-    if (image == null) {
-      return SizedBox(
-        height: 36,
-        width: 36,
-        child: Center(
-          child: Icon(
-            Icons.restaurant,
-            size: 20,
-            color: AppTheme.tertiaryText(context),
-          ),
-        ),
-      );
-    }
-    return AppImage(
-      image,
-      height: 36,
-      width: 36,
-      cacheWidth: 108,
-      fallback: Icon(
-        Icons.restaurant,
-        size: 20,
-        color: AppTheme.tertiaryText(context),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final meals = s.data.mealsFor(_day.key);
-    final total = meals.fold(Nutrients.zero, (a, m) => a + m.total);
+    final state = AppScope.of(context);
+    final meals = state.data.mealsFor(_day.key);
+    final total = meals.fold(Nutrients.zero, (sum, meal) => sum + meal.total);
+    final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: PersianAppBar(
+      appBar: const PersianAppBar(
         title: 'دفترچه غذایی',
-        subtitle: 'غذاهای امروز را ثبت و مرور کن',
+        subtitle: 'هر وعده، یک صفحه از روز تو',
       ),
       body: ConceptBackdrop(
-        child: Column(
+        sceneAsset: 'page_scene_food',
+        decorationAsset: 'page_decor_food',
+        child: ListView(
+          key: const ValueKey('diary-list'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 106),
           children: [
             _dateStrip(context),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Text(
-                      _day.longFa,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  _day.longFa,
+                  style: TextStyle(
+                    color: primary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${Fmt.n((total.kcal).round())} کیلوکالری',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.teal,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: SoftCard(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    ProgressRing(
-                      size: 108,
-                      stroke: 10,
-                      value: s.targets.kcal <= 0
-                          ? 0
-                          : total.kcal / s.targets.kcal,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            Fmt.n(total.kcal.round()),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const Text('کالری', style: TextStyle(fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'در مسیر بهتر شدن',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 15,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          _DiaryMacroRow(
-                            label: 'پروتئین',
-                            value: total.protein,
-                            target: s.targets.protein,
-                            color: AppTheme.teal,
-                          ),
-                          const SizedBox(height: 6),
-                          _DiaryMacroRow(
-                            label: 'چربی',
-                            value: total.fat,
-                            target: s.targets.fat,
-                            color: AppTheme.gold,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ),
-              ),
+                Text(
+                  '${Fmt.n(meals.length)} وعده ثبت‌شده',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.secondaryText(context),
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: meals.isEmpty
-                  ? EmptyState(
-                      image: 'empty_meal_cloche',
-                      text: 'برای این روز چیزی ثبت نشده.',
-                      action: FilledButton.icon(
-                        onPressed: () => pushScoped(
-                          context,
-                          AddMealScreen(initialDateKey: _day.key),
+            const SizedBox(height: 12),
+            _daySummary(context, state, total),
+            const SizedBox(height: 20),
+            if (meals.isEmpty)
+              EmptyState(
+                image: 'empty_meal_cloche',
+                text: 'برای این روز چیزی ثبت نشده.',
+                action: FilledButton.icon(
+                  onPressed: () => pushScoped(
+                    context,
+                    AddMealScreen(initialDateKey: _day.key),
+                  ),
+                  icon: const Icon(Icons.add),
+                  label: const Text('ثبت غذا'),
+                ),
+              )
+            else
+              for (var i = 0; i < meals.length; i++)
+                FadeSlideIn(
+                  index: i,
+                  dy: 14,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Dismissible(
+                      key: ValueKey('meal-${meals[i].uid}'),
+                      direction: DismissDirection.endToStart,
+                      background: Container(
+                        alignment: AlignmentDirectional.centerEnd,
+                        padding: const EdgeInsetsDirectional.only(end: 18),
+                        decoration: BoxDecoration(
+                          color: AppTheme.saffron.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(24),
                         ),
-                        icon: const Icon(Icons.add),
-                        label: const Text('ثبت غذا'),
+                        child: const Icon(
+                          Icons.delete_outline,
+                          color: AppTheme.saffron,
+                        ),
                       ),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        for (var mi = 0; mi < meals.length; mi++) ...[
-                          FadeSlideIn(
-                            index: mi,
-                            dy: 14,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Dismissible(
-                                key: ValueKey('meal-${meals[mi].uid}'),
-                                direction: DismissDirection.endToStart,
-                                background: Container(
-                                  alignment: AlignmentDirectional.centerEnd,
-                                  padding: const EdgeInsetsDirectional.only(
-                                    end: 18,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.saffron.withValues(
-                                      alpha: 0.16,
-                                    ),
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: const Icon(
-                                    Icons.delete_outline,
-                                    color: AppTheme.saffron,
-                                  ),
-                                ),
-                                onDismissed: (_) {
-                                  Motion.medium();
-                                  _deleteMeal(context, s, meals[mi]);
-                                },
-                                child: SoftCard(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            meals[mi].type.labelFa,
-                                            maxLines: 1,
-                                            softWrap: false,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                              color: AppTheme.emerald,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: AnimatedNumberText(
-                                              value: meals[mi].total.kcal,
-                                              builder: (context, k) => Text(
-                                                '${Fmt.n(k.round())} کیلوکالری',
-                                                textAlign: TextAlign.end,
-                                                maxLines: 1,
-                                                softWrap: false,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            icon: Icon(
-                                              Icons.edit_outlined,
-                                              size: 18,
-                                              color: AppTheme.tertiaryText(
-                                                context,
-                                              ),
-                                            ),
-                                            tooltip: 'ویرایش وعده',
-                                            onPressed: () => pushScoped(
-                                              context,
-                                              AddMealScreen(
-                                                editingMeal: meals[mi],
-                                              ),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            icon: Icon(
-                                              Icons.delete_outline,
-                                              size: 18,
-                                              color: AppTheme.tertiaryText(
-                                                context,
-                                              ),
-                                            ),
-                                            tooltip: 'حذف وعده',
-                                            onPressed: () {
-                                              Motion.medium();
-                                              _deleteMeal(
-                                                context,
-                                                s,
-                                                meals[mi],
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                      for (final i in meals[mi].items)
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            vertical: 2,
-                                          ),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                  top: 2,
-                                                ),
-                                                child: _mealThumb(
-                                                  context,
-                                                  s,
-                                                  i.foodId,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      i.nameFa,
-                                                      style: const TextStyle(
-                                                        fontSize: 13,
-                                                      ),
-                                                      maxLines: 2,
-                                                      softWrap: true,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                    ),
-                                                    const SizedBox(height: 2),
-                                                    Text(
-                                                      '${Fmt.n(i.grams.round())} گرم · ${Fmt.n(i.nutrients.kcal.round())} کالری',
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        color:
-                                                            AppTheme.secondaryText(
-                                                              context,
-                                                            ),
-                                                      ),
-                                                      maxLines: 1,
-                                                      softWrap: false,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 90),
-                      ],
+                      onDismissed: (_) {
+                        _deleteMeal(context, state, meals[i]);
+                      },
+                      child: _mealCard(context, state, meals[i]),
                     ),
-            ),
+                  ),
+                ),
           ],
         ),
       ),
       floatingActionButton: meals.isEmpty
           ? null
-          : FloatingActionButton(
+          : FloatingActionButton.extended(
               heroTag: 'diary-add',
-              backgroundColor: AppTheme.saffron,
+              backgroundColor: primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
               onPressed: () {
-                Motion.light();
                 pushScoped(context, AddMealScreen(initialDateKey: _day.key));
               },
-              child: const Icon(Icons.add, color: Colors.white),
+              icon: const Icon(Icons.add),
+              label: const Text('ثبت غذا'),
             ),
+    );
+  }
+
+  Widget _daySummary(BuildContext context, AppState state, Nutrients total) {
+    final colors = Theme.of(context).colorScheme;
+    final ring = ProgressRing(
+      size: 132,
+      stroke: 9,
+      value: state.targets.kcal <= 0 ? 0 : total.kcal / state.targets.kcal,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                Fmt.n(total.kcal.round()),
+                style: TextStyle(
+                  fontSize: 25,
+                  fontWeight: FontWeight.w800,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+          ),
+          const Text('کالری', style: TextStyle(fontSize: 11)),
+        ],
+      ),
+    );
+    final macros = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'در مسیر بهتر شدن',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'انتخاب‌های تو، در یک نگاه',
+          style: TextStyle(
+            fontSize: 11,
+            color: AppTheme.secondaryText(context),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _DiaryMacroRow(
+          label: 'پروتئین',
+          value: total.protein,
+          target: state.targets.protein,
+          color: colors.secondary,
+        ),
+        const SizedBox(height: 10),
+        _DiaryMacroRow(
+          label: 'چربی',
+          value: total.fat,
+          target: state.targets.fat,
+          color: colors.primary,
+        ),
+        const SizedBox(height: 10),
+        _DiaryMacroRow(
+          label: 'کربو خالص',
+          value: total.netCarbs,
+          target: state.targets.netCarbs,
+          color: colors.tertiary,
+        ),
+      ],
+    );
+    return SoftCard(
+      padding: const EdgeInsets.all(18),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < 330 ||
+              MediaQuery.textScalerOf(context).scale(14) > 19) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(child: ring),
+                const SizedBox(height: 18),
+                macros,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              ring,
+              const SizedBox(width: 18),
+              Expanded(child: macros),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _mealCard(BuildContext context, AppState state, Meal meal) {
+    final colors = Theme.of(context).colorScheme;
+    return SoftCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      meal.type.labelFa,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        color: colors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    AnimatedNumberText(
+                      value: meal.total.kcal,
+                      builder: (_, value) => Text(
+                        '${Fmt.n(value.round())} کیلوکالری',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: colors.secondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'ویرایش وعده',
+                icon: Icon(
+                  Icons.edit_outlined,
+                  size: 19,
+                  color: AppTheme.secondaryText(context),
+                ),
+                onPressed: () =>
+                    pushScoped(context, AddMealScreen(editingMeal: meal)),
+              ),
+              IconButton(
+                tooltip: 'حذف وعده',
+                icon: Icon(
+                  Icons.delete_outline,
+                  size: 19,
+                  color: AppTheme.secondaryText(context),
+                ),
+                onPressed: () {
+                  _deleteMeal(context, state, meal);
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (var index = 0; index < meal.items.length; index++) ...[
+            if (index > 0) ...[
+              const SizedBox(height: 14),
+              Divider(height: 1, color: AppTheme.subtleBorder(context)),
+              const SizedBox(height: 14),
+            ],
+            _mealFoodArtwork(state, meal.items[index], index == 0 ? 190 : 120),
+            const SizedBox(height: 12),
+            Text(
+              meal.items[index].nameFa,
+              style: const TextStyle(
+                fontSize: 16,
+                height: 1.6,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 10,
+              runSpacing: 6,
+              children: [
+                _diaryDetail(
+                  context,
+                  Icons.scale_outlined,
+                  '${Fmt.n(meal.items[index].grams.round())} گرم',
+                ),
+                _diaryDetail(
+                  context,
+                  Icons.local_fire_department_outlined,
+                  '${Fmt.n(meal.items[index].nutrients.kcal.round())} کالری',
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _mealFoodArtwork(AppState state, MealItem item, double height) {
+    final food = state.foodById(item.foodId);
+    UserRecipe? recipe;
+    for (final candidate in state.data.recipes) {
+      if (item.foodId == 'recipe:${candidate.uid}') {
+        recipe = candidate;
+        break;
+      }
+    }
+    return FoodArtwork(
+      food: food,
+      asset: food?.image ?? recipe?.image,
+      label: item.nameFa,
+      height: height,
+      preparation: recipe == null
+          ? null
+          : FoodPreparation.fromUserRecipe(recipe, state.foodById),
+    );
+  }
+
+  Widget _diaryDetail(BuildContext context, IconData icon, String label) {
+    final tint = Theme.of(context).colorScheme.secondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: tint),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 11, color: tint, height: 1.5),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _dateStrip(BuildContext context) {
     final start = _day.addDays(-6);
     final days = List.generate(13, (i) => start.addDays(i));
+    final colors = Theme.of(context).colorScheme;
+    final scale = MediaQuery.textScalerOf(context);
+    final dayWidth = (scale.scale(14) * 2 + 24).clamp(58.0, 120.0);
     return SizedBox(
-      height: 78,
+      height: (scale.scale(14) + scale.scale(11)) * 1.6 + 30,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -386,14 +400,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 borderRadius: BorderRadius.circular(14),
                 onTap: () => setState(() => _day = d),
                 child: Container(
-                  width: 58,
+                  width: dayWidth,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: d == _day
-                        ? AppTheme.emerald
+                        ? colors.primary
                         : Theme.of(context).cardColor,
                     border: Border.all(
-                      color: d == _day ? AppTheme.emerald : AppTheme.goldLight,
+                      color: d == _day
+                          ? colors.primary
+                          : AppTheme.subtleBorder(context),
                     ),
                   ),
                   child: Column(
@@ -401,17 +417,24 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     children: [
                       Text(
                         Fmt.n(d.day),
+                        maxLines: 1,
+                        softWrap: false,
                         style: TextStyle(
+                          fontSize: 14,
+                          height: 1.4,
                           fontWeight: FontWeight.w700,
-                          color: d == _day ? Colors.white : null,
+                          color: d == _day ? colors.onPrimary : null,
                         ),
                       ),
                       Text(
                         d.weekdayName.substring(0, 2),
+                        maxLines: 1,
+                        softWrap: false,
                         style: TextStyle(
                           fontSize: 11,
+                          height: 1.4,
                           color: d == _day
-                              ? Colors.white70
+                              ? colors.onPrimary
                               : AppTheme.secondaryText(context),
                         ),
                       ),
@@ -442,39 +465,37 @@ class _DiaryMacroRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ratio = target <= 0 ? 0.0 : (value / target).clamp(0.0, 1.0);
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: 52,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 10),
-          ),
+        Wrap(
+          spacing: 7,
+          runSpacing: 3,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+            ),
+            Text(
+              '${Fmt.n(value.round())} از ${Fmt.n(target.round())} گرم',
+              style: TextStyle(
+                fontSize: 11,
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: 5),
-        Expanded(
-          child: ClipRRect(
+        const SizedBox(height: 5),
+        TweenedDouble(
+          value: ratio,
+          builder: (_, fill, __) => ClipRRect(
             borderRadius: BorderRadius.circular(5),
             child: LinearProgressIndicator(
               minHeight: 7,
-              value: ratio,
+              value: fill,
               color: color,
               backgroundColor: color.withValues(alpha: 0.14),
-            ),
-          ),
-        ),
-        const SizedBox(width: 5),
-        SizedBox(
-          width: 38,
-          child: Text(
-            Fmt.n(value.round()),
-            textAlign: TextAlign.end,
-            style: TextStyle(
-              fontSize: 10,
-              color: color,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ),

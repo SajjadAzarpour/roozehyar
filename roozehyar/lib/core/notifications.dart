@@ -67,7 +67,7 @@ class Notifier {
     final when = closeAtLocal.subtract(lead);
     await _schedule(
       id: 1,
-      title: 'روزیار',
+      title: 'فستینو',
       body: '۳۰ دقیقه تا پایان پنجره غذا خوردن مانده.',
       atLocal: when,
       details: const NotificationDetails(
@@ -93,7 +93,7 @@ class Notifier {
     if (!_ready) return;
     await _schedule(
       id: 2,
-      title: 'روزیار',
+      title: 'فستینو',
       body:
           'به ساعت هدف فستت رسیدی. اگر راحت نیست، الان پنجره غذا خوردن باز است.',
       atLocal: atLocal,
@@ -123,7 +123,7 @@ class Notifier {
       final day = days[i];
       await _schedule(
         id: _ramadanFajrId + i,
-        title: 'روزیار — رمضان',
+        title: 'فستینو — رمضان',
         body: 'اذان صبح؛ وقت سحری رو ببند.',
         atLocal: day.fajrLocal,
         details: const NotificationDetails(
@@ -136,7 +136,7 @@ class Notifier {
       );
       await _schedule(
         id: _ramadanMaghribId + i,
-        title: 'روزیار — رمضان',
+        title: 'فستینو — رمضان',
         body: 'اذان مغرب؛ وقت افطار. با خرما و آب باز کن.',
         atLocal: day.maghribLocal,
         details: const NotificationDetails(
@@ -171,7 +171,7 @@ class Notifier {
     for (final slot in slots) {
       await _schedule(
         id: slot.id,
-        title: 'روزیار — آب',
+        title: 'فستینو — آب',
         body: slot.bodyFa,
         atLocal: slot.atLocal,
         details: const NotificationDetails(

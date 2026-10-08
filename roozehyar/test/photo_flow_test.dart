@@ -15,6 +15,7 @@ import 'package:roozehyar/ui/screens/add_meal_screen.dart';
 import 'package:roozehyar/ui/screens/missions_screen.dart';
 import 'package:roozehyar/ui/screens/progress_screen.dart';
 import 'package:roozehyar/ui/widgets/common.dart';
+import 'package:roozehyar/ui/widgets/garden_stage_artwork.dart';
 
 class _StubClassifier implements FoodClassifier {
   _StubClassifier(this.result);
@@ -55,10 +56,13 @@ void main() {
     FoodClassifierDataSource.foods = () => AppState.foods;
     state = await AppState.boot();
   });
-  tearDown(() {
+  tearDown(() async {
+    await Store().eraseAll();
+    state.dispose();
     photoAcquirer = prevAcquirer;
     FoodClassifier.instance = prevClassifier;
-    tmp.deleteSync(recursive: true);
+    Store.dirOverride = null;
+    await tmp.delete(recursive: true);
   });
 
   testWidgets(
@@ -70,7 +74,6 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final name in [
-        'header_tile_pattern',
         'barcode_scanner_yogurt_cup',
         'photo_food_recognition_camera',
         'voice_microphone_herbs',
@@ -82,6 +85,14 @@ void main() {
       }
       expect(find.byTooltip('بارکد'), findsOneWidget);
       expect(find.byTooltip('عکس غذا'), findsOneWidget);
+      expect(find.text('اسکن بارکد'), findsOneWidget);
+      expect(find.text('عکس غذا'), findsOneWidget);
+      for (final key in ['add-meal-barcode-action', 'add-meal-photo-action']) {
+        final action = find.byKey(ValueKey(key));
+        expect(tester.getSize(action).height, greaterThanOrEqualTo(100));
+        final tap = find.descendant(of: action, matching: find.byType(InkWell));
+        expect(tester.widget<InkWell>(tap).onTap, isNotNull);
+      }
       expect(tester.takeException(), isNull);
     },
   );
@@ -161,44 +172,43 @@ void main() {
     },
   );
 
-  testWidgets(
-    'garden panorama retains the current stage and six growth tiles',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(400, 900));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      await tester.pumpWidget(
-        MaterialApp(
-          home: AppScope(state: state, child: const MissionsScreen()),
-          builder: (context, child) =>
-              Directionality(textDirection: TextDirection.rtl, child: child!),
-        ),
-      );
-      await tester.pumpAndSettle();
+  testWidgets('garden artwork retains the current stage and six growth tiles', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppScope(state: state, child: const MissionsScreen()),
+        builder: (context, child) =>
+            Directionality(textDirection: TextDirection.rtl, child: child!),
+      ),
+    );
+    await tester.pumpAndSettle();
 
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is AppImage && w.name == 'missions_garden_steps',
+      ),
+      findsOneWidget,
+    );
+    for (var stage = 0; stage < 6; stage++) {
       expect(
         find.byWidgetPredicate(
-          (w) => w is AppImage && w.name == 'garden_scene_full',
+          (w) => w is GardenStageArtwork && w.stage == stage,
         ),
-        findsOneWidget,
+        findsNWidgets(stage == state.gardenStage ? 2 : 1),
       );
-      for (var stage = 0; stage < 6; stage++) {
-        expect(
-          find.byWidgetPredicate(
-            (w) => w is AppImage && w.name == 'garden_stage_$stage',
-          ),
-          findsNWidgets(stage == state.gardenStage ? 2 : 1),
-        );
-      }
-      expect(
-        find.byWidgetPredicate(
-          (w) =>
-              w is LinearProgressIndicator && w.value == (state.xp % 150) / 150,
-        ),
-        findsWidgets,
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+    }
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is LinearProgressIndicator && w.value == (state.xp % 150) / 150,
+      ),
+      findsWidgets,
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('progress scene retains the weight chart and recorded weights', (
     tester,
@@ -222,10 +232,18 @@ void main() {
 
     expect(
       find.byWidgetPredicate(
-        (w) => w is AppImage && w.name == 'progress_path_scene',
+        (w) => w is AppImage && w.name == 'persian_progress_path_v1',
       ),
       findsOneWidget,
     );
+    await tester.scrollUntilVisible(
+      find.text('وزن (۳۰ ثبت اخیر)'),
+      180,
+      scrollable: find
+          .byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical)
+          .first,
+    );
+    await tester.pumpAndSettle();
     final weightCard = find.ancestor(
       of: find.text('وزن (۳۰ ثبت اخیر)'),
       matching: find.byType(SoftCard),

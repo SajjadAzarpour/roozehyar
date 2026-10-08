@@ -31,8 +31,15 @@ class AppScope extends InheritedNotifier<AppState> {
 /// makes every feature feel like part of the same Persian garden while still
 /// leaving the content scrollable and fully native/editor-authored.
 class ConceptBackdrop extends StatelessWidget {
-  const ConceptBackdrop({super.key, required this.child});
+  const ConceptBackdrop({
+    super.key,
+    required this.child,
+    this.sceneAsset = 'page_scene_dashboard',
+    this.decorationAsset = 'page_decor_shared',
+  });
   final Widget child;
+  final String sceneAsset;
+  final String? decorationAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -41,17 +48,41 @@ class ConceptBackdrop extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Image.asset(
-          Assets.img('persian_garden_archway_background'),
+          Assets.img(sceneAsset),
           fit: BoxFit.cover,
-          opacity: AlwaysStoppedAnimation(dark ? 0.08 : 0.24),
+          cacheWidth:
+              (MediaQuery.sizeOf(context).width *
+                      MediaQuery.devicePixelRatioOf(context))
+                  .clamp(320, 1600)
+                  .round(),
+          opacity: AlwaysStoppedAnimation(dark ? 0.18 : 0.36),
           errorBuilder: (_, __, ___) => const SizedBox.shrink(),
         ),
         ColoredBox(
           color: dark
               ? const Color(0xD90B1714)
-              : AppTheme.cream.withValues(alpha: 0.78),
+              : AppTheme.cream.withValues(alpha: 0.48),
         ),
-        child,
+        if (decorationAsset != null)
+          Image.asset(
+            Assets.img('page_decor_shared'),
+            fit: BoxFit.cover,
+            opacity: AlwaysStoppedAnimation(dark ? 0.04 : 0.05),
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        if (decorationAsset != null && decorationAsset != 'page_decor_shared')
+          Image.asset(
+            Assets.img(decorationAsset!),
+            fit: BoxFit.cover,
+            opacity: AlwaysStoppedAnimation(dark ? 0.04 : 0.07),
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: child,
+          ),
+        ),
       ],
     );
   }
@@ -68,7 +99,7 @@ class ConceptHero extends StatelessWidget {
     required this.subtitle,
     this.center,
     this.action,
-    this.height = 228,
+    this.height = 300,
   });
 
   final String asset;
@@ -81,94 +112,93 @@ class ConceptHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      elevation: 5,
-      shadowColor: AppTheme.emeraldDark.withValues(alpha: 0.18),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: dark
-                ? const [Color(0xFF123D34), Color(0xFF0C211C)]
-                : const [Color(0xFFFDF8E9), Color(0xFFE4F1E1)],
+    return Column(
+      children: [
+        SizedBox(
+          height: height * 0.67,
+          width: double.infinity,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: ExcludeSemantics(
+                  child: AppImage(
+                    asset,
+                    fit: BoxFit.contain,
+                    cacheWidth: (height * 3).round(),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                end: 4,
+                bottom: 0,
+                child: ExcludeSemantics(
+                  child: AppImage(
+                    'gold_sparkle_particles',
+                    height: 48,
+                    opacity: dark ? 0.45 : 0.7,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        child: Stack(
-          children: [
-            PositionedDirectional(
-              end: -28,
-              bottom: -12,
-              child: Opacity(
-                opacity: dark ? 0.82 : 0.94,
-                child: AppImage(
-                  asset,
-                  height: height * 0.98,
-                  width: height * 0.98,
-                  cacheWidth: (height * 3).round(),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+          decoration: BoxDecoration(
+            color: dark
+                ? const Color(0xEF18352D)
+                : AppTheme.marble.withValues(alpha: 0.94),
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(
+              color: dark
+                  ? AppTheme.gold.withValues(alpha: 0.45)
+                  : AppTheme.goldLight.withValues(alpha: 0.75),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.emeraldDark.withValues(alpha: 0.10),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: dark ? Colors.white : AppTheme.emeraldDark,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 23,
+                  height: 1.35,
                 ),
               ),
-            ),
-            PositionedDirectional(
-              start: 20,
-              top: 18,
-              end: height * 0.48,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: dark ? Colors.white : AppTheme.emeraldDark,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 21,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: dark
-                          ? Colors.white70
-                          : AppTheme.ink.withValues(alpha: 0.72),
-                      fontSize: 12,
-                      height: 1.7,
-                    ),
-                  ),
-                  if (center != null) ...[const SizedBox(height: 10), center!],
-                  if (action != null) ...[const SizedBox(height: 10), action!],
-                ],
-              ),
-            ),
-            PositionedDirectional(
-              start: 16,
-              bottom: 10,
-              child: ExcludeSemantics(
-                child: AppImage(
-                  'gold_sparkle_particles',
-                  height: 48,
-                  opacity: dark ? 0.45 : 0.7,
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: dark
+                      ? Colors.white70
+                      : AppTheme.secondaryText(context),
+                  fontSize: 13,
+                  height: 1.65,
                 ),
               ),
-            ),
-          ],
+              if (center != null) ...[const SizedBox(height: 10), center!],
+              if (action != null) ...[const SizedBox(height: 12), action!],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-/// Deep-emerald arched app bar matching the design concepts (screens 5, 9,
-/// 22, 25): dark-green gradient band, rounded bottom edge, white Persian
-/// title over a gold subtitle line.
+/// Light garden header that lets the page artwork and emerald headings lead.
 class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
   const PersianAppBar({
     super.key,
@@ -177,7 +207,7 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.lead,
     this.bottom,
-    this.height = 120,
+    this.height = 80,
   });
   final String title;
   final String? subtitle;
@@ -193,12 +223,13 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = ModalRoute.of(context)?.canPop ?? false;
+    final dark = isDark(context);
     return AppBar(
       toolbarHeight: height,
+      centerTitle: false,
       automaticallyImplyLeading: false,
       backgroundColor: Colors.transparent,
-      elevation: 6,
-      shadowColor: AppTheme.emeraldDark.withValues(alpha: 0.35),
+      elevation: 0,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
@@ -208,35 +239,27 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
           borderRadius: const BorderRadius.vertical(
             bottom: Radius.circular(26),
           ),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: isDark(context)
-                ? const [
-                    Color(0xFF062B24),
-                    AppTheme.emeraldDark,
-                    Color(0xFF0E5B4F),
-                  ]
-                : const [AppTheme.emeraldDark, AppTheme.emerald, AppTheme.teal],
+          color: dark ? const Color(0xFF122820) : AppTheme.marble,
+          border: Border(
+            bottom: BorderSide(
+              color: AppTheme.goldLight.withValues(alpha: 0.20),
+            ),
           ),
         ),
-        child: const Stack(
+        child: Stack(
           children: [
             Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 48,
+              left: -45,
+              top: -55,
+              height: 200,
+              width: 200,
               child: IgnorePointer(
                 child: ExcludeSemantics(
                   child: AppImage(
-                    'header_tile_pattern',
-                    height: 48,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.bottomCenter,
-                    opacity: 0.12,
-                    cacheWidth: 768,
+                    'page_decor_shared',
+                    fit: BoxFit.contain,
+                    opacity: dark ? 0.09 : 0.17,
+                    cacheWidth: 480,
                   ),
                 ),
               ),
@@ -244,11 +267,11 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
             Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: 0),
                 child: AppImage(
                   'persian_divider_flourish',
-                  height: 22,
-                  opacity: 0.55,
+                  height: 18,
+                  opacity: dark ? 0.45 : 0.65,
                 ),
               ),
             ),
@@ -259,8 +282,13 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
           lead ??
           (canPop
               ? IconButton(
-                  icon: const Icon(Icons.arrow_forward),
-                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: () async {
+                    if (await Navigator.of(context).maybePop()) {
+                      Motion.dismiss();
+                    }
+                  },
                 )
               : null),
       title: Column(
@@ -269,26 +297,32 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-              fontSize: 20,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: dark ? Colors.white : AppTheme.emeraldDark,
+              fontWeight: FontWeight.w800,
+              fontSize: 22,
+              height: 1.05,
             ),
           ),
           if (subtitle != null)
             Text(
               subtitle!,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppTheme.goldLight,
+              style: TextStyle(
+                color: dark ? AppTheme.goldLight : AppTheme.teal,
                 fontSize: 12,
-                height: 1.4,
+                height: 1.15,
               ),
             ),
         ],
       ),
       titleTextStyle: null,
-      iconTheme: const IconThemeData(color: Colors.white),
+      iconTheme: IconThemeData(
+        color: dark ? Colors.white : AppTheme.emeraldDark,
+      ),
       actions: actions,
       bottom: bottom,
     );
@@ -303,16 +337,19 @@ class PersianAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// destination feels like it grows in rather than slabbing on.
 Future<T?> pushScoped<T>(BuildContext context, Widget page) {
   final state = AppScope.of(context);
-  Motion.selection();
+  final reduced = Motion.reduced(context);
+  Motion.navigate();
   return Navigator.push<T>(
     context,
     PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 320),
-      reverseTransitionDuration: const Duration(milliseconds: 240),
-      transitionsBuilder: (_, anim, __, child) {
-        if (Motion.reduced(context)) {
-          return FadeTransition(opacity: anim, child: child);
-        }
+      transitionDuration: reduced
+          ? Duration.zero
+          : const Duration(milliseconds: 320),
+      reverseTransitionDuration: reduced
+          ? Duration.zero
+          : const Duration(milliseconds: 240),
+      transitionsBuilder: (routeContext, anim, __, child) {
+        if (Motion.reduced(routeContext)) return child;
         return FadeTransition(
           opacity: Tween(begin: 0.0, end: 1.0).animate(
             CurvedAnimation(
@@ -477,39 +514,53 @@ class _ElevatingCard extends StatefulWidget {
 }
 
 class _ElevatingCardState extends State<_ElevatingCard> {
-  static const goldHint = Color(0xFFE4C666);
   bool _hover = false;
   bool _down = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onTap != null;
-    final target = (_hover || _down) ? 8.0 : 3.0;
+    final reduced = Motion.reduced(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final target = (_hover || _down || _focused) ? 4.0 : 0.0;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: interactive ? target : 0),
-      duration: const Duration(milliseconds: 160),
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 160),
       curve: Curves.easeOut,
       builder: (context, lift, _) => Card(
-        color: Theme.of(context).brightness == Brightness.dark
+        color: dark
             ? const Color(0xF2182924)
-            : Colors.white.withValues(alpha: 0.91),
+            : AppTheme.marble.withValues(alpha: 0.95),
         surfaceTintColor: Colors.transparent,
         elevation: lift,
         shadowColor: AppTheme.emeraldDark.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: goldHint),
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(
+            color: _focused
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: dark ? 0.10 : 0.07),
+            width: _focused ? 1.6 : 0.8,
+          ),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(24),
           onTap: widget.onTap,
           onTapDown: interactive ? (_) => setState(() => _down = true) : null,
           onTapUp: interactive ? (_) => setState(() => _down = false) : null,
           onTapCancel: interactive ? () => setState(() => _down = false) : null,
           onHover: interactive ? (v) => setState(() => _hover = v) : null,
+          onFocusChange: interactive
+              ? (v) => setState(() => _focused = v)
+              : null,
           child: AnimatedScale(
-            scale: _down ? 0.98 : 1,
-            duration: const Duration(milliseconds: 140),
+            scale: !reduced && _down ? 0.98 : 1,
+            duration: reduced
+                ? Duration.zero
+                : const Duration(milliseconds: 140),
             curve: Curves.easeOut,
             child: widget.child,
           ),
@@ -538,10 +589,9 @@ class ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final c = color ?? theme.colorScheme.primary;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
+    return TweenedDouble(
+      value: value,
       duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
       builder: (context, v, _) => SizedBox(
         width: size,
         height: size,
@@ -600,7 +650,10 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.value != value || old.color != color;
+      old.value != value ||
+      old.color != color ||
+      old.track != track ||
+      old.stroke != stroke;
 }
 
 /// Macro bar: label, value/target, colored bar.

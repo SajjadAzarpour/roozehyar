@@ -1,4 +1,4 @@
-# روزیار — RoozehYar (offline Iranian fasting & keto assistant)
+# فستینو — Fastino (offline Iranian fasting & keto assistant)
 
 Flutter implementation of `IRANIAN_OFFLINE_FASTING_KETO_APP_BUILD_PLAN.md`.
 Persian-first, fully RTL, **100% offline after install** — no backend, no
@@ -10,7 +10,7 @@ accounts, no analytics, no network permission.
 flutter pub get
 flutter analyze            # 0 issues
 flutter test               # all tests green
-flutter build apk --release   # ~30 MB + ~4–8 MB classifier overhead once the model ships; release APK has no INTERNET permission
+flutter build apk --release   # signed APK; release has no INTERNET permission
 ```
 
 For a production Android release, copy `android/key.properties.example` to
@@ -21,8 +21,9 @@ keystore at the configured path, and run:
 flutter build appbundle --release
 ```
 
-Without `key.properties`, release builds intentionally fall back to the debug
-key for local verification only.
+Release builds require `android/key.properties` and the dedicated Fastino
+signing key; missing credentials stop the build. All future app builds use
+Release mode. See [project instructions](../AGENTS.md).
 
 The release Android manifest carries an explicit
 `<uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>`

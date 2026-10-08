@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "preparedAtUtc": "2026-10-08T06:04:49.235785+00:00",
+  "preparedBy": "tool/prepare_audio_library.py",
+  "sourceRoot": "D:\\Unity Projects\\Test Files\\Test Files\\Assets",
+  "selectionBasis": "Named calm/peaceful and piano collections; objective full-decoding, loudness, peak and duration checks. No human listening review claimed.",
+  "music": [
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Ω_Bonus_Music_16bit44kOnly\\music_calm_tree_of_life.wav",
+      "sourceSha256": "93cc59fd9df32f39059d96dd4457473a954909823b97985c0449eb8e1320ed95",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_01.ogg",
+      "sha256": "c0a726140ebdc83835f8966c0bc3cb3f50272d4f3397c30780c1954a4f36d56d",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 144.223515,
+        "bytes": 2080612,
+        "integratedLufs": -23.99,
+        "truePeakDbtp": -12.21,
+        "loudnessRangeLu": 8.7,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -11.49,
+        "sourceLoudnessRangeLu": 8.7,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-11.49:measured_TP=-0.07:measured_LRA=8.70:measured_thresh=-21.71:offset=-0.04,afade=t=in:st=0:d=0.02,afade=t=out:st=144.20351500:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Ω_Bonus_Music_16bit44kOnly\\music_calm_green_lake_serenade.wav",
+      "sourceSha256": "889e5cf2e11e556237461739fd2029a1c6ac40950e84089e03b45cea2961047a",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_02.ogg",
+      "sha256": "5ce97cc2c57d8a63a4d1efe14320f580b7a7c9e4954e8f1e51917604382e8bbb",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 92.171361,
+        "bytes": 1344066,
+        "integratedLufs": -23.97,
+        "truePeakDbtp": -12.27,
+        "loudnessRangeLu": 5.7,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -19.02,
+        "sourceLoudnessRangeLu": 5.7,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-19.02:measured_TP=-7.26:measured_LRA=5.70:measured_thresh=-29.21:offset=0.86,afade=t=in:st=0:d=0.02,afade=t=out:st=92.15136100:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Ω_Bonus_Music_16bit44kOnly\\music_harp_peaceful_loop.wav",
+      "sourceSha256": "188ca010121f9b733ba1cb8b77584f3a3631910b4da9fd2f958f401503b6afd1",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_03.ogg",
+      "sha256": "68adfb35fccc7f0fd22f2c3c54ee9e1dc34eb0d7fa9eb3ba29ef011978f03dda",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 21.325578,
+        "bytes": 307662,
+        "integratedLufs": -23.98,
+        "truePeakDbtp": -9.99,
+        "loudnessRangeLu": 1.1,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -16.71,
+        "sourceLoudnessRangeLu": 1.0,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-16.71:measured_TP=-2.52:measured_LRA=1.00:measured_thresh=-26.76:offset=0.02,afade=t=in:st=0:d=0.02,afade=t=out:st=21.30557800:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Winds Of Japan (Loopable).wav",
+      "sourceSha256": "af1cd97080adef021c4294cfad8dcbbc6465f26d0f7e7b5e421fc0d3ef5f06b6",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_04.ogg",
+      "sha256": "a267d4effaf9a80665d5cad587924b2e1190e8f8368f9ce7a7d87337c09d0f9c",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 131.612902,
+        "bytes": 1243319,
+        "integratedLufs": -23.96,
+        "truePeakDbtp": -10.37,
+        "loudnessRangeLu": 8.0,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -15.23,
+        "sourceLoudnessRangeLu": 8.1,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-15.23:measured_TP=-1.78:measured_LRA=8.10:measured_thresh=-25.57:offset=0.09,afade=t=in:st=0:d=0.02,afade=t=out:st=131.59290200:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Spirit Within (Loopable).wav",
+      "sourceSha256": "efc5060929f9b2ffbdc7a2fd95a32b8a8009bd9cc6bcbc780c1c6932f2e1ec52",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_05.ogg",
+      "sha256": "74d098d6aff97a21343c4d13def2ffef72b0c24eb108f45b57ecdedea9f9a85e",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 115.862086,
+        "bytes": 975157,
+        "integratedLufs": -23.99,
+        "truePeakDbtp": -9.57,
+        "loudnessRangeLu": 2.6,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -14.44,
+        "sourceLoudnessRangeLu": 2.7,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-14.44:measured_TP=-0.05:measured_LRA=2.70:measured_thresh=-24.52:offset=-0.15,afade=t=in:st=0:d=0.02,afade=t=out:st=115.84208600:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Hoping (Loopable).wav",
+      "sourceSha256": "c3e7036805ed321be03bf25635138d3b044d86a76268d0b31027e667da2e7ec2",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_06.ogg",
+      "sha256": "9cee4c7bcffe5287ac7658ba70b00fe574dd2f508598f8e4c460dcd8bd58cf39",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 121.263152,
+        "bytes": 1152016,
+        "integratedLufs": -24.0,
+        "truePeakDbtp": -12.2,
+        "loudnessRangeLu": 5.8,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -11.41,
+        "sourceLoudnessRangeLu": 5.8,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-11.41:measured_TP=-0.04:measured_LRA=5.80:measured_thresh=-21.74:offset=0.11,afade=t=in:st=0:d=0.02,afade=t=out:st=121.24315200:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\First Of The Year (Loopable).wav",
+      "sourceSha256": "4467b808196b636ab417eb751905653acdeb7e9eed32cae183ae5cd4cc90a9d7",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_07.ogg",
+      "sha256": "e0b978a88b17c897b5a50435119269eb16f8f5de83dac363075e324e6c2a3d07",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 144.0,
+        "bytes": 1388126,
+        "integratedLufs": -23.98,
+        "truePeakDbtp": -10.55,
+        "loudnessRangeLu": 5.7,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -13.17,
+        "sourceLoudnessRangeLu": 5.7,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-13.17:measured_TP=-0.04:measured_LRA=5.70:measured_thresh=-23.40:offset=0.03,afade=t=in:st=0:d=0.02,afade=t=out:st=143.98000000:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Finally (Loopable).wav",
+      "sourceSha256": "fa0f529bc29f0087d67cdd9dab0f85e220b1ff6a3cec6d3595796cb148d50f14",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_08.ogg",
+      "sha256": "b0301d1efbfe7cf1fb99178462e278d3f0ca4db99b711902903a4468279d0104",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 117.73585,
+        "bytes": 1117174,
+        "integratedLufs": -23.97,
+        "truePeakDbtp": -9.19,
+        "loudnessRangeLu": 5.2,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -17.08,
+        "sourceLoudnessRangeLu": 5.2,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-17.08:measured_TP=-2.35:measured_LRA=5.20:measured_thresh=-27.10:offset=-0.73,afade=t=in:st=0:d=0.02,afade=t=out:st=117.71585000:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\Nights Of Paris (Loopable).wav",
+      "sourceSha256": "7f38a560c05b3ea75e42f95ab227f81f22d1973c21a140e7435c87cd871a2558",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_09.ogg",
+      "sha256": "e300be852a0d991603c3bdb0cfc9b4ab18cd92f11ced16679d16cf957d5810cb",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 118.588231,
+        "bytes": 1138116,
+        "integratedLufs": -23.99,
+        "truePeakDbtp": -10.33,
+        "loudnessRangeLu": 3.8,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -13.68,
+        "sourceLoudnessRangeLu": 3.8,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-13.68:measured_TP=-0.04:measured_LRA=3.80:measured_thresh=-23.68:offset=0.12,afade=t=in:st=0:d=0.02,afade=t=out:st=118.56823100:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Everything Bundle\\Ultimate Music Bundle\\Ultimate Piano Music\\New Begginings (Loopable).wav",
+      "sourceSha256": "f377050838b47fd91778ee1e845d55e1233b5ae1b69348bbab5b33ef315f06d0",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/music/calm_10.ogg",
+      "sha256": "241032d3c3ab63bd88c1d085110736ad3977c5e4156f95127c4420bca85b3b02",
+      "metadata": {
+        "codec": "vorbis",
+        "sampleRate": 44100,
+        "channels": 2,
+        "bitsPerSample": 0,
+        "durationSeconds": 128.0,
+        "bytes": 1228604,
+        "integratedLufs": -23.99,
+        "truePeakDbtp": -12.15,
+        "loudnessRangeLu": 4.0,
+        "completeSourceDuration": true
+      },
+      "transforms": {
+        "normalization": "Two-pass EBU R128 loudnorm, -24 LUFS / -3 dBTP / LRA 11",
+        "sourceIntegratedLufs": -11.55,
+        "sourceLoudnessRangeLu": 4.1,
+        "filters": "loudnorm=I=-24:TP=-3:LRA=11:linear=true:measured_I=-11.55:measured_TP=-0.04:measured_LRA=4.10:measured_thresh=-21.61:offset=-0.29,afade=t=in:st=0:d=0.02,afade=t=out:st=127.98000000:d=0.02",
+        "encoding": "Ogg Vorbis quality 4, stereo, 44100 Hz",
+        "edgeFadeSeconds": 0.02,
+        "trimmed": false
+      }
+    }
+  ],
+  "uiSounds": [
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Clicks & Taps\\UI Click Tap Subtle (mono).wav",
+      "sourceSha256": "31dee9509f2626d292ae4c7c5690c3153b36c526d04d4984e5b8b225e6550f4a",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_selection.wav",
+      "sha256": "bb6467074d553cd6e37180a66b05c705370337baa22715ffb35439a4e833e95f",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.017279,
+        "bytes": 1602,
+        "peakDbfs": -12.0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,lowpass=f=7000,afade=t=in:st=0:d=0.00200000,afade=t=out:st=0.01439917:d=0.00287983,volume=-0.2000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "targetPeakDbfs": -12,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Gamemaster Audio - Pro Sound Collection\\Water\\water_drop_drip_single_06.wav",
+      "sourceSha256": "16656313ecfd1359a57f6aff1de2eafadb65b01d13135570e9b53618a90e8bb7",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_water.wav",
+      "sha256": "978d564fc03c3045317c7b41615664c8f14fd8ef10802ac438f67d2067d6f58d",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.317732,
+        "bytes": 28102,
+        "peakDbfs": -12.0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,lowpass=f=7000,afade=t=in:st=0:d=0.00200000,afade=t=out:st=0.30572900:d=0.01200000,volume=-3.8000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "targetPeakDbfs": -12,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Universal Sound FX\\PUZZLES\\PUZZLE_Success_Piano_Two_Note_Fast_Soft_Dry_stereo.wav",
+      "sourceSha256": "a31c5894042a28410d5d89a321f2f440045069b002c7c8c631c2da2e98aed254",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_success.wav",
+      "sha256": "74701d99f1a5137c0ba3c686ea28228cb507fe7b9640a32d61580ed07dcda27d",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.48381,
+        "bytes": 42750,
+        "peakDbfs": -12.0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,lowpass=f=7000,afade=t=in:st=0:d=0.00200000,afade=t=out:st=0.47181000:d=0.01200000,volume=3.8000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "targetPeakDbfs": -12,
+        "trimmed": false
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Beeps\\UI Beep Double Quick Smooth (stereo).wav",
+      "sourceSha256": "66606eb28014f05bbc2f868861eb6081022e18b19b50cd8788a733219e162a70",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_navigation.wav",
+      "sha256": "9b02748c247f1fa5c240b66802339d8f91ebdf1a332f459bfd28c897931eca34",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.18,
+        "bytes": 15954,
+        "peakDbfs": -21.004,
+        "rmsDbfs": -34.874,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=39690,aresample=44100,atempo=1.0,highpass=f=70,lowpass=f=2300,apad=whole_dur=0.18,atrim=duration=0.18,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.12000000:d=0.06000000,volume=-9.5000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.156848,
+        "targetDurationSeconds": 0.18,
+        "targetPeakDbfs": -21,
+        "pitchFactor": 0.9,
+        "tempoFactor": 1.0,
+        "reversed": false,
+        "lowpassHz": 2300,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.06,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Appear Disappear\\UI Animate Zap Subtle Appear (stereo).wav",
+      "sourceSha256": "bb806b5f9b02ec018460ccc78b4c9cff869d2444921137eb0f918bf637d268af",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_reveal.wav",
+      "sha256": "671146e0b7824918ccaf47d9a6469106786cd2de6a6296356410832fcb3350e3",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.26,
+        "bytes": 23010,
+        "peakDbfs": -21.953,
+        "rmsDbfs": -36.982,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=39690,aresample=44100,atempo=1.0,highpass=f=70,lowpass=f=2400,apad=whole_dur=0.26,atrim=duration=0.26,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.17500000:d=0.08500000,volume=-8.1000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.223492,
+        "targetDurationSeconds": 0.26,
+        "targetPeakDbfs": -22,
+        "pitchFactor": 0.9,
+        "tempoFactor": 1.0,
+        "reversed": false,
+        "lowpassHz": 2400,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Appear Disappear\\UI Animate Zap Subtle Disappear (stereo).wav",
+      "sourceSha256": "495ab461531f17eaac905c24886903f26fd7afc6ab945f19b7aaba3b7ddf33b3",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_dismiss.wav",
+      "sha256": "114162622a8607f2a2d44391288c1b9ca4ccb6efbbbf872b2d5a937206811b81",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.24,
+        "bytes": 21246,
+        "peakDbfs": -22.003,
+        "rmsDbfs": -37.491,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=42336,aresample=44100,atempo=1.0,highpass=f=70,lowpass=f=2200,apad=whole_dur=0.24,atrim=duration=0.24,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.16000000:d=0.08000000,volume=-10.2000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.223492,
+        "targetDurationSeconds": 0.24,
+        "targetPeakDbfs": -22,
+        "pitchFactor": 0.96,
+        "tempoFactor": 1.0,
+        "reversed": false,
+        "lowpassHz": 2200,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.08,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Toggles\\UI Toggle Clean Deep Enable (stereo).wav",
+      "sourceSha256": "79794fada769dd337b1c70f18241dc657fcecf5e04e762449a5c63e417cfe8b8",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_toggle_on.wav",
+      "sha256": "044adfb0d0b12c84c1612bf5e753f4c9d5d6cc0cbdea2cc0ea4f51c0870b462f",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.18,
+        "bytes": 15954,
+        "peakDbfs": -20.031,
+        "rmsDbfs": -34.309,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=41895,aresample=44100,atempo=1.185,highpass=f=70,lowpass=f=2500,apad=whole_dur=0.18,atrim=duration=0.18,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.12000000:d=0.06000000,volume=-17.3000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.202721,
+        "targetDurationSeconds": 0.18,
+        "targetPeakDbfs": -20,
+        "pitchFactor": 0.95,
+        "tempoFactor": 1.185,
+        "reversed": false,
+        "lowpassHz": 2500,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.06,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Toggles\\UI Toggle Clean Deep Disable (stereo).wav",
+      "sourceSha256": "774fee0d5521a799bf377d80dd584fade65c83f4cce6390d448dcea1d6d41bc8",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_toggle_off.wav",
+      "sha256": "4c8eb5854ac697cb9cf2d49cd30639ed011e73bb73bb5bf51cc55ed6b898af4a",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.18,
+        "bytes": 15954,
+        "peakDbfs": -19.984,
+        "rmsDbfs": -34.836,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=41895,aresample=44100,atempo=1.168,highpass=f=70,lowpass=f=2400,apad=whole_dur=0.18,atrim=duration=0.18,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.12000000:d=0.06000000,volume=-17.5000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.199864,
+        "targetDurationSeconds": 0.18,
+        "targetPeakDbfs": -20,
+        "pitchFactor": 0.95,
+        "tempoFactor": 1.168,
+        "reversed": false,
+        "lowpassHz": 2400,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.06,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Universal Sound FX\\PUZZLES\\PUZZLE_Success_Piano_Three_Note_Fast_Soft_Dry_stereo.wav",
+      "sourceSha256": "e129d04028cd72f95d0f2abad44b863ecf2355faef9ca59c44bdb9e0e549ec5e",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_favorite.wav",
+      "sha256": "5935ab28a0eb20939224225e96c15b09098b4fc7493418bb0e9068817e5d2e66",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.38,
+        "bytes": 33594,
+        "peakDbfs": -17.956,
+        "rmsDbfs": -30.313,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=41895,aresample=44100,atempo=1.0,highpass=f=70,lowpass=f=3400,apad=whole_dur=0.38,atrim=duration=0.38,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.29500000:d=0.08500000,volume=-6.3000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.358844,
+        "targetDurationSeconds": 0.38,
+        "targetPeakDbfs": -18,
+        "pitchFactor": 0.95,
+        "tempoFactor": 1.0,
+        "reversed": false,
+        "lowpassHz": 3400,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Beeps\\UI Beep Double Quick Smooth (stereo).wav",
+      "sourceSha256": "66606eb28014f05bbc2f868861eb6081022e18b19b50cd8788a733219e162a70",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_undo.wav",
+      "sha256": "5dbb7d3e23b398934206754e46f2569529cb774a16ebdfda3e1127e1eeaf1969",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.25,
+        "bytes": 22128,
+        "peakDbfs": -21.034,
+        "rmsDbfs": -33.479,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,areverse,asetrate=35280,aresample=44100,atempo=0.8,highpass=f=70,lowpass=f=2000,apad=whole_dur=0.25,atrim=duration=0.25,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.16666667:d=0.08333333,volume=-3.6000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.156848,
+        "targetDurationSeconds": 0.25,
+        "targetPeakDbfs": -21,
+        "pitchFactor": 0.8,
+        "tempoFactor": 0.8,
+        "reversed": true,
+        "lowpassHz": 2000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.08333333333333333,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Universal Sound FX\\PUZZLES\\PUZZLE_Success_Piano_Two_Note_Fast_Soft_Dry_stereo.wav",
+      "sourceSha256": "a31c5894042a28410d5d89a321f2f440045069b002c7c8c631c2da2e98aed254",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_fasting_start.wav",
+      "sha256": "0b0083b598a62b3cf495c29a669d667db8b2691cbc1d0fa5e24d6a28087b563a",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.5,
+        "bytes": 44178,
+        "peakDbfs": -18.987,
+        "rmsDbfs": -29.205,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=43218,aresample=44100,atempo=1.0,highpass=f=70,lowpass=f=3200,apad=whole_dur=0.5,atrim=duration=0.5,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.41500000:d=0.08500000,volume=-3.3000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.48381,
+        "targetDurationSeconds": 0.5,
+        "targetPeakDbfs": -19,
+        "pitchFactor": 0.98,
+        "tempoFactor": 1.0,
+        "reversed": false,
+        "lowpassHz": 3200,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\Universal Sound FX\\PUZZLES\\PUZZLE_Success_Piano_Three_Note_Fast_Bright_Soft_Dry_stereo.wav",
+      "sourceSha256": "f92735c2077ed90ee98aa1a63709a54c2a0179fd1aeb108c2cdd8cf1f33ed814",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_fasting_complete.wav",
+      "sha256": "06ca08145cd22b1abff528fe2eaa2da23b550538b04a19e74cba360e5fe29ebd",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.65,
+        "bytes": 57408,
+        "peakDbfs": -18.017,
+        "rmsDbfs": -30.23,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=37485,aresample=44100,atempo=0.7,highpass=f=70,lowpass=f=3100,apad=whole_dur=0.65,atrim=duration=0.65,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.56500000:d=0.08500000,volume=-1.1000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.377143,
+        "targetDurationSeconds": 0.65,
+        "targetPeakDbfs": -18,
+        "pitchFactor": 0.85,
+        "tempoFactor": 0.7,
+        "reversed": false,
+        "lowpassHz": 3100,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "trimmedOrPadded": true
+      }
+    },
+    {
+      "source": "D:\\Unity Projects\\Test Files\\Test Files\\Assets\\USER INTERFACES\\Clicks & Taps\\UI Click Tap Hybrid Smooth (mono).wav",
+      "sourceSha256": "58c5745b16ba22ff8cfb355782b8bae37ea0d75751f35fb677fab94656fe7c44",
+      "sourceUnchanged": true,
+      "asset": "assets/audio/ui_capture.wav",
+      "sha256": "239d372f81b75db4fd0a529473919dab6dfdbd316855069e52d2e89e45eb35bb",
+      "metadata": {
+        "codec": "pcm_s16le",
+        "sampleRate": 44100,
+        "channels": 1,
+        "bitsPerSample": 16,
+        "durationSeconds": 0.2,
+        "bytes": 17718,
+        "peakDbfs": -21.043,
+        "rmsDbfs": -37.468,
+        "clippedSamples": 0,
+        "firstSample": 0,
+        "lastSample": 0
+      },
+      "transforms": {
+        "filters": "aformat=channel_layouts=mono,aresample=44100,asetrate=33075,aresample=44100,atempo=1.0,highpass=f=70,lowpass=f=2000,aecho=0.8:0.5:45|85:0.16|0.08,apad=whole_dur=0.2,atrim=duration=0.2,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.012,afade=t=out:st=0.13333333:d=0.06666667,volume=2.7000dB",
+        "encoding": "PCM16 WAV, mono, 44100 Hz",
+        "sourceDurationSeconds": 0.020045,
+        "targetDurationSeconds": 0.2,
+        "targetPeakDbfs": -21,
+        "pitchFactor": 0.75,
+        "tempoFactor": 1.0,
+        "reversed": false,
+        "lowpassHz": 2000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.06666666666666667,
+        "trimmedOrPadded": true
+      }
+    }
+  ],
+  "interactionSoundsPreparedAtUtc": "2026-10-08T09:46:59.227605+00:00",
+  "interactionSoundsReproduceCommand": "python tool/prepare_audio_library.py --interaction-sounds-only --replace-existing",
+  "interactionSelectionBasis": "Named subtle/smooth/clean-deep UI and soft piano sources; softened spectral content, gentle fades, exact short durations and -18 to -22 dBFS peak targets. No human listening review claimed."
+}

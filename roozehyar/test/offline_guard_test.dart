@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roozehyar/core/ui/theme.dart';
 import 'package:roozehyar/data/food_db.dart';
 import 'package:roozehyar/data/store.dart';
 
@@ -25,8 +26,11 @@ void main() {
 
   group('bundled food images', () {
     test('all curated core foods have an existing bundled image', () async {
-      expect(bundledFoods.length, greaterThanOrEqualTo(140),
-          reason: 'curated Dart core shrank unexpectedly');
+      expect(
+        bundledFoods.length,
+        greaterThanOrEqualTo(140),
+        reason: 'curated Dart core shrank unexpectedly',
+      );
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       final assets = manifest.listAssets().toSet();
       for (final food in bundledFoods) {
@@ -38,11 +42,11 @@ void main() {
       }
     });
 
-    test('preserves the 12 existing image mappings', () {
+    test('curated image mappings retain their intended dishes', () {
       const existing = {
         'ghormeh-sabzi': 'ghormeh_sabzi_bowl',
         'ash-reshteh': 'saffron_rice_stew_platter',
-        'joojeh-kabab': 'joojeh_kabab_plate',
+        'joojeh-kabab': 'joojeh_kabab_plate_v2',
         'mah-salmon': 'salmon_salad_plate',
         'tokhm-morgh': 'vegetable_omelet_plate',
         'omelet-sabzi': 'vegetable_omelet_plate',
@@ -71,15 +75,20 @@ void main() {
             .toSet();
         final foods = await Store.loadFoods();
         final conventions = {
-          for (final food in foods)
-            'food_${food.id.replaceAll('-', '_')}.png',
+          for (final food in foods) 'food_${food.id.replaceAll('-', '_')}.png',
         };
-        expect(files.length, greaterThanOrEqualTo(135),
-            reason: 'curated core tiles went missing');
+        expect(
+          files.length,
+          greaterThanOrEqualTo(135),
+          reason: 'curated core tiles went missing',
+        );
         // Every dropped-in image must match the food_<id> convention of a
         // real food (core or shard) — catches typo'd filenames.
-        expect(files.difference(conventions), isEmpty,
-            reason: 'food_*.png files with no matching food id');
+        expect(
+          files.difference(conventions),
+          isEmpty,
+          reason: 'food_*.png files with no matching food id',
+        );
         // The curated core set must stay fully illustrated: conventional
         // tiles keep the food_<id> name and must exist on disk; the 12
         // hand-made keys are pinned by the mapping + decode tests above.
@@ -96,51 +105,53 @@ void main() {
       },
     );
 
-    test('every food image — core, shard and reward overlays — decodes',
-        () async {
-      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-      final assets = manifest.listAssets().toSet();
-      // Everything the diary/add-meal/rewards screens can ever show:
-      // core hand-made keys, every food_<id> convention tile (core + shard,
-      // generated in waves), and the garden-theme overlays.
-      final images = <String>{
-        ...bundledFoods.map((food) => food.image!).map((k) => '$k.png'),
-        for (final a in assets)
-          if (a.startsWith('assets/img/food_') && a.endsWith('.png'))
-            a.substring('assets/img/'.length),
-        'garden_theme_blossom.png',
-        'garden_theme_night.png',
-      };
-      expect(images, isNot(contains(null)));
-      for (final image in images) {
-        final path = 'assets/img/$image';
-        try {
-          final data = await rootBundle.load(path);
-          final codec = await ui.instantiateImageCodec(
-            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          );
+    test(
+      'every food image — core, shard and reward overlays — decodes',
+      () async {
+        final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+        final assets = manifest.listAssets().toSet();
+        // Everything the diary/add-meal/rewards screens can ever show:
+        // core hand-made keys, every food_<id> convention tile (core + shard,
+        // generated in waves), and the garden-theme overlays.
+        final images = <String>{
+          ...bundledFoods.map((food) => food.image!).map((k) => '$k.png'),
+          for (final a in assets)
+            if (a.startsWith('assets/img/food_') && a.endsWith('.png'))
+              a.substring('assets/img/'.length),
+          'garden_theme_blossom.png',
+          'garden_theme_night.png',
+        };
+        expect(images, isNot(contains(null)));
+        for (final image in images) {
+          final path = 'assets/img/$image';
           try {
-            final frame = await codec.getNextFrame();
+            final data = await rootBundle.load(path);
+            final codec = await ui.instantiateImageCodec(
+              data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+            );
             try {
-              expect(frame.image.width, greaterThan(0), reason: path);
-              expect(frame.image.height, greaterThan(0), reason: path);
+              final frame = await codec.getNextFrame();
+              try {
+                expect(frame.image.width, greaterThan(0), reason: path);
+                expect(frame.image.height, greaterThan(0), reason: path);
+              } finally {
+                frame.image.dispose();
+              }
             } finally {
-              frame.image.dispose();
+              codec.dispose();
             }
-          } finally {
-            codec.dispose();
+          } catch (error) {
+            fail('Failed to decode $path: $error');
           }
-        } catch (error) {
-          fail('Failed to decode $path: $error');
         }
-      }
-    });
+      },
+    );
   });
 
   test(
-    'all 12 Group B keys are referenced in lib and bundled images decode',
+    'shared UI artwork stays bundled and current screen artwork decodes',
     () async {
-      const keys = [
+      const legacyKeys = [
         'header_tile_pattern',
         'nav_home_leaf',
         'mission_checkin_bell',
@@ -154,6 +165,26 @@ void main() {
         'ramadan_lantern_night',
         'garden_ornament_corner_pair',
       ];
+      const currentKeys = [
+        'page_decor_shared',
+        'page_decor_food',
+        'page_decor_growth',
+        'page_decor_wellbeing',
+        'page_scene_dashboard',
+        'page_scene_features',
+        'page_scene_progress',
+        'page_scene_wellbeing',
+        'missions_garden_steps',
+        'progress_path_plant_steps',
+        'reward_leaf_coin',
+        'persian_fasting_garden_v1',
+        'persian_table_editorial_v1',
+        'persian_wellbeing_tea_v1',
+        'persian_progress_path_v1',
+        'persian_learning_library_v1',
+        'persian_water_carafe_v1',
+        'garden_growth_atlas_v1',
+      ];
       final sources = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
@@ -162,14 +193,18 @@ void main() {
           .join('\n');
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       final assets = manifest.listAssets().toSet();
-      expect(keys.toSet(), hasLength(12));
-      for (final key in keys) {
+      expect(legacyKeys.toSet(), hasLength(12));
+      // Pin the artwork used by the current UI; retired decorative keys still
+      // need to remain bundled and decodable for existing themes/content.
+      for (final key in currentKeys) {
         expect(
-          sources,
-          contains("'$key'"),
-          reason: 'Unreferenced Group B key: $key',
+          sources.contains("'$key'"),
+          isTrue,
+          reason: 'Unreferenced current UI artwork: $key',
         );
-        final path = 'assets/img/$key.png';
+      }
+      for (final key in {...legacyKeys, ...currentKeys}) {
+        final path = Assets.img(key);
         expect(assets, contains(path), reason: path);
         try {
           final data = await rootBundle.load(path);

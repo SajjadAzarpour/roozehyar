@@ -13,6 +13,11 @@ val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
+if (gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+    require(keystorePropertiesFile.exists()) {
+        "Release signing requires android/key.properties and the Fastino release keystore."
+    }
+}
 
 android {
     namespace = "ir.roozehyar.roozehyar"
@@ -58,20 +63,15 @@ android {
 
     buildTypes {
         release {
-            // Uses the developer's key.properties when supplied. The debug
-            // fallback keeps local verification possible before a production
-            // keystore is created.
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
+            // Production builds always use the dedicated developer keystore.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("com.github.cafebazaar.Poolakey:poolakey:2.2.0")
 }
 
 // Photo inference uses the TFLite CPU interpreter. The Flutter plugin also

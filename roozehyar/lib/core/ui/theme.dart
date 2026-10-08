@@ -6,8 +6,8 @@ library;
 import 'package:flutter/material.dart';
 
 class AppTheme {
-  static const cream = Color(0xFFF7F1E3);
-  static const marble = Color(0xFFFBF7EE);
+  static const cream = Color(0xFFF8F6EF);
+  static const marble = Color(0xFFFFFEFA);
   static const emerald = Color(0xFF0E5B4F);
   static const emeraldDark = Color(0xFF093F36);
   static const teal = Color(0xFF147D6E);
@@ -16,6 +16,9 @@ class AppTheme {
   static const goldLight = Color(0xFFE4C666);
   static const saffron = Color(0xFFC0392B);
   static const ink = Color(0xFF21312C);
+  static const mint = Color(0xFFDFF0E6);
+  static const peach = Color(0xFFF6E4D1);
+  static const sky = Color(0xFFE4EEF4);
 
   static ThemeData light() => _base(Brightness.light);
   static ThemeData dark() => _base(Brightness.dark);
@@ -42,9 +45,9 @@ class AppTheme {
       seedColor: emerald,
       brightness: b,
       primary: isDark ? goldLight : emerald,
-      secondary: cobalt,
+      secondary: isDark ? const Color(0xFF97BBED) : cobalt,
       surface: isDark ? const Color(0xFF14201D) : marble,
-      error: saffron,
+      error: isDark ? const Color(0xFFFFB4A9) : saffron,
     );
     final bg = isDark ? const Color(0xFF0E1715) : cream;
     return ThemeData(
@@ -66,14 +69,14 @@ class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: isDark ? const Color(0xFF182622) : Colors.white,
+        color: isDark ? const Color(0xFF182622) : marble,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(
-            color: isDark ? gold.withValues(alpha: 0.15) : goldLight,
-            width: 1,
+            color: scheme.onSurface.withValues(alpha: isDark ? 0.10 : 0.07),
+            width: 0.8,
           ),
         ),
       ),
@@ -86,9 +89,9 @@ class AppTheme {
             fontWeight: FontWeight.w700,
             fontSize: 16,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       ),
@@ -101,7 +104,7 @@ class AppTheme {
             fontWeight: FontWeight.w500,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(18),
           ),
         ),
       ),
@@ -133,8 +136,28 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: emerald, width: 1.6),
+          borderSide: BorderSide(color: scheme.primary, width: 1.6),
         ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.35),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 8,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: isDark ? const Color(0xFF16221F) : Colors.white,
@@ -213,6 +236,14 @@ class Assets {
       'persian_garden_archway_background',
       'ramadan_night_mosque_background',
       'app_icon_crescent_bowl',
+      'page_scene_dashboard',
+      'page_scene_fasting',
+      'page_scene_food',
+      'page_scene_progress',
+      'page_scene_wellbeing',
+      'page_scene_missions',
+      'page_scene_learning',
+      'page_scene_features',
     };
     return 'assets/img/$name.${jpgs.contains(name) ? 'jpg' : 'png'}';
   }

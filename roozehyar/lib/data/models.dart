@@ -297,6 +297,7 @@ class UserRecipe {
     required this.finalCookedWeight,
     required this.servings,
     this.image,
+    this.preparationSteps = const [],
   });
   final String uid;
   final String nameFa;
@@ -304,6 +305,7 @@ class UserRecipe {
   final double finalCookedWeight;
   final int servings;
   final String? image;
+  final List<String> preparationSteps;
 
   Map<String, dynamic> toJson() => {
     'uid': uid,
@@ -312,6 +314,7 @@ class UserRecipe {
     'w': finalCookedWeight,
     's': servings,
     'image': image,
+    'preparationSteps': preparationSteps,
   };
   factory UserRecipe.fromJson(Map<String, dynamic> j) => UserRecipe(
     uid: j['uid'] as String,
@@ -327,6 +330,14 @@ class UserRecipe {
     finalCookedWeight: (j['w'] as num).toDouble(),
     servings: j['s'] as int,
     image: j['image'] as String?,
+    preparationSteps:
+        (j['preparationSteps'] is List
+                ? j['preparationSteps'] as List
+                : const [])
+            .whereType<String>()
+            .map((step) => step.trim())
+            .where((step) => step.isNotEmpty)
+            .toList(),
   );
 }
 
@@ -552,6 +563,7 @@ class AppData {
     required this.weights,
     required this.measurements,
     required this.water,
+    this.waterGoalClaimedDays = const {},
     required this.wellbeing,
     required this.sessions,
     required this.history,
@@ -563,6 +575,10 @@ class AppData {
     required this.shoppingChecked,
     required this.darkMode,
     required this.persianDigits,
+    this.soundEnabled = true,
+    this.musicEnabled = true,
+    this.musicTrackId,
+    this.musicVolume = 0.12,
     required this.activeTimerThemeId,
     required this.activeGardenThemeId,
     required this.hydrationEnabled,
@@ -576,6 +592,9 @@ class AppData {
   final List<WeightEntry> weights;
   final List<BodyMeasurement> measurements;
   final List<WaterEntry> water;
+
+  /// Days that already earned hydration goal XP, retained after undoing a log.
+  final Set<String> waterGoalClaimedDays;
   final List<WellbeingEntry> wellbeing;
   final FastingSession? sessions; // active session (single)
   final List<FastHistory> history;
@@ -588,12 +607,23 @@ class AppData {
   final Map<String, bool> shoppingChecked;
   final bool darkMode;
   final bool persianDigits;
+
+  /// Quiet optional local interaction cues; existing users can mute in Settings.
+  final bool soundEnabled;
+
+  /// Quiet music starts enabled; later mute, track and volume choices persist.
+  final bool musicEnabled;
+  final String? musicTrackId;
+  final double musicVolume;
+
   /// Selected cosmetic unlocks (lib/domain/gamification/rewards.dart).
   final String? activeTimerThemeId;
   final String? activeGardenThemeId;
+
   /// Hydration reminders (lib/domain/hydration/hydration.dart).
   final bool hydrationEnabled;
   final int hydrationIntervalMin;
+
   /// Suppress hydration nudges while a fast is running (dry-fasting users).
   final bool hydrationSkipFast;
 
@@ -629,6 +659,7 @@ class AppData {
     List<WeightEntry>? weights,
     List<BodyMeasurement>? measurements,
     List<WaterEntry>? water,
+    Set<String>? waterGoalClaimedDays,
     List<WellbeingEntry>? wellbeing,
     FastingSession? sessions,
     bool clearSession = false,
@@ -641,6 +672,11 @@ class AppData {
     Map<String, bool>? shoppingChecked,
     bool? darkMode,
     bool? persianDigits,
+    bool? soundEnabled,
+    bool? musicEnabled,
+    String? musicTrackId,
+    bool clearMusicTrack = false,
+    double? musicVolume,
     String? activeTimerThemeId,
     bool clearTimerTheme = false,
     String? activeGardenThemeId,
@@ -655,6 +691,7 @@ class AppData {
     weights: weights ?? this.weights,
     measurements: measurements ?? this.measurements,
     water: water ?? this.water,
+    waterGoalClaimedDays: waterGoalClaimedDays ?? this.waterGoalClaimedDays,
     wellbeing: wellbeing ?? this.wellbeing,
     sessions: clearSession ? null : (sessions ?? this.sessions),
     history: history ?? this.history,
@@ -666,8 +703,16 @@ class AppData {
     shoppingChecked: shoppingChecked ?? this.shoppingChecked,
     darkMode: darkMode ?? this.darkMode,
     persianDigits: persianDigits ?? this.persianDigits,
-    activeTimerThemeId: clearTimerTheme ? null : (activeTimerThemeId ?? this.activeTimerThemeId),
-    activeGardenThemeId: clearGardenTheme ? null : (activeGardenThemeId ?? this.activeGardenThemeId),
+    soundEnabled: soundEnabled ?? this.soundEnabled,
+    musicEnabled: musicEnabled ?? this.musicEnabled,
+    musicTrackId: clearMusicTrack ? null : (musicTrackId ?? this.musicTrackId),
+    musicVolume: musicVolume ?? this.musicVolume,
+    activeTimerThemeId: clearTimerTheme
+        ? null
+        : (activeTimerThemeId ?? this.activeTimerThemeId),
+    activeGardenThemeId: clearGardenTheme
+        ? null
+        : (activeGardenThemeId ?? this.activeGardenThemeId),
     hydrationEnabled: hydrationEnabled ?? this.hydrationEnabled,
     hydrationIntervalMin: hydrationIntervalMin ?? this.hydrationIntervalMin,
     hydrationSkipFast: hydrationSkipFast ?? this.hydrationSkipFast,
@@ -697,6 +742,7 @@ class AppData {
     'weights': weights.map((e) => e.toJson()).toList(),
     'measurements': measurements.map((e) => e.toJson()).toList(),
     'water': water.map((e) => e.toJson()).toList(),
+    'waterGoalClaimedDays': waterGoalClaimedDays.toList(),
     'wellbeing': wellbeing.map((e) => e.toJson()).toList(),
     'session': sessions?.toJson(),
     'history': history.map((e) => e.toJson()).toList(),
@@ -708,6 +754,12 @@ class AppData {
     'shoppingChecked': shoppingChecked,
     'darkMode': darkMode,
     'persianDigits': persianDigits,
+    'soundEnabled': soundEnabled,
+    // Versioned choices distinguish a new explicit mute from the old default.
+    'musicPreferenceVersion': 1,
+    'musicEnabled': musicEnabled,
+    'musicTrackId': musicTrackId,
+    'musicVolume': musicVolume,
     'activeTimerThemeId': activeTimerThemeId,
     'activeGardenThemeId': activeGardenThemeId,
     'hydrationEnabled': hydrationEnabled,
@@ -730,6 +782,9 @@ class AppData {
     water: (j['water'] as List? ?? [])
         .map((e) => WaterEntry.fromJson(e as Map<String, dynamic>))
         .toList(),
+    waterGoalClaimedDays: (j['waterGoalClaimedDays'] as List? ?? [])
+        .whereType<String>()
+        .toSet(),
     wellbeing: (j['wellbeing'] as List? ?? [])
         .map((e) => WellbeingEntry.fromJson(e as Map<String, dynamic>))
         .toList(),
@@ -756,12 +811,39 @@ class AppData {
     ),
     darkMode: j['darkMode'] as bool? ?? false,
     persianDigits: j['persianDigits'] as bool? ?? true,
+    soundEnabled: j['soundEnabled'] is bool ? j['soundEnabled'] as bool : true,
+    musicEnabled: _musicEnabledFromJson(j),
+    musicTrackId: j['musicTrackId'] is String
+        ? j['musicTrackId'] as String
+        : null,
+    musicVolume: j['musicVolume'] is num && (j['musicVolume'] as num).isFinite
+        ? (j['musicVolume'] as num).toDouble().clamp(0.0, 0.35)
+        : 0.12,
     activeTimerThemeId: j['activeTimerThemeId'] as String?,
     activeGardenThemeId: j['activeGardenThemeId'] as String?,
     hydrationEnabled: j['hydrationEnabled'] as bool? ?? false,
     hydrationIntervalMin: j['hydrationIntervalMin'] as int? ?? 120,
     hydrationSkipFast: j['hydrationSkipFast'] as bool? ?? false,
   );
+
+  static bool _musicEnabledFromJson(Map<String, dynamic> json) {
+    final enabled = json['musicEnabled'];
+    if (enabled is! bool) return true;
+    final version = json['musicPreferenceVersion'];
+    if (version is int && version >= 1) return enabled;
+    if (enabled) return true;
+
+    // Earlier builds persisted false even when music was never configured.
+    // A selected track or changed volume indicates a prior intentional choice;
+    // preserve that mute. Untouched legacy defaults adopt the new default once
+    // saved. Subsequent explicit mutes carry the version above and stay muted.
+    final track = json['musicTrackId'];
+    final volume = json['musicVolume'];
+    final configuredTrack = track is String && track.trim().isNotEmpty;
+    final configuredVolume =
+        volume is num && volume.isFinite && volume.toDouble() != 0.12;
+    return !configuredTrack && !configuredVolume;
+  }
 }
 
 /// Jalali "today" helper for all dateKey usage.

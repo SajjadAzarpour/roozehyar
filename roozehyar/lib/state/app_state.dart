@@ -8,6 +8,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../core/format.dart';
+import '../core/app_sounds.dart';
+import '../core/app_music.dart';
 import '../core/jalali/jalali.dart';
 import '../core/notifications.dart';
 import '../core/widget_bridge.dart';
@@ -22,9 +24,12 @@ import '../domain/health/health_sync.dart';
 import '../domain/nutrition/nutrition_engine.dart';
 import '../domain/ramadan/ramadan.dart';
 import '../domain/safety/safety.dart';
+import '../domain/subscription/subscription_access.dart';
 
 class AppState extends ChangeNotifier {
-  AppState._(this.data);
+  AppState._(this.data, this.subscription);
+
+  final SubscriptionAccess subscription;
 
   static final Store _store = Store();
   static List<Food> _foods = const [];
@@ -32,14 +37,22 @@ class AppState extends ChangeNotifier {
   static List<Food>? _foodByIdOwner;
   static Map<String, Food> _foodByIdMap = const {};
 
-  static Future<AppState> boot() async {
+  static Future<AppState> boot({SubscriptionAccess? subscription}) async {
+    // Start the introductory period before onboarding or loading profile data.
+    final access = subscription ?? await SubscriptionAccess.boot();
     final d = await _store.load();
     // Bundled dataset + user-created foods.
     _foods = [
       ...await Store.loadFoods(),
       for (final uf in d.userFoods) uf.asFood(),
     ];
-    final state = AppState._(d);
+    final state = AppState._(d, access);
+    AppSounds.instance.configure(enabled: d.soundEnabled);
+    AppMusic.instance.configure(
+      enabled: d.musicEnabled,
+      trackId: d.musicTrackId,
+      volume: d.musicVolume,
+    );
     if (d.sessions != null && d.sessions!.status != SessionStatus.stopped) {
       state._startTicker();
       unawaited(state._syncFastNotifications());
@@ -56,6 +69,12 @@ class AppState extends ChangeNotifier {
   AppData data;
   Timer? _ticker;
   DateTime now = DateTime.now();
+
+  /// Refresh time-derived UI without persistence or platform-service work.
+  void refreshClock() {
+    now = DateTime.now();
+    notifyListeners();
+  }
 
   /// In-memory Health Connect peek for the dashboard (spec post-MVP). Never
   /// persisted and never prompts — null while unavailable or unauthorized,
@@ -492,6 +511,7 @@ class AppState extends ChangeNotifier {
     }
     data = data.copyWith(meals: meals, xp: xp);
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.success));
   }
 
   /// Whole Jalali days between [dateKey] and the nearest earlier logged day;
@@ -514,6 +534,7 @@ class AppState extends ChangeNotifier {
     final meals = [...data.meals]..[index] = meal;
     data = data.copyWith(meals: meals);
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.success));
   }
 
   Future<Meal?> removeMeal(String uid) async {
@@ -527,6 +548,7 @@ class AppState extends ChangeNotifier {
       ],
     );
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.dismiss));
     return removed;
   }
 
@@ -538,6 +560,7 @@ class AppState extends ChangeNotifier {
       ..sort((a, b) => a.loggedAtUtc.compareTo(b.loggedAtUtc));
     data = data.copyWith(meals: meals);
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.undo));
   }
 
   Future<void> saveUserFood(UserFood f) async {
@@ -553,6 +576,7 @@ class AppState extends ChangeNotifier {
       f.asFood(),
     ];
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.success));
   }
 
   Future<void> deleteUserFood(String uid) async {
@@ -571,6 +595,7 @@ class AppState extends ChangeNotifier {
         if (f.id != 'user:$uid') f,
     ];
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.dismiss));
   }
 
   Future<void> saveRecipe(UserRecipe r) async {
@@ -582,9 +607,11 @@ class AppState extends ChangeNotifier {
       ],
     );
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.success));
   }
 
   Future<void> deleteRecipe(String uid) async {
+    if (!data.recipes.any((recipe) => recipe.uid == uid)) return;
     data = data.copyWith(
       recipes: [
         for (final r in data.recipes)
@@ -592,11 +619,13 @@ class AppState extends ChangeNotifier {
       ],
     );
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.dismiss));
   }
 
   bool isShoppingChecked(String key) => data.shoppingChecked[key] ?? false;
 
   Future<void> setShoppingChecked(String key, bool checked) async {
+    if (isShoppingChecked(key) == checked) return;
     final values = {...data.shoppingChecked};
     if (checked) {
       values[key] = true;
@@ -605,26 +634,103 @@ class AppState extends ChangeNotifier {
     }
     data = data.copyWith(shoppingChecked: values);
     await _persist();
+    unawaited(
+      AppSounds.instance.play(checked ? UiSound.toggleOn : UiSound.toggleOff),
+    );
   }
 
   // ── Water & wellbeing ────────────────────────────────────────────────
-  Future<void> addWater(int ml) async {
-    if (ml <= 0) return;
-    final wk = todayKey();
-    final before = data.waterFor(wk);
-    data = data.copyWith(
-      water: [
-        ...data.water,
-        WaterEntry(dateKey: wk, ml: ml),
-      ],
-    );
-    var xp = data.xp;
-    if (before < targets.waterMl && data.waterFor(wk) >= targets.waterMl) {
-      xp += xpRules['water_goal']!.xp;
-    }
-    data = data.copyWith(xp: xp);
-    await _persist();
+  Future<void> _waterQueue = Future<void>.value();
+
+  /// Keep an undo/retry from racing another hydration write. Other state
+  /// changes remain intact if a failed write needs its own delta rolled back.
+  Future<T> _waterMutation<T>(Future<T> Function() action) {
+    final result = _waterQueue.then((_) => action());
+    _waterQueue = result.then<void>((_) {}, onError: (_) {});
+    return result;
   }
+
+  Future<void> addWater(int ml) async {
+    await addWaterWithUndo(ml);
+  }
+
+  /// Returns the exact entry that a short-lived snackbar may undo. An old or
+  /// equal-valued entry never removes a different log, even after a restart.
+  Future<WaterEntry?> addWaterWithUndo(int ml) {
+    if (ml <= 0) return Future.value();
+    return _waterMutation(() async {
+      final wk = todayKey();
+      final before = data.waterFor(wk);
+      final entry = WaterEntry(dateKey: wk, ml: ml);
+      final reachedGoal = before + ml >= targets.waterMl;
+      final alreadyClaimed = data.waterGoalClaimedDays.contains(wk);
+      final award = reachedGoal && before < targets.waterMl && !alreadyClaimed
+          ? xpRules['water_goal']!.xp
+          : 0;
+      data = data.copyWith(
+        water: [...data.water, entry],
+        xp: data.xp + award,
+        waterGoalClaimedDays: {
+          ...data.waterGoalClaimedDays,
+          if (reachedGoal) wk,
+        },
+      );
+      try {
+        await _persist();
+      } catch (_) {
+        data = data.copyWith(
+          water: [
+            for (final water in data.water)
+              if (!identical(water, entry)) water,
+          ],
+          xp: data.xp - award,
+          waterGoalClaimedDays: {
+            for (final day in data.waterGoalClaimedDays)
+              if (day != wk || alreadyClaimed) day,
+          },
+        );
+        notifyListeners();
+        rethrow;
+      }
+      return entry;
+    });
+  }
+
+  /// Undo only this original log; repeated undo is harmless. Goal XP stays
+  /// earned, with its daily claim persisted so undo/re-add cannot farm it.
+  Future<bool> undoWater(WaterEntry entry) => _waterMutation(() async {
+    final index = data.water.indexWhere((water) => identical(water, entry));
+    if (index < 0) return false;
+    final alreadyClaimed = data.waterGoalClaimedDays.contains(entry.dateKey);
+    // Legacy saved data had no claim field. A completed goal is treated as
+    // already rewarded before its original entry is removed.
+    final wasAtGoal = data.waterFor(entry.dateKey) >= targets.waterMl;
+    final water = [...data.water]..removeAt(index);
+    data = data.copyWith(
+      water: water,
+      waterGoalClaimedDays: {
+        ...data.waterGoalClaimedDays,
+        if (wasAtGoal) entry.dateKey,
+      },
+    );
+    try {
+      await _persist();
+    } catch (_) {
+      final restored = [...data.water]
+        ..insert(min(index, data.water.length), entry);
+      data = data.copyWith(
+        water: restored,
+        waterGoalClaimedDays: {
+          for (final day in data.waterGoalClaimedDays)
+            if (day != entry.dateKey || alreadyClaimed) day,
+        },
+      );
+      notifyListeners();
+      rethrow;
+    }
+    unawaited(AppSounds.instance.play(UiSound.undo));
+    return true;
+  });
 
   Future<void> logWellbeing(WellbeingEntry w) async {
     final alreadyLogged = data.wellbeing.any((e) => e.dateKey == w.dateKey);
@@ -646,6 +752,7 @@ class AppState extends ChangeNotifier {
       xp: data.xp + (xpRules['lesson_done']?.xp ?? 0),
     );
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.success));
   }
 
   WellbeingEntry? wellbeingFor(String key) {
@@ -700,6 +807,7 @@ class AppState extends ChangeNotifier {
     _startTicker();
     await _syncFastNotifications();
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.fastingStart));
   }
 
   Future<void> pauseFast() async {
@@ -711,6 +819,7 @@ class AppState extends ChangeNotifier {
     s.pausedAtUtc = nowUtc;
     await _syncFastNotifications();
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.toggleOff));
   }
 
   Future<void> resumeFast() async {
@@ -725,6 +834,7 @@ class AppState extends ChangeNotifier {
     s.status = SessionStatus.running;
     await _syncFastNotifications();
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.toggleOn));
   }
 
   /// Explicit user correction of a mis-set timer. Positive delta adds elapsed
@@ -742,6 +852,7 @@ class AppState extends ChangeNotifier {
     s.lastElapsed = s.elapsedAt(nowUtc);
     await _syncFastNotifications();
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.success));
   }
 
   Future<void> stopFast({
@@ -784,6 +895,11 @@ class AppState extends ChangeNotifier {
     await Notifier.instance.cancelFastGoal();
     await Notifier.instance.cancelWindowClose();
     await _persist();
+    unawaited(
+      AppSounds.instance.play(
+        completed ? UiSound.fastingComplete : UiSound.dismiss,
+      ),
+    );
   }
 
   void _startTicker() {
@@ -808,6 +924,7 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _stopTicker();
+    subscription.dispose();
     super.dispose();
   }
 
@@ -886,20 +1003,19 @@ class AppState extends ChangeNotifier {
 
   /// Freeze tokens currently earned: from completed fasts or consistently
   /// logged weeks, whichever path earns more (spec §7).
-  int get _freezeTokens =>
-      freezeTokensEarned(
-        completedFastCount,
-        activeLoggedWeeks(data.meals.map((m) => m.dateKey)),
-      );
+  int get _freezeTokens => freezeTokensEarned(
+    completedFastCount,
+    activeLoggedWeeks(data.meals.map((m) => m.dateKey)),
+  );
 
   /// Consecutive days (up to 7) with at least one logged meal. Single missed
   /// days are bridged by freeze tokens earned from completed fasts (spec §7).
   int get logsStreak7 => streakWithFreeze(
-        done: (key) => data.meals.any((m) => m.dateKey == key),
-        today: JalaliDate.today(),
-        tokens: _freezeTokens,
-        maxLookback: 7,
-      ).$1;
+    done: (key) => data.meals.any((m) => m.dateKey == key),
+    today: JalaliDate.today(),
+    tokens: _freezeTokens,
+    maxLookback: 7,
+  ).$1;
 
   int get completedFastCount =>
       data.history.where((history) => history.completed).length;
@@ -913,13 +1029,13 @@ class AppState extends ChangeNotifier {
   /// days are bridged by freeze tokens (1 per 7 completed fasts or logged
   /// weeks, cap 3).
   int get currentFastStreak => streakWithFreeze(
-        done: (key) => data.history.any(
-          (history) => history.completed && history.dateKey == key,
-        ),
-        today: JalaliDate.today(),
-        tokens: _freezeTokens,
-        maxLookback: 730,
-      ).$1;
+    done: (key) => data.history.any(
+      (history) => history.completed && history.dateKey == key,
+    ),
+    today: JalaliDate.today(),
+    tokens: _freezeTokens,
+    maxLookback: 730,
+  ).$1;
 
   /// Freeze tokens still unused by gaps in the current fast streak.
   int get availableFreezes {
@@ -974,6 +1090,12 @@ class AppState extends ChangeNotifier {
     await Notifier.instance.cancelRamadan();
     await Notifier.instance.cancelHydration();
     data = AppData.initial();
+    AppSounds.instance.configure(enabled: data.soundEnabled);
+    AppMusic.instance.configure(
+      enabled: data.musicEnabled,
+      trackId: data.musicTrackId,
+      volume: data.musicVolume,
+    );
     _foods = await Store.loadFoods();
     await _syncWidget();
     notifyListeners();
@@ -984,9 +1106,105 @@ class AppState extends ChangeNotifier {
     await _persist();
   }
 
+  Future<void> _soundPreferenceQueue = Future<void>.value();
+
+  Future<void> setSoundEnabled(bool enabled) {
+    final operation = _soundPreferenceQueue.then((_) async {
+      if (data.soundEnabled == enabled) return;
+      final previous = data.soundEnabled;
+      data = data.copyWith(soundEnabled: enabled);
+      AppSounds.instance.configure(enabled: enabled);
+      try {
+        await _persist();
+      } catch (_) {
+        data = data.copyWith(soundEnabled: previous);
+        AppSounds.instance.configure(enabled: previous);
+        notifyListeners();
+        rethrow;
+      }
+    });
+    _soundPreferenceQueue = operation.then<void>((_) {}, onError: (_) {});
+    return operation;
+  }
+
+  /// Select from the shipped collection only. Sound/music preference writes
+  /// are serialized; a failed save rolls back its fields, preserving logs.
+  Future<void> setMusic({bool? enabled, String? trackId, double? volume}) {
+    final operation = _soundPreferenceQueue.then((_) async {
+      if (volume != null && !volume.isFinite) return;
+      var selected = trackId ?? data.musicTrackId;
+      if (trackId != null || enabled == true && selected == null) {
+        final tracks = await MusicTrack.catalog();
+        if (trackId != null && !tracks.any((track) => track.id == trackId)) {
+          return;
+        }
+        selected ??= tracks.firstOrNull?.id;
+        if (enabled == true && selected == null) return;
+      }
+      final previousEnabled = data.musicEnabled;
+      final previousTrack = data.musicTrackId;
+      final previousVolume = data.musicVolume;
+      final nextEnabled = enabled ?? previousEnabled;
+      final nextVolume = (volume ?? previousVolume).clamp(
+        0.0,
+        AppMusic.maxVolume,
+      );
+      if (nextEnabled == previousEnabled &&
+          selected == previousTrack &&
+          nextVolume == previousVolume) {
+        if (enabled == true) {
+          AppMusic.instance.configure(
+            enabled: true,
+            trackId: selected,
+            volume: nextVolume,
+            force: true,
+          );
+        }
+        return;
+      }
+      data = data.copyWith(
+        musicEnabled: nextEnabled,
+        musicTrackId: selected,
+        musicVolume: nextVolume,
+      );
+      if (!nextEnabled) {
+        AppMusic.instance.configure(
+          enabled: false,
+          trackId: selected,
+          volume: nextVolume,
+        );
+      }
+      try {
+        await _persist();
+        AppMusic.instance.configure(
+          enabled: nextEnabled,
+          trackId: selected,
+          volume: nextVolume,
+        );
+      } catch (_) {
+        data = data.copyWith(
+          musicEnabled: previousEnabled,
+          musicTrackId: previousTrack,
+          clearMusicTrack: previousTrack == null,
+          musicVolume: previousVolume,
+        );
+        AppMusic.instance.configure(
+          enabled: previousEnabled,
+          trackId: previousTrack,
+          volume: previousVolume,
+        );
+        notifyListeners();
+        rethrow;
+      }
+    });
+    _soundPreferenceQueue = operation.then<void>((_) {}, onError: (_) {});
+    return operation;
+  }
+
   /// Activate an unlocked cosmetic reward; unknown or locked ids are ignored
   /// so a stale UI can never persist an invalid selection.
   Future<void> setTimerTheme(String id) async {
+    if (data.activeTimerThemeId == id) return;
     final r = rewardById(id);
     if (r == null ||
         r.kind != RewardKind.timerTheme ||
@@ -999,9 +1217,11 @@ class AppState extends ChangeNotifier {
     }
     data = data.copyWith(activeTimerThemeId: id);
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.favorite));
   }
 
   Future<void> setGardenTheme(String id) async {
+    if (data.activeGardenThemeId == id) return;
     final r = rewardById(id);
     if (r == null ||
         r.kind != RewardKind.gardenTheme ||
@@ -1014,6 +1234,7 @@ class AppState extends ChangeNotifier {
     }
     data = data.copyWith(activeGardenThemeId: id);
     await _persist();
+    unawaited(AppSounds.instance.play(UiSound.favorite));
   }
 
   Future<void> setPersianDigits(bool v) async {

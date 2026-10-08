@@ -7,7 +7,9 @@ import '../../core/format.dart';
 import '../../core/ui/theme.dart';
 import '../../domain/gamification/gamification.dart';
 import '../../domain/gamification/rewards.dart';
+import '../motion.dart';
 import '../widgets/common.dart';
+import '../widgets/garden_stage_artwork.dart';
 
 class MissionsScreen extends StatelessWidget {
   const MissionsScreen({super.key});
@@ -39,166 +41,32 @@ class MissionsScreen extends StatelessWidget {
         subtitle: 'باغبان عادت‌هایت باش',
       ),
       body: ConceptBackdrop(
+        sceneAsset: 'page_scene_missions',
+        decorationAsset: 'page_decor_growth',
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          key: const ValueKey('missions-list'),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            SoftCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRect(
-                    child: AspectRatio(
-                      aspectRatio: 2.4,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          const AppImage(
-                            'garden_scene_full',
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            cacheWidth: 960,
-                            fallback: Icon(
-                              Icons.park_outlined,
-                              size: 48,
-                              color: AppTheme.emerald,
-                            ),
-                          ),
-                          if (gardenAsset != null)
-                            AppImage(
-                              gardenAsset,
-                              fit: BoxFit.cover,
-                              cacheWidth: 960,
-                              fallback: const SizedBox.shrink(),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      AppImage('garden_stage_$stage', height: 96),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'امتیاز تجربه: ${Fmt.n(totalXp)}',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'باغ من — مرحله ${Fmt.n(stage + 1)} از ۶',
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(6),
-                              child: LinearProgressIndicator(
-                                value: ((totalXp % 150) / 150),
-                                minHeight: 8,
-                                color: AppTheme.gold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Text(
-                          'هر عادت کوچک، باغ تو را زنده‌تر می‌کند.',
-                          style: TextStyle(fontSize: 13, height: 1.7),
-                        ),
-                      ),
-                      const AppImage('cute_pebble_mascot', height: 72),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (var i = 0; i <= 5; i++)
-                        Opacity(
-                          opacity: i <= stage ? 1 : 0.35,
-                          child: AppImage('garden_stage_$i', height: 40),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+            _MissionGardenHeader(
+              daily: daily,
+              totalXp: totalXp,
+              stage: stage,
+              gardenAsset: gardenAsset,
             ),
             const SizedBox(height: 12),
             const DecorDivider(label: 'ماموریت روزانه'),
             for (final m in daily)
-              SoftCard(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                child: Row(
-                  children: [
-                    MissionMarker(id: m.id, done: m.done),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        m.titleFa,
-                        style: TextStyle(
-                          decoration: m.done
-                              ? TextDecoration.lineThrough
-                              : null,
-                        ),
-                      ),
-                    ),
-                    if (m.done)
-                      const Text('+', style: TextStyle(color: AppTheme.gold)),
-                  ],
-                ),
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _DailyMissionCard(mission: m),
               ),
             const WalkingHabitHint(),
             const SizedBox(height: 12),
             const DecorDivider(label: 'ماموریت هفتگی'),
             for (final w in weekly)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            w.titleFa,
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        ),
-                        Text(
-                          '${Fmt.n(w.progress)}/${Fmt.n(w.target)}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: w.ratio,
-                        minHeight: 8,
-                        color: AppTheme.teal,
-                      ),
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.only(top: 8),
+                child: _WeeklyMissionCard(mission: w),
               ),
             const SizedBox(height: 12),
             const DecorDivider(label: 'نشان‌ها'),
@@ -249,7 +117,8 @@ class MissionsScreen extends StatelessWidget {
                           _TimerThemeDot(
                             reward: r,
                             open: open,
-                            active: s.data.activeTimerThemeId == r.id ||
+                            active:
+                                s.data.activeTimerThemeId == r.id ||
                                 (s.data.activeTimerThemeId == null &&
                                     r.id == 'timer-saffron'),
                           ),
@@ -261,15 +130,42 @@ class MissionsScreen extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 6),
+                  const AppImage(
+                    'reward_scene_card_set',
+                    height: 170,
+                    width: double.infinity,
+                    fit: BoxFit.contain,
+                    cacheWidth: 900,
+                  ),
                   for (final (r, open) in rewards)
                     if (r.kind == RewardKind.gardenTheme)
                       _GardenThemeRow(
                         reward: r,
                         open: open,
-                        active: s.data.activeGardenThemeId == r.id ||
+                        active:
+                            s.data.activeGardenThemeId == r.id ||
                             (s.data.activeGardenThemeId == null &&
                                 r.id == 'garden-classic'),
                       ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            const SoftCard(
+              child: Column(
+                children: [
+                  Text(
+                    'همراهان باغ',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  SizedBox(height: 6),
+                  AppImage(
+                    'reward_avatar_set',
+                    height: 190,
+                    width: double.infinity,
+                    fit: BoxFit.contain,
+                    cacheWidth: 800,
+                  ),
                 ],
               ),
             ),
@@ -328,6 +224,355 @@ class MissionsScreen extends StatelessWidget {
   }
 }
 
+class _DailyMissionCard extends StatelessWidget {
+  const _DailyMissionCard({required this.mission});
+  final DailyMission mission;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SoftCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          MissionMarker(id: mission.id, done: mission.done, size: 34),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  mission.titleFa,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    height: 1.7,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  mission.done ? 'انجام شد' : 'در مسیر انجام',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: mission.done
+                        ? colors.primary
+                        : AppTheme.secondaryText(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Opacity(
+            opacity: mission.done ? 1 : 0.45,
+            child: const AppImage(
+              'reward_leaf_coin',
+              height: 30,
+              width: 30,
+              cacheWidth: 90,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WeeklyMissionCard extends StatelessWidget {
+  const _WeeklyMissionCard({required this.mission});
+  final WeeklyMission mission;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return SoftCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            mission.titleFa,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              height: 1.7,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 5,
+            children: [
+              _MissionCount(
+                icon: mission.done
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.timelapse_rounded,
+                text: '${Fmt.n(mission.progress)} از ${Fmt.n(mission.target)}',
+              ),
+              if (mission.done)
+                Text(
+                  'انجام شد',
+                  style: TextStyle(fontSize: 11, color: colors.primary),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: mission.ratio,
+              minHeight: 8,
+              color: colors.secondary,
+              backgroundColor: colors.secondary.withValues(alpha: 0.1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MissionGardenHeader extends StatelessWidget {
+  const _MissionGardenHeader({
+    required this.daily,
+    required this.totalXp,
+    required this.stage,
+    required this.gardenAsset,
+  });
+
+  final List<DailyMission> daily;
+  final int totalXp;
+  final int stage;
+  final String? gardenAsset;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final completed = daily.where((mission) => mission.done).length;
+    final gardenProgress = stage == 5 ? 1.0 : (totalXp % 150) / 150;
+    final gardenDetails = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'باغ من — مرحله ${Fmt.n(stage + 1)} از ۶',
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.6,
+            fontWeight: FontWeight.w700,
+            color: colors.primary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          stage == 5
+              ? 'باغت به شکوفایی رسیده است'
+              : '${Fmt.n(150 - totalXp % 150)} امتیاز تا مرحله بعد',
+          style: TextStyle(
+            fontSize: 11,
+            color: AppTheme.secondaryText(context),
+          ),
+        ),
+        const SizedBox(height: 10),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            key: const ValueKey('garden-stage-progress'),
+            value: gardenProgress,
+            minHeight: 8,
+            color: colors.primary,
+            backgroundColor: colors.primary.withValues(alpha: 0.1),
+          ),
+        ),
+      ],
+    );
+    return Column(
+      children: [
+        FadeSlideIn(
+          dy: 10,
+          child: SoftCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const ClipRRect(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                  child: AppImage(
+                    'persian_progress_path_v1',
+                    height: 220,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    cacheWidth: 1100,
+                    fallback: AppImage(
+                      'garden_scene_full',
+                      height: 220,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'قدم‌های کوچک، باغی بزرگ',
+                        style: TextStyle(
+                          fontSize: 22,
+                          height: 1.5,
+                          fontWeight: FontWeight.w800,
+                          color: colors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'هر عادت کوچک، باغ تو را زنده‌تر می‌کند.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.7,
+                          color: AppTheme.secondaryText(context),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: [
+                          _MissionCount(
+                            key: const ValueKey('daily-mission-count'),
+                            icon: Icons.check_circle_outline_rounded,
+                            text:
+                                '${Fmt.n(completed)} از ${Fmt.n(daily.length)} ماموریت امروز',
+                          ),
+                          _MissionCount(
+                            icon: Icons.auto_awesome_outlined,
+                            text: 'امتیاز تجربه: ${Fmt.n(totalXp)}',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: daily.isEmpty ? 0 : completed / daily.length,
+                          minHeight: 8,
+                          color: colors.secondary,
+                          backgroundColor: colors.secondary.withValues(
+                            alpha: 0.1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        SoftCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppImage(
+                gardenAsset ?? 'missions_garden_steps',
+                height: 160,
+                width: double.infinity,
+                cacheWidth: 900,
+                fallback: Icon(
+                  Icons.park_outlined,
+                  size: 48,
+                  color: colors.primary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final plant = GardenStageArtwork(
+                    stage: stage,
+                    height: 76,
+                    width: 76,
+                  );
+                  if (constraints.maxWidth < 300 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 19) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: plant),
+                        const SizedBox(height: 10),
+                        gardenDetails,
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      plant,
+                      const SizedBox(width: 14),
+                      Expanded(child: gardenDetails),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  for (var i = 0; i <= 5; i++)
+                    Expanded(
+                      child: Semantics(
+                        label: 'مرحله ${Fmt.n(i + 1)}',
+                        selected: i == stage,
+                        child: Opacity(
+                          opacity: i <= stage ? 1 : 0.35,
+                          child: GardenStageArtwork(
+                            stage: i,
+                            height: 40,
+                            width: 40,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MissionCount extends StatelessWidget {
+  const _MissionCount({super.key, required this.icon, required this.text});
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = Theme.of(context).colorScheme.secondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: tint.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: tint, size: 17),
+          const SizedBox(width: 7),
+          Flexible(
+            child: Text(
+              text,
+              style: TextStyle(color: tint, fontSize: 11, height: 1.5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Colour swatch for one timer-ring theme: locked → muted padlock, unlocked →
 /// tappable dot, active → gold ring + check.
 class _TimerThemeDot extends StatelessWidget {
@@ -354,7 +599,9 @@ class _TimerThemeDot extends StatelessWidget {
           height: 52,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: open ? Color(reward.colorValue!) : AppTheme.subtleSurface(context),
+            color: open
+                ? Color(reward.colorValue!)
+                : AppTheme.subtleSurface(context),
             border: Border.all(
               color: active ? AppTheme.gold : AppTheme.subtleBorder(context),
               width: active ? 3 : 1,
@@ -365,9 +612,7 @@ class _TimerThemeDot extends StatelessWidget {
                 ? (active ? Icons.check : Icons.palette_outlined)
                 : Icons.lock_outline,
             size: 20,
-            color: open
-                ? Colors.white
-                : AppTheme.tertiaryText(context),
+            color: open ? Colors.white : AppTheme.tertiaryText(context),
           ),
         ),
       ),
@@ -382,7 +627,6 @@ class _GardenThemeRow extends StatelessWidget {
     required this.open,
     required this.active,
   });
-
   final RewardDef reward;
   final bool open;
   final bool active;
@@ -390,59 +634,87 @@ class _GardenThemeRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    final colors = Theme.of(context).colorScheme;
     final asset = reward.asset;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: active ? AppTheme.gold : AppTheme.subtleBorder(context),
-                width: active ? 2 : 1,
-              ),
-            ),
-            child: asset == null
-                ? const Icon(Icons.grass_outlined, color: AppTheme.emerald)
-                : AppImage(
-                    asset,
-                    fit: BoxFit.cover,
-                    fallback: const Icon(
-                      Icons.park_outlined,
-                      color: AppTheme.emerald,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(reward.titleFa, style: const TextStyle(fontSize: 13)),
-                Text(
-                  open
-                      ? (active ? 'فعال' : 'آماده فعال‌سازی')
-                      : reward.hintFa,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.secondaryText(context),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: active
+                        ? colors.primary
+                        : AppTheme.subtleBorder(context),
+                    width: active ? 2 : 1,
                   ),
                 ),
-              ],
-            ),
+                child: asset == null
+                    ? Icon(Icons.grass_outlined, color: colors.primary)
+                    : AppImage(
+                        asset,
+                        height: 64,
+                        width: 64,
+                        fit: BoxFit.cover,
+                        fallback: Icon(
+                          Icons.park_outlined,
+                          color: colors.primary,
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reward.titleFa,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: colors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      open
+                          ? (active ? 'فعال' : 'آماده فعال‌سازی')
+                          : reward.hintFa,
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.6,
+                        color: AppTheme.secondaryText(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 5),
+              Icon(
+                open && active
+                    ? Icons.check_circle
+                    : (open ? Icons.palette_outlined : Icons.lock_outline),
+                size: 18,
+                color: open ? colors.primary : AppTheme.tertiaryText(context),
+              ),
+            ],
           ),
-          if (!open)
-            Icon(Icons.lock_outline,
-                size: 18, color: AppTheme.tertiaryText(context))
-          else if (active)
-            const Icon(Icons.check_circle, size: 20, color: AppTheme.gold)
-          else
-            TextButton(
-              onPressed: () => s.setGardenTheme(reward.id),
-              child: const Text('فعال‌سازی'),
+          if (open && !active)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: ValueKey('garden-activate-${reward.id}'),
+                onPressed: () => s.setGardenTheme(reward.id),
+                child: const Text('فعال‌سازی'),
+              ),
             ),
         ],
       ),
