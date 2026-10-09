@@ -1,4 +1,4 @@
-/// The four full-access durations offered by Roozehyar.
+/// The four full-access durations offered by Fastino.
 enum SubscriptionPlan {
   monthly('monthly', 'شروع', 1, 149000, 'BAZAAR_MONTHLY_PRODUCT_ID'),
   quarterly('quarterly', 'ریتم', 3, 399000, 'BAZAAR_QUARTERLY_PRODUCT_ID'),
@@ -23,10 +23,22 @@ enum SubscriptionPlan {
   // against that same canonical ID so accidental padding cannot prevent an
   // otherwise valid purchase from activating access.
   String get productId => (switch (this) {
-    monthly => const String.fromEnvironment('BAZAAR_MONTHLY_PRODUCT_ID'),
-    quarterly => const String.fromEnvironment('BAZAAR_QUARTERLY_PRODUCT_ID'),
-    halfYear => const String.fromEnvironment('BAZAAR_HALF_YEAR_PRODUCT_ID'),
-    yearly => const String.fromEnvironment('BAZAAR_YEARLY_PRODUCT_ID'),
+    monthly => const String.fromEnvironment(
+      'BAZAAR_MONTHLY_PRODUCT_ID',
+      defaultValue: 'starter',
+    ),
+    quarterly => const String.fromEnvironment(
+      'BAZAAR_QUARTERLY_PRODUCT_ID',
+      defaultValue: 'ritm',
+    ),
+    halfYear => const String.fromEnvironment(
+      'BAZAAR_HALF_YEAR_PRODUCT_ID',
+      defaultValue: 'balance',
+    ),
+    yearly => const String.fromEnvironment(
+      'BAZAAR_YEARLY_PRODUCT_ID',
+      defaultValue: 'hamrah',
+    ),
   }).trim();
 
   String get durationFa => switch (this) {
@@ -46,7 +58,14 @@ enum SubscriptionPlan {
 }
 
 abstract final class BazaarConfiguration {
-  static const rsaPublicKey = String.fromEnvironment('BAZAAR_RSA_PUBLIC_KEY');
+  // Bazaar's public verification key belongs in the client; it contains no
+  // private signing material. Explicit build overrides remain supported.
+  static const defaultRsaPublicKey =
+      'MIHNMA0GCSqGSIb3DQEBAQUAA4G7ADCBtwKBrwDCC/Yc5DrNt2/4K8eQCG5aadg8wXNrdNF6McfoN0Fl+eOA+OFXxr4Me65NrlM0TNtS7N6q+P8cjhHRBGn0DBRE6mEa/gE8vRigAdPUWhydxkJWPgkXbUo1NlFwzi8MPoedAOgyvt2zZStjFrccEVXstzj1M3AEpw/cBk9BJuPXJ2+5t8hI3VrHOC8jcDenEthcM3MLlCItZqGpvqpXfmrgorSZqGVfaEcTV5ONPc8CAwEAAQ==';
+  static const rsaPublicKey = String.fromEnvironment(
+    'BAZAAR_RSA_PUBLIC_KEY',
+    defaultValue: defaultRsaPublicKey,
+  );
   static bool get configured {
     final ids = SubscriptionPlan.values.map((p) => p.productId.trim()).toList();
     return rsaPublicKey.trim().isNotEmpty &&

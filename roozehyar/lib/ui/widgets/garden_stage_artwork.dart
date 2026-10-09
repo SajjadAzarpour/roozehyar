@@ -20,7 +20,7 @@ class GardenStageArtwork extends StatelessWidget {
   final double height;
   final double? width;
   static const assetName = 'garden_growth_atlas_v1';
-  static const asset = 'assets/img/$assetName.png';
+  static String get asset => Assets.img(assetName);
 
   // The original artwork has three equal columns and a row seam at 468 px.
   // Keep that source geometry intact instead of assuming square atlas cells.

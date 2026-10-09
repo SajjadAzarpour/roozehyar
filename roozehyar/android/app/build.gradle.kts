@@ -67,6 +67,17 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
     }
+
+    packaging {
+        jniLibs {
+            // Lossless APK compression keeps all supported Flutter ABIs while
+            // Android extracts the selected device libraries at installation.
+            useLegacyPackaging = true
+            // Flutter has no 32-bit Intel runtime. The dependency's lone x86
+            // TFLite library cannot be used by any supported app target.
+            excludes += "lib/x86/**"
+        }
+    }
 }
 
 dependencies {

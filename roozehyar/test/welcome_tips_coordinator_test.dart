@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roozehyar/core/app_music.dart';
+import 'package:roozehyar/core/bazaar_billing.dart';
 import 'package:roozehyar/data/store.dart';
 import 'package:roozehyar/data/subscription_store.dart';
 import 'package:roozehyar/data/welcome_tip_store.dart';
@@ -88,6 +89,9 @@ void main() {
   Future<AppState> boot({bool onboarded = true, bool muted = false}) async {
     final access = await SubscriptionAccess.boot(
       store: SubscriptionStore(directory: directory),
+      // These entry/sound tests do not host Bazaar's native channel. Keep
+      // unrelated billing refreshes out of welcome presentation timing.
+      billing: PlatformBazaarBilling(rsaPublicKey: ''),
       now: () => now,
     );
     final app = state = await AppState.boot(subscription: access);

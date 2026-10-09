@@ -108,6 +108,30 @@ void main() {
     );
   });
 
+  test('an explicitly blank product ID never opens checkout', () async {
+    final productIds = {
+      for (final plan in SubscriptionPlan.values) plan: plan.productId,
+      SubscriptionPlan.monthly: '',
+    };
+    final billing = PlatformBazaarBilling(
+      channel: channel,
+      rsaPublicKey: 'public-key',
+      productIds: productIds,
+    );
+    expect(billing.configured, isFalse);
+    await expectLater(
+      billing.purchase(SubscriptionPlan.monthly),
+      throwsA(
+        isA<BillingException>().having(
+          (error) => error.code,
+          'code',
+          'NOT_CONFIGURED',
+        ),
+      ),
+    );
+    expect(calls, isEmpty);
+  });
+
   test(
     'connect once and retain Bazaar formatted prices and signed receipts',
     () async {
@@ -123,6 +147,14 @@ void main() {
       expect(bought.isTrial, isFalse);
       final request = calls.last.arguments as Map;
       expect(request['productId'], ids[SubscriptionPlan.monthly]);
+      final configuration = calls.singleWhere(
+        (call) => call.method == 'configure',
+      );
+      expect((configuration.arguments as Map)['rsaPublicKey'], 'public-key');
+      expect(
+        (configuration.arguments as Map)['productIds'],
+        SubscriptionPlan.values.map((plan) => ids[plan]).toList(),
+      );
     },
   );
 

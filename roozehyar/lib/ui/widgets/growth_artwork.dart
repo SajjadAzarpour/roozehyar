@@ -6,6 +6,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../core/ui/theme.dart';
+
 const gardenInk = Color(0xFF173F38);
 const gardenGold = Color(0xFFD7AF59);
 const gardenCream = Color(0xFFFFF7E4);
@@ -52,8 +54,8 @@ class _GameAvatarState extends State<GameAvatar> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final stream = const AssetImage(
-      'assets/img/growth_avatar_atlas.png',
+    final stream = AssetImage(
+      Assets.img('growth_avatar_atlas'),
     ).resolve(createLocalImageConfiguration(context));
     if (_stream?.key == stream.key) return;
     _stream?.removeListener(_listener);

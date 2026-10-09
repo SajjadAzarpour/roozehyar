@@ -25,6 +25,14 @@ Release builds require `android/key.properties` and the dedicated Fastino
 signing key; missing credentials stop the build. All future app builds use
 Release mode. See [project instructions](../AGENTS.md).
 
+## Bazaar subscriptions
+
+Release 1.0.1+2 includes the configured Bazaar public verification key and paid
+products `starter` (1 month), `ritm` (3 months), `balance` (6 months) and `hamrah`
+(12 months). The app handles its own 30-day first-launch trial. Configure the
+four market products without an additional introductory trial. See
+[billing setup and verification](docs/bazaar-billing.md).
+
 The release Android manifest carries an explicit
 `<uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>`
 so no merged dependency can ever add network access back.

@@ -2,7 +2,7 @@ name: roozehyar
 description: "فستینو — دستیار آفلاین فستینگ و کیتو با غذاهای ایرانی. 100% offline Iranian fasting & keto assistant."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.8.1

@@ -104,6 +104,7 @@ void main() {
   Future<AppState> boot({
     bool expired = false,
     Duration elapsed = Duration.zero,
+    BazaarBilling? billing,
   }) async {
     if (expired || elapsed > Duration.zero) {
       final now = DateTime.now().toUtc();
@@ -117,6 +118,13 @@ void main() {
           lastSeenUtc: now,
         ),
       );
+    }
+    if (billing != null) {
+      final access = await SubscriptionAccess.boot(
+        store: SubscriptionStore(directory: temporaryDirectory),
+        billing: billing,
+      );
+      return state = await AppState.boot(subscription: access);
     }
     return state = await AppState.boot();
   }
@@ -161,7 +169,9 @@ void main() {
   testWidgets(
     'trial page selects all durations and guards unconfigured billing',
     (tester) async {
-      final app = (await tester.runAsync(() => boot()))!;
+      final app = (await tester.runAsync(
+        () => boot(billing: PlatformBazaarBilling(rsaPublicKey: '')),
+      ))!;
       await mount(tester, app);
       expect(find.text('۳۰ روز مهمان فستینو هستی'), findsOneWidget);
       await _capturePreview(tester, 'subscription-trial-light');

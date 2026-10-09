@@ -230,21 +230,5 @@ class AppTheme {
 }
 
 class Assets {
-  static String img(String name) {
-    // names: some assets are jpg (opaque backgrounds), rest png
-    const jpgs = {
-      'persian_garden_archway_background',
-      'ramadan_night_mosque_background',
-      'app_icon_crescent_bowl',
-      'page_scene_dashboard',
-      'page_scene_fasting',
-      'page_scene_food',
-      'page_scene_progress',
-      'page_scene_wellbeing',
-      'page_scene_missions',
-      'page_scene_learning',
-      'page_scene_features',
-    };
-    return 'assets/img/$name.${jpgs.contains(name) ? 'jpg' : 'png'}';
-  }
+  static String img(String name) => 'assets/img/$name.webp';
 }

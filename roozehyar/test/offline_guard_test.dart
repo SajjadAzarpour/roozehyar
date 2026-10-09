@@ -36,7 +36,7 @@ void main() {
       for (final food in bundledFoods) {
         expect(food.image, isNotNull, reason: food.id);
         expect(food.image, isNotEmpty, reason: food.id);
-        final path = 'assets/img/${food.image}.png';
+        final path = Assets.img(food.image!);
         expect(File(path).existsSync(), isTrue, reason: food.id);
         expect(assets, contains(path), reason: food.id);
       }
@@ -65,17 +65,18 @@ void main() {
     });
 
     test(
-      'food_*.png files on disk all name real foods; core tiles complete',
+      'food artwork files on disk all name real foods; core tiles complete',
       () async {
         final files = Directory('assets/img')
             .listSync()
             .whereType<File>()
             .map((file) => file.uri.pathSegments.last)
-            .where((name) => name.startsWith('food_') && name.endsWith('.png'))
+            .where((name) => name.startsWith('food_'))
+            .map((name) => name.substring(0, name.lastIndexOf('.')))
             .toSet();
         final foods = await Store.loadFoods();
         final conventions = {
-          for (final food in foods) 'food_${food.id.replaceAll('-', '_')}.png',
+          for (final food in foods) 'food_${food.id.replaceAll('-', '_')}',
         };
         expect(
           files.length,
@@ -87,7 +88,7 @@ void main() {
         expect(
           files.difference(conventions),
           isEmpty,
-          reason: 'food_*.png files with no matching food id',
+          reason: 'food artwork files with no matching food id',
         );
         // The curated core set must stay fully illustrated: conventional
         // tiles keep the food_<id> name and must exist on disk; the 12
@@ -99,31 +100,49 @@ void main() {
               'food_${food.id.replaceAll('-', '_')}',
               reason: food.id,
             );
-            expect(files, contains('${food.image}.png'), reason: food.id);
+            expect(files, contains(food.image), reason: food.id);
           }
         }
       },
     );
 
     test(
-      'every food image — core, shard and reward overlays — decodes',
+      'all 394 bundled artwork assets decode with complete manifest coverage',
       () async {
         final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-        final assets = manifest.listAssets().toSet();
-        // Everything the diary/add-meal/rewards screens can ever show:
-        // core hand-made keys, every food_<id> convention tile (core + shard,
-        // generated in waves), and the garden-theme overlays.
-        final images = <String>{
-          ...bundledFoods.map((food) => food.image!).map((k) => '$k.png'),
-          for (final a in assets)
-            if (a.startsWith('assets/img/food_') && a.endsWith('.png'))
-              a.substring('assets/img/'.length),
-          'garden_theme_blossom.png',
-          'garden_theme_night.png',
+        final images = manifest
+            .listAssets()
+            .where((path) => path.startsWith('assets/img/'))
+            .toSet();
+        final files = Directory('assets/img')
+            .listSync()
+            .whereType<File>()
+            .map((file) => file.path.replaceAll('\\', '/'))
+            .toSet();
+        expect(images, hasLength(394), reason: 'bundled artwork was lost');
+        expect(files, images, reason: 'artwork must all be packaged');
+        expect(
+          images,
+          everyElement(endsWith('.webp')),
+          reason: 'original PNG/JPG files must stay outside the APK',
+        );
+        final foods = await Store.loadFoods();
+        expect(
+          images,
+          containsAll({
+            for (final food in foods)
+              if (food.image != null) Assets.img(food.image!),
+            Assets.img('garden_theme_blossom'),
+            Assets.img('garden_theme_night'),
+          }),
+          reason: 'core, shard and reward artwork must stay available',
+        );
+        const atlasDimensions = {
+          'garden_growth_atlas_v1': (1536, 1024),
+          'growth_avatar_atlas': (1448, 1086),
         };
-        expect(images, isNot(contains(null)));
-        for (final image in images) {
-          final path = 'assets/img/$image';
+        expect(images, containsAll(atlasDimensions.keys.map(Assets.img)));
+        for (final path in images) {
           try {
             final data = await rootBundle.load(path);
             final codec = await ui.instantiateImageCodec(
@@ -134,6 +153,11 @@ void main() {
               try {
                 expect(frame.image.width, greaterThan(0), reason: path);
                 expect(frame.image.height, greaterThan(0), reason: path);
+                for (final atlas in atlasDimensions.entries) {
+                  if (path != Assets.img(atlas.key)) continue;
+                  expect(frame.image.width, atlas.value.$1, reason: path);
+                  expect(frame.image.height, atlas.value.$2, reason: path);
+                }
               } finally {
                 frame.image.dispose();
               }

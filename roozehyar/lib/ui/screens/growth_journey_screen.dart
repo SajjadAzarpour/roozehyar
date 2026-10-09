@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
+import '../../core/ui/theme.dart';
 import '../../data/growth_data.dart';
 import '../../domain/gamification/gamification.dart';
 import '../../domain/gamification/growth_journey.dart';
@@ -662,7 +663,7 @@ class SkyGardenMap extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Image.asset(
-                'assets/img/$asset.png',
+                Assets.img(asset),
                 fit: BoxFit.cover,
                 alignment: Alignment.topCenter,
                 excludeFromSemantics: true,
@@ -1324,7 +1325,7 @@ class _ChestArtwork extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
     child: Image.asset(
-      'assets/img/reward_chest.png',
+      Assets.img('reward_chest'),
       fit: BoxFit.contain,
       excludeFromSemantics: true,
       errorBuilder: (_, __, ___) => Icon(
