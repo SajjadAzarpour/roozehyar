@@ -32,6 +32,8 @@ flutter pub get
 flutter test test/persian_test.dart test/fasting_test.dart
 ```
 
+**Audio setup.** This source edition omits the licensed music and UI sound files. The [audio asset guide](roozehyar/assets/audio/README.md) lists the 23 paths and formats for a private build.
+
 [Project guide](roozehyar/README.md) · [Flutter screens](roozehyar/lib/ui/screens) · [Test suite](roozehyar/test)
 
 ---

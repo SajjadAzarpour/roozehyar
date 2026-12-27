@@ -19,3 +19,7 @@ desktop.ini
 # Local Fastino release signing material. Keep private copies outside Git.
 /fastino-release.jks
 /fastino-release.credentials.txt
+
+# Locally supplied audio assets
+/roozehyar/assets/audio/*.wav
+/roozehyar/assets/audio/music/*.ogg
